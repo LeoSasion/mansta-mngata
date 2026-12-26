@@ -1,0 +1,157 @@
+/* YW-01 / Bill of materials */
+#cost,#schedule{font-variant-numeric:tabular-nums;overflow:hidden}
+#cost{background:radial-gradient(ellipse at 50% 38%,#31526d80,transparent 60%),linear-gradient(132deg,#0c1a29,#070e18 77%)}
+.millBill,.millPlan{font-size:clamp(14px,1.12vw,23px)}
+.millBill{display:flex;position:relative;align-items:center;flex:1;min-height:max(435px,33vw);justify-content:space-between;isolation:isolate}
+.millFigure{position:absolute;top:0;height:100%;aspect-ratio:1672/941;left:50%;transform:translateX(-53%);z-index:-1;background:url(stage.png) center/100% 100%;mask-image:linear-gradient(transparent,#000 15%,#000 84%,transparent),linear-gradient(90deg,transparent 7%,#000 37%,#000 69%,transparent 91%);mask-composite:intersect}
+.millParts,.millQuote{width:24%;position:relative}
+.millParts{display:grid;gap:clamp(13px,2.2vh,3vw)}
+.millParts button{display:flex;align-items:center;color:#d1e1ef;gap:1.25em;text-align:left;padding:1.28em .8em 1.28em .6em;position:relative;background:linear-gradient(90deg,#699bce15,transparent);transition:color .52s}
+.millParts button:before{content:'';position:absolute;bottom:0;left:0;right:0;border-bottom:1px solid #96c9eb54}
+.millParts button:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#eeff0014,transparent);opacity:0;border-left:2px solid;transition:opacity .52s}
+.millParts button[aria-pressed=true]{color:var(--lime)}
+.millParts button[aria-pressed=true]:after,.millParts button:hover:after{opacity:1}
+.millParts button span{font:500 .83em Consolas,monospace;opacity:.74}
+#cost .millParts button em{margin-left:auto;font:500 1.28em/1.1 'Segoe UI',sans-serif;color:inherit}
+.millParts button i{height:6px;width:6px;position:absolute;right:-3px;top:calc(50% - 3px);background:currentColor;border-radius:50%}
+.millTraces{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(1px 2px 3px #07111a88)}
+.millTraces g{--base:#9ac6dd;--beam:#e6ffff;color:#d2eeff;opacity:.78;transition:.5s}
+.millTraces g.lit{--base:#c6cd28;--beam:#f7ff00;color:var(--lime);opacity:1;filter:drop-shadow(0 0 6px #ebff397a)}
+.millTraces circle:first-of-type{stroke:currentColor;fill:#05172766;transform-box:fill-box;transform-origin:center}
+.millTraces circle:last-of-type{fill:currentColor}
+.millTraces path{fill:none;stroke:currentColor;stroke-width:1.4}
+@media(prefers-reduced-motion:no-preference){
+ #cost.inShot .millTraces .lit circle:first-of-type{animation:millPing 2.25s ease-out infinite}
+ @keyframes millPing{0%,8%{scale:.85}80%,100%{scale:1.94;opacity:0}}
+}
+.millQuote{min-width:215px;text-shadow:0 1px 8px #0a111c}
+.millQuote:before{content:'';position:absolute;inset:-20% -6vw -20% -5vw;z-index:-1;background:linear-gradient(90deg,transparent,#08111eed 30%,#08111e);mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);pointer-events:none}
+.millPrice span,.millTotal span{color:#d5e7f5}
+.millPrice strong{display:block;font:300 clamp(58px,5.6vw,122px)/1.2 'Segoe UI',sans-serif;letter-spacing:-.045em}
+.millMix{height:6px;display:flex;gap:3px;margin:1.6vh 0 4.8vh}
+.millMix i{background:#6d97b0;transition:flex .4s,background-color .5s}
+.millMix i.lit{background:var(--lime);box-shadow:0 0 12px #f7ff0066}
+.millChoice>div:first-child,.millTotal,.millRate{display:flex;justify-content:space-between;align-items:center}
+.millChoice b{color:var(--lime);font-size:1.25em}
+.millChoice span{font-size:.9em;color:var(--muted)}
+.millFormula{margin:1em 0 1.25em;color:#e5f3ff}
+.millRate{gap:1em}
+.millRate button{border:1px solid #87a2b9;border-radius:50%;width:1.85em;aspect-ratio:1;font-size:1.35em;line-height:1}
+.millRate button:hover:not(:disabled),.millRestore:hover:not(:disabled){color:var(--lime);border-color:currentColor}
+.millRate input[type=range]{height:35px;flex:1;min-width:0;width:0;margin:0;padding:0;appearance:none;cursor:pointer;background:transparent}
+.millRate input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--lime) var(--fill),#62809c var(--fill));height:3px}
+.millRate input::-webkit-slider-thumb{appearance:none;margin-top:-5px;width:13px;height:13px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px #f5ff0026,0 0 11px #f5ff008a}
+.millRate input::-moz-range-track{background:#62809c;height:3px}
+.millRate input::-moz-range-progress{background:var(--lime);height:3px}
+.millRate input::-moz-range-thumb{background:var(--lime);border:0;border-radius:50%}
+.millRestore{color:var(--muted);font-size:.9em;padding:.75em 0}
+.millBill button:disabled,.millFix button:disabled{opacity:.55;cursor:default}
+.millTotal{margin:2.9vh 0 1.7vh;border-top:1px solid #9ac8e749;padding-top:1.5vh}
+.millTotal strong{font-size:1.35em}
+/* Time scale for two orders sharing a single factory line */
+.millPlan{display:flex;flex-direction:column;flex:1;--trackLabel:14%;--warning:#ffb775}
+.millInputs,.millInputs>div,.millRead,.millDecision,.millFix,.millRush{display:flex;align-items:center;gap:1.45em}
+.millInputs,.millRead,.millDecision{justify-content:space-between}
+.millRush{gap:0;background:#0915219e;border:1px solid #cde7fe57}
+.millRush button{padding:.6em 1.12em;color:#e7f4ff}
+.millRush button[aria-pressed=true]{background:var(--lime);color:#0d1519;font-weight:600}
+.millInputs span,.millRead,.millDecision span{color:var(--muted)}
+.millGantt{position:relative;margin:2.2vh 0 0;display:flex;flex:1;min-height:max(310px,21vw);padding-left:var(--trackLabel);background:linear-gradient(105deg,#0c1723dd,#102235ad 52%,#081321dd);border-block:1px solid #a2cfee45}
+.millTrack{flex:1;display:grid;grid-template-rows:1fr repeat(4,1.45fr) 2fr;position:relative;background:repeating-linear-gradient(90deg,#c5e7ff2a 0,#c5e7ff2a 1px,transparent 1px,transparent 20%)}
+.millDays{display:grid;grid-template-columns:repeat(5,1fr);z-index:1}
+.millDays button{display:flex;align-items:center;justify-content:center;gap:.7em;color:#d1e7f6;transition:color .7s}
+.millDays button span{font-size:.85em}
+.millDays button[aria-pressed=true],.millDays button:hover,.millStock button[aria-pressed=true]{color:var(--lime)}
+.millScan{position:absolute;inset:0 auto 0 0;width:20%;transform:translateX(calc(var(--day)*100%));transition:transform .66s cubic-bezier(.3,.7,.34,1);background:linear-gradient(#f5ff0012,transparent 95%);pointer-events:none;border-top:2px solid var(--lime)}
+.millDeadline{position:absolute;top:0;bottom:0;right:20%;border-right:1px dashed #c3d8f6a8;pointer-events:none}
+.late .millDeadline{border-color:var(--warning)}
+.late .millDays button:nth-child(4) span,.late .millOutcome strong{color:var(--warning)}
+.millLane{display:flex;align-items:center;position:relative}
+.millLane:before{content:'';position:absolute;top:0;left:-16.28%;right:0;border-top:1px solid #b1d2ed26}
+.millLane b{width:16.28%;position:absolute;right:100%;padding-left:1.5em;font-weight:500;color:#e3efff}
+.millLane small{color:var(--muted);padding-left:1.6em}
+.millBar{--tone:#aae7ff;position:absolute;height:65%;left:calc(var(--start)*20% + 2px);width:max(0px, calc(var(--len)*20% - 4px));transition:left .65s,width .65s,opacity .4s;background-color:color-mix(in srgb,var(--tone) 18%,#081417);border:1px solid color-mix(in srgb,var(--tone) 62%,transparent);box-shadow:inset 3px 0 var(--tone),inset 0 0 21px color-mix(in srgb,var(--tone) 10%,transparent);display:grid;place-items:center;overflow:hidden;white-space:nowrap;color:var(--tone);font-weight:600}
+.millBar:before{content:'';position:absolute;bottom:0;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent 55%,var(--tone) 96%,white);box-shadow:0 0 5px var(--tone);opacity:0}
+.millUrgent .millBar{--tone:var(--lime)}
+.millOriginal .millBar{--tone:#b8c9d7;background:repeating-linear-gradient(-45deg,#b8c9d720,#b8c9d720 1px,transparent 1px,transparent 6px);border-style:dashed;box-shadow:none}
+.millOut .millBar{--tone:#d0bbff}
+.late .millMain .millBar:after{content:'';position:absolute;inset:0 0 0 auto;width:33.33%;background:repeating-linear-gradient(-45deg,#ffaf782e 0,#ffaf782e 3px,#ffae6608 3px,#ffae6608 8px);border-right:3px solid var(--warning)}
+@media(prefers-reduced-motion:no-preference){
+ #schedule.inShot .millLane:not(.millOriginal) .millBar:before{animation:millTransfer 3.65s linear infinite}
+ #schedule.inShot .millMain .millBar:before{animation-delay:-1.9s}
+ @keyframes millTransfer{0%{opacity:0;translate:-100% 0}20%,88%{opacity:1}100%{opacity:0;translate:30% 0}}
+}
+.millStock svg{position:absolute;inset:0;width:100%;height:100%}
+.millArc{filter:drop-shadow(0 0 2px #ecff0d)}
+.millStock button{position:absolute;transform:translate(-50%,-100%);color:#c3e9ff;padding:.3em 1em .6em;font-weight:600;transition:top .65s,color .45s}
+.millStock button:after{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;position:absolute;left:calc(50% - 4px);bottom:-4px;box-shadow:0 0 10px currentColor}
+.millStock button[aria-pressed=true]:after{box-shadow:0 0 0 5px #edff0333,0 0 14px var(--lime)}
+.millRead{padding:1.6vh 0 2.4vh;font-size:.94em}
+.millRead b{font-family:Consolas,monospace;color:var(--lime)}
+.millDecision{border-top:1px solid #b6daff38;padding-top:2.5vh}
+.millFix{gap:.6em}
+.millFix button{padding:.7em 1.4em;border:1px solid #95b4ce61;transition:color .4s,border-color .4s,background-color .4s}
+.millFix button[aria-pressed=true],.millFix button:enabled:hover{color:var(--lime);border-color:var(--lime);background:#eaff000a}
+.millFix button span,.millOutcome span{display:block;font-size:.85em;margin-top:.35em}
+.millOutcome{text-align:right;margin-left:auto}
+.millOutcome strong{color:var(--lime);font-size:1.25em}
+@media(min-width:801px) and (max-width:1110px){
+ .millParts button{gap:.6em}
+ .millInputs,.millInputs>div,.millDecision{gap:.85em}
+ .millRush button,.millFix button{padding:.65em .8em}
+ .millLane b{padding-left:1em}
+ .millOutcome strong{font-size:1.08em}
+ .millBill{max-height:62vw;margin:auto 0}
+}
+@media(max-width:800px){
+ .millBill{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(224px,71vw,414px) auto;align-content:center;gap:14px}
+ .millFigure{grid-area:1/1;position:relative;height:100%;width:auto;justify-self:center;left:auto;transform:translateX(-3%);mask-image:linear-gradient(transparent,#000 14%,#000 84%,transparent)}
+ .millParts{grid-area:1/1;width:100%;height:100%;position:relative;display:block}
+ .millParts button{position:absolute;display:grid;gap:0;background:#081524dc;font-size:12px;text-align:left;padding:.5em .6em;z-index:1}
+ .millParts button span{display:none}
+ #cost .millParts button em{margin:0;font-size:1.22em}
+ .millQuote:before{display:none}
+ .millParts button:nth-child(1){top:7%;left:0}
+ .millParts button:nth-child(2){top:14%;right:0}
+ .millParts button:nth-child(3){top:40%;left:0}
+ .millParts button:nth-child(4){top:57%;right:0}
+ .millParts button:nth-child(even) i{right:auto;left:-3px}
+ .millParts button:nth-child(5){top:72%;left:0}
+ .millQuote{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center}
+ .millChoice,.millMix{grid-column:1/-1}
+ .millPrice{display:flex;align-items:center;gap:.65em}
+ .millPrice strong{font-size:2.2em}
+ .millTotal{margin:0;border:0;padding:0;text-align:right;grid-area:1/2;display:block}
+ .millTotal span{display:block;font-size:.83em}
+ .millTotal strong{font-size:1.15em}
+ .millMix{margin:1em 0 1.25em;height:4px}
+ .millFormula{margin:.48em 0}
+ .millChoice{position:relative}
+ .millRestore{padding:0;position:absolute;right:0;top:1.85em;height:1.8em}
+ .millQuote a{margin-top:1.25em}
+ .millPlan{--trackLabel:21%;font-size:13px}
+ .millInputs{align-items:stretch;flex-direction:column;gap:.9em}
+ .millInputs>div{justify-content:space-between;gap:.55em}
+ .millInputs>div:first-child{font-size:12px}
+ .millRush button{padding:.65em 1em}
+ .millGantt{min-height:305px;max-height:450px;margin-top:1.3em}
+ .millTrack{grid-template-rows:1.35fr repeat(4,1.4fr) 2fr}
+ .millLane b{width:26.58%;padding-left:.4em;font-size:12px}
+ .millLane:before{left:-26.58%}
+ .millLane small{padding-left:1em}
+ .millDays button{flex-direction:column;gap:.12em}
+ .millDays button span{font-size:10px}
+ .millStock button{padding-inline:.55em}
+ .millRead{align-items:start;font-size:12px;gap:.35em;padding:1em 0}
+ .millRead span{white-space:nowrap}
+ .millDecision{display:grid;grid-template-columns:1fr auto;gap:1.2em .5em;padding-top:1.1em}
+ .millFix{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}
+ .millFix button{padding:.6em .3em}
+ .millOutcome{text-align:left;margin-left:0}
+ .millOutcome strong{font-size:1.08em}
+}
+@media(max-width:355px){
+ .millInputs>div:first-child span:last-child{display:none}
+ .millRestore{font-size:.8em;top:2.2em}
+ .millRead{flex-wrap:wrap}
+}

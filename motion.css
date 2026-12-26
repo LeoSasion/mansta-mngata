@@ -1,0 +1,65 @@
+/* B3 · handoff signals */
+.wire{--beam:#eeff58;transition:opacity .23s}
+.wire.w2{--beam:#ffab56}
+.wire.w0{--beam:#a4e7ff}
+.swimRows .assigned{background-image:linear-gradient(90deg,#edff0014,transparent 85%)}
+.swimRows .assigned b,.axis .assigned{color:var(--lime)}
+.swimRows .assigned .deptIcon{border-color:var(--lime);box-shadow:0 0 13px #f4ff0059}
+#jobs .alertJob i{color:#ffbd79}
+#jobs .nextJob.alertJob i{color:var(--ink)}
+#laneMap.tracing .wire:not(.linked){opacity:.24}
+#laneMap .linked{--base:#8aa6b9}
+#jobs button.linked:not(.nextJob){border-color:var(--beam,#9feaff);box-shadow:0 0 18px #8fdcff38,inset 0 0 14px #99e6ff19}
+#jobs button.linked.alertJob{--beam:#ffab56}
+#jobs button:focus-visible{outline-offset:3px}
+#board.rejected #edges g:nth-child(4).glow{filter:drop-shadow(0 0 4px #ff9b4188)}
+#board.rejected #nodes button:nth-child(5).lit{border-color:#ffb560;color:#ffcb94;background:#302318;box-shadow:0 0 26px #ffb2463b}
+#nodes button{transition:background .3s,border-color .3s,box-shadow .3s,color .3s}
+#nodes button.lit{box-shadow:0 0 14px #f5ff0024,inset 0 0 18px #f5ff000e}
+#nodes button:hover,#nodes button:focus-visible{border-color:#d0f6ff;box-shadow:0 0 20px #93ddff50}
+#handle{box-shadow:0 0 7px #f9ffff,0 0 22px #86cfffa8}
+#pins button[aria-pressed=true]:before,#pins button[aria-pressed=true]{border-color:var(--lime)}
+#pins button[aria-pressed=true]:before{filter:drop-shadow(0 0 3px #f1ff34)}
+#lens{box-shadow:0 0 0 9px #ddfaff15,0 0 24px #b3edff55}
+#film button[aria-pressed=true] span,#locations button[aria-pressed=true] span{box-shadow:0 0 11px #f5ff0033}
+#rail button.on:before,.scrub button[aria-pressed=true]:before{filter:drop-shadow(0 0 7px #f4ff0090)}
+#auto .orbit svg .selectedRoute{stroke:var(--lime);stroke-width:2.2}
+@keyframes brightRing{0%,100%{opacity:.78;transform:scale(.95)}80%{opacity:0;transform:scale(1.25)}81%{opacity:0;transform:scale(.95)}}
+@keyframes ringOut{0%{box-shadow:0 0 0 0 #efff3380,0 0 12px #eeff44}85%,100%{box-shadow:0 0 0 15px transparent,0 0 6px #eeff4477}}
+@keyframes glint{0%,66%{transform:translateX(-180%) skewX(-20deg)}98%,100%{transform:translateX(390%) skewX(-20deg)}}
+@keyframes revealTitle{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes breatheLight{0%,100%{opacity:.3}50%{opacity:.95}}
+@keyframes passLight{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media all{
+ .inShot .wire.linked{--period:1.05s!important}
+ #jobs .nextJob,.cta{position:relative;isolation:isolate}
+ .inShot #jobs .nextJob:after{content:"";position:absolute;inset:-5px;border:1px solid #efff44aa;border-radius:7px;pointer-events:none;animation:brightRing 2.4s ease-out infinite}
+ .inShot #jobs .alertJob:not(.nextJob):after{content:"";position:absolute;inset:-3px;box-shadow:0 0 16px #ff9b445e;border-radius:7px;animation:breatheLight 2.7s ease-in-out infinite;pointer-events:none}
+ #jobs button{position:relative}
+ .cta{overflow:hidden}
+ .cta:after{content:"";pointer-events:none;position:absolute;inset:0;width:42%;background:linear-gradient(90deg,transparent,#ffffffe0,transparent);transform:translateX(-180%)}
+ .inShot .cta:after,.cta:hover:after{animation:glint 5.7s ease-in-out infinite}
+ .cta:hover:after{animation-duration:1.6s;animation-delay:-1s}
+ #home .frame{transition:opacity 1s ease,scale 7.6s ease-out}
+ #home.inShot .visible{scale:1.038}
+ #home.inShot .shade:after{content:"";pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse at 52% -5%,#c2ebff31,transparent 53%);animation:breatheLight 6.5s ease-in-out infinite}
+
+ .inShot #intro h1,.inShot #intro p,.inShot .laneHead h2{animation:revealTitle .72s ease-out backwards}
+ .inShot #intro p{animation-delay:.12s}
+ .inShot #pins button[aria-pressed=true]:after,.inShot #handle i{animation:ringOut 2.7s ease-out infinite}
+ .inShot #handle i{animation-duration:4s}
+ #scan{box-shadow:0 0 16px 2px #a8ddff99}
+ .scene.inShot .hub:after{content:"";position:absolute;inset:-6px;border:1px solid #b4e7ff88;border-radius:50%;animation:brightRing 4s infinite}
+ .inShot .scrub button[aria-pressed=true]:before{animation:ringOut 3s ease-out infinite}
+ .inShot .assigned{position:relative}
+ .inShot .axis .assigned{overflow:hidden}
+ .inShot .axis .assigned:after{content:"";position:absolute;bottom:0;height:2px;left:0;right:0;background:linear-gradient(90deg,transparent,#efff55,transparent);animation:passLight 3s infinite}
+ #sop:not(.inShot) #scan{animation-play-state:paused}
+}
+@media(max-width:800px){
+ #home.inShot .visible{scale:1.015}
+}
+@media(prefers-reduced-motion:reduce){
+ #home.inShot .visible{scale:1}
+ #home #rail button:before,#scan{animation:none}
+}

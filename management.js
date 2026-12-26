@@ -1,0 +1,416 @@
+;(()=>{
+ const {mount,tour,watch,s,update,margin}=Ops
+ const svgIcon=k=>'<svg viewBox="0 0 24 24" class="opIcon" aria-hidden="true"><path d="'+signs[k]+'"/></svg>'
+ const yuan=n=>'¥'+n.toLocaleString('zh-CN',{maximumFractionDigits:2})
+ const order=[
+  ['经营管理','经营预算','trend','cockpit','经营复盘'],
+  ['商品企划','首单计划','layers','planning','分配预算'],
+  ['设计研发','确认样衣','pattern','scene10','研发交接'],
+  ['面辅料采购','物料清单','pack','cost','拆解单耗'],
+  ['生产计划','交期承诺','mill','schedule','模拟插单'],
+  ['生产制造','工序派工','tech','quality','生产进度'],
+  ['品质管理','抽检记录','lens','quality','复检放行'],
+  ['仓储物流','可售库存','truck','stock','测算追单'],
+  ['视觉营销','渠道主图','photo','bench','制作主图'],
+  ['渠道运营','活动计划','store','swim','协作泳道'],
+  ['财务审核','单件贡献','money','profit','计算利润'],
+  ['客户服务','售后反馈','support','trace','溯源整改']
+ ]
+ // Each story names the responsible team, the handoff and its evidence.
+ const stories=[[
+  [0,'经营预算','云纹外套首单贡献目标 30,000 元，交商品团队拆解。'],
+  [1,'首单计划',()=>`首发云白 ${s.qty} 件，另留 ${yuan(s.budget)} 追单预算。`],
+  [2,'样衣定版','确认 V3 版型、立领与三副盘扣，交采购核价。'],
+  [3,'材料核价',()=>`按用料和工价核得单件 ${yuan(s.cost)}，向计划员确认齐套时间。`],
+  [4,'交期测算',()=>`同款急单 ${s.rush} 件，预计首单 D${s.day} 齐货。`],
+  [5,'工序派工','按裁片包号派工，记录车缝产线和实际产出。'],
+  [6,'成衣终检',()=>s.hold?'抽出 4 件盘扣偏位成衣，返修件单独复检。':'4 件返修品已复检放行，补录入库。'],
+  [7,'库存交接',()=>`首批已放行 ${s.qty-s.hold} 件，按款色码核对可售数量。`],
+  [8,'主图核对','对照实物核对扣位、领型和刺绣，再交付渠道主图。'],
+  [9,'活动试算',()=>`标价 ${yuan(s.price)}，优惠 ${yuan(s.discount)}，送财务复核。`],
+  [10,'利润复核',()=>`预计单件贡献 ${yuan(margin())}。${charge()<s.floor?'到手价低于底价，需退回调整。':'到手价符合底价要求，待审批。'}`],
+  [11,'客服准备','同步确认版尺码表与优惠口径，为后续批次建反馈记录。']
+ ],[
+  [11,'袖口偏紧','S 码收到 8 条偏紧反馈，按订单行回查出货批次。'],
+  [9,'核对渠道','核对售出规格与退换记录，确认顾客实际收到的尺码。'],
+  [7,'定位批次','8 条反馈中 6 条指向 03 批次，调取二线生产记录。'],
+  [6,'抽检复测','03 批次抽查 5 件，4 件袖口偏窄，提交版房复核。','trace'],
+  [2,'核对公差','V3 袖口平量 13 ± 0.3 cm，二线均值 12.2 cm，超出公差。','trace'],
+  [3,'排查材料','对照布料批号和同料其他批次，排查面料缩水因素。'],
+  [5,'查明工艺','二线误用旧版缝份，按 V3 修正并复核新首件。','trace'],
+  [4,'重排交期','为返修、复检预留工时，评估下一批交付风险。'],
+  [8,'核查说明','核对试穿图与尺码说明，避免将批次偏差写成版型变化。'],
+  [10,'损失估算',()=>`按每件 ${yuan(s.loss)} 预计售后损失复核本款贡献。`],
+  [1,'追单复核',()=>`建议追单 ${s.reorder} 件，先确认工艺版本和复检结果。`],
+  [0,'整改复盘',()=>s.fixed?'05 批次反馈比例降至 2.5%，继续跟踪同口径样本。':'跟踪 05 批次签收后 14 天反馈，验证整改效果。','trace']
+ ]]
+ const ov=mount('overview','经营全景　·　云纹外套 YW-01','一件外套，十二个部门。',`
+ <div class="ovStage">
+ <svg class="ovLines" aria-hidden="true"></svg>
+ <div class="ovCore"><div class="ovPerson"></div></div>
+ <svg class="qWires" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas>
+ ${order.map(([dep,n,g],i)=>`<button class="ovNode" style="--row:${i<6?i+1:12-i};--col:${i<6?1:3};--indent:${[0,4,6,6,4,0][i%6]}vw">${svgIcon(g)}<span>${dep}<small>${n}</small></span><b>${String(i+1).padStart(2,'0')}</b></button>`).join('')}
+ </div><div class="ovFoot"><strong></strong><span></span><a class="opJump"></a></div>`)
+ ov.querySelector('.opRef').outerHTML=`<div class="ovSwitch"><output></output><button data-tour-start>目标下达 ↓</button><button data-tour-start>异常回传 ↑</button></div>`
+ const nodes=$$('.ovNode'),lines=$('.ovLines')
+ const port=i=>i<6?'r':'l'
+ const paths=stories.flatMap(story=>story.map(([from],i)=>{
+  const [to]=story[(i+1)%story.length]
+  return [nodes[from],nodes[to],port(from),port(to)]
+ }))
+ const relay=circuit($('.ovStage'),paths)
+ let story=0,position=0
+ function showRole(index){
+  position=index
+  const steps=stories[story]
+  const [i,task,note,target]=steps[position]
+  const [dep,,,to,cta]=order[i]
+  $$('.ovSwitch button').forEach((b,n)=>b.setAttribute('aria-pressed',story===n))
+  $('.ovSwitch output').textContent=String(position+1).padStart(2,'0')+' / '+steps.length
+  nodes.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+  ov.querySelector('.ovFoot strong').textContent=dep+'　/　'+task
+  ov.querySelector('.ovFoot span').textContent=typeof note==='function'?note():note
+  const link=ov.querySelector('.ovFoot a')
+  link.href='#'+(target||to)
+  link.textContent=(target?'查看追溯':cta)+' ↗'
+  lines.querySelectorAll('path').forEach((p,j)=>p.classList.toggle('ovOn',i===j))
+ }
+ function startStory(i){
+  relay.stop()
+  story=i
+  stories[i].forEach(([id,label],step)=>{
+   nodes[id].querySelector('b').textContent=String(step+1).padStart(2,'0')
+   nodes[id].querySelector('small').textContent=label
+  })
+  showRole(0)
+ }
+ function ovResize(){
+  const rect=lines.getBoundingClientRect(),w=rect.width,h=rect.height
+  if(!w||!h)return
+  lines.innerHTML=nodes.map((b,i)=>{
+   const r=b.getBoundingClientRect(),x=(i<6?r.right:r.left)-rect.left,y=r.top+r.height/2-rect.top
+   return `<path d="M${x} ${y} C${w*.5} ${y} ${w*.4+(i<6?0:w*.2)} ${h*.5} ${w*.5} ${h*.5}" />`
+  }).join('')
+  showRole(position)
+ }
+ new ResizeObserver(ovResize).observe(lines)
+ tour('overview',3150,()=>{
+  const next=(position+1)%stories[story].length
+  relay.send(story*order.length+position,()=>showRole(next),1070)
+ },850)
+ nodes.forEach((b,i)=>b.onclick=()=>{
+  relay.stop()
+  showRole(stories[story].findIndex(([id])=>id===i))
+ })
+ $$('.ovSwitch button').forEach((b,i)=>b.onclick=()=>{
+  startStory(i)
+  // The controls can be visible before the diagram has entered the viewport.
+  if(ov.getBoundingClientRect().top>innerHeight*.4){
+   ov.scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
+  }
+  ov.dispatchEvent(new Event('starttour'))
+ })
+ startStory(0)
+ watch(()=>showRole(position))
+
+ // Season plan. First order is the fixed 240-piece white lot; OTB is reserved for later drops.
+ const ratios=[[36,84,84,36],[24,96,96,24],[24,72,96,48]]
+ const seasons=['沿用历史','加深中码','偏宽松码']
+ const stages=[
+ ['试销','云白首单','固定首批数量，对比三种尺码深度。','scene10','样衣评审'],
+ ['放量','按销追单','按到货前缺口和剩余预算分配追单。','stock','调整追单'],
+ ['季末','收回资金','按预测日销仅估算现货，积压尺码先调拨，再复核折扣。','profit','试算折扣']]
+ const planPanel=mount('planning','秋冬商品企划','第一批，做多少？',`
+ <div class="planStrip">${stages.map(([n,t],i)=>`<button><small>0${i+1}　${n}</small>${t}</button>`).join('')}</div>
+ <div class="planSheet">
+  <div class="planVisual"><div><b>AW</b><span>云纹外套<br>立领　/　提花　/　盘扣</span></div></div>
+  <div class="planMain">
+   <div class="planFacts"><div>品类<b>中式外套</b></div><div>吊牌价<b id="planPrice"></b></div><div>首单数量<b>240 件</b></div></div>
+   <div class="planChart"><div class="planPrimary"><div class="planLegend">云白 · 首单尺码配比<div>${seasons.map(n=>'<button>'+n+'</button>').join('')}</div></div>
+   <div class="planStack">${['S','M','L','XL'].map((n,i)=>`<div>${n}<b></b></div>`).join('')}</div>
+   </div>
+    <div class="planProjection">
+     <div class="ppTitle"><b></b><a class="opJump"></a></div>
+     <div class="ppBand"><div></div><div></div></div>
+    </div></div>
+   <div class="planLedger">
+    <div><span>首单投入</span><b id="firstCost"></b></div>
+    <div><span>追加预算 OTB</span><b id="planOTB"></b></div>
+    <div><span>合计预留</span><b id="planSum"></b></div>
+   </div>
+   <input id="planCash" type="range" min="0" max="60000" step="100" aria-label="追加采购预算">
+   <div class="planSlider"><span>¥0</span><span>滑动调整追加预算</span><span>¥60,000</span></div>
+  </div>
+ </div><div class="ovFoot planEnd"><strong></strong><span></span><a class="opJump"></a></div>`)
+ const stack=$$('.planStack>div')
+ let wave=0
+ function sizePlan(i){
+  mark('.planLegend div',i)
+  stack.forEach((el,k)=>{
+   el.style.flexGrow=ratios[i][k]
+   el.querySelector('b').textContent=ratios[i][k]
+  })
+  update({mix:i})
+ }
+ function showWave(i){
+  wave=i
+  projection()
+  mark('.planStrip',i)
+  planPanel.dataset.wave=i
+  const [n,t,d,to,k]=stages[i]
+  $('.planEnd strong').textContent=n+'　/　'+t
+  $('.planEnd span').textContent=d
+  $('.planEnd a').href='#'+to
+  $('.planEnd a').textContent=k+' ↗'
+ }
+ function projection(){
+  const buy=wave===1,spend=s.reorder*s.cost
+  const total=buy?s.budget:s.inventory,part=buy?spend:s.endStock||0
+  $('.ppTitle b').textContent=buy?'可追 '+s.reorder+' 件　/　交期 '+s.lead+' 天':'季中现货 '+s.inventory+' 件　/　余 14 天'
+  const jump=$('.ppTitle a')
+  jump.href=buy?'#schedule':'#stock'
+  jump.textContent=buy?'对照产能 ↗':'核对现货 ↗'
+  const split=total?part/total:0
+  $$('.ppBand div').forEach((bar,n)=>{
+   bar.style.flexGrow=2+5*(n?1-split:split)
+   const v=n?total-part:part
+   bar.innerHTML=(buy?['追单占用','剩余预算']:['预计留存','预计售出'])[n]+'<b>'+(buy?yuan(v):v+' 件')+'</b>'
+   bar.style.setProperty('--level',100*(total?v/total:0)+'%')
+  })
+ }
+ function planRead(){
+  projection()
+  const amount=s.qty*s.cost+s.extra
+  $('#planPrice').textContent=yuan(s.price)
+  $('#firstCost').textContent=yuan(amount)
+  $('#planOTB').textContent=yuan(s.budget)
+  $('#planSum').textContent=yuan(amount+s.budget)
+  $('#planCash').value=s.budget
+  $('#planCash').style.setProperty('--pct',s.budget/600+'%')
+ }
+ $$('.planStrip button').forEach((b,i)=>b.onclick=()=>showWave(i))
+ $$('.planLegend button').forEach((b,i)=>b.onclick=()=>sizePlan(i))
+ $('#planCash').oninput=e=>{update({budget:+e.target.value});showWave(1)}
+ sizePlan(0);showWave(0);planRead();watch(planRead)
+ tour('planning',4650,()=>showWave((wave+1)%3))
+
+
+ // Review cadence, and the disposition of the same lot. All figures are illustrative.
+ const meetings=[
+  ['年度','经营预算会','总经理','分配资金，复核各品类的贡献目标。','planning'],
+  ['季度','秋冬企划会','商品总监','复核首单结构，给下一波段留出追单预算。','planning'],
+  ['月度','经营分析会','财务负责人','复核首单贡献、实际费用和利润差异。','profit'],
+  ['每周','产销协调会','供应链负责人','核实到货时间，决定补货、调拨或停补。','stock'],
+  ['每日','生产例会','生产计划员','逐批核对排期、物料和出货承诺。','schedule'],
+  ['实时','质量异常','品质主管','暂停问题批次放行，完成复检并记录结果。','quality']
+ ]
+ const co=mount('cockpit','经营决策','这款外套，离目标还有多远？',`
+  <div class="execGrid">
+   <div class="execTrend">
+    <div class="execTop">首单 · 贡献利润试算 <button class="opJump">计算口径 ↗</button></div>
+    <div class="execDial">
+     <svg viewBox="0 0 400 224" aria-hidden="true">
+       <path d="M20 202 A180 180 0 0 1 380 202" pathLength="100" />
+       <path id="execFill" d="M20 202 A180 180 0 0 1 380 202" pathLength="100"/>
+       <path d="M36 202 A164 164 0 0 1 364 202" pathLength="100"/>
+       <path d="M50 202 A150 150 0 0 1 350 202" pathLength="100"/>
+     </svg>
+     <div><small>首单贡献目标 ¥30,000</small><b></b><span></span></div>
+    </div>
+    <label for="execQty">模拟售出 <strong></strong></label>
+    <input id="execQty" type="range" min="0" max="236" value="210">
+    <div class="execIndicators"></div>
+   </div>
+   <div class="execRows"><div class="execTop">跨部门待办 <span>状态随演示更新</span></div><div id="execLinks"></div></div>
+  </div>
+  <div class="execClock">${meetings.map(([label,name])=>`<button>${label}<b>${name}</b></button>`).join('')}</div>
+  <div class="ovFoot execEnd"><strong></strong><span></span><a class="opJump"></a></div>`)
+ let meeting=1
+ function meetingAt(i){
+  meeting=i
+  const [,,owner,decision,to]=meetings[i]
+  mark('.execClock',i)
+  $('.execEnd strong').textContent=owner
+  $('.execEnd span').textContent=decision
+  $('.execEnd a').textContent='查看依据 ↗'
+  $('.execEnd a').href='#'+to
+ }
+ $$('.execClock button').forEach((b,i)=>b.onclick=()=>meetingAt(i))
+ meetingAt(1)
+ tour('cockpit',3720,()=>meetingAt((meeting+1)%meetings.length))
+ const qty=$('#execQty')
+ function earnings(){
+  qty.max=s.qty-s.hold
+  const n=+qty.value,total=n*margin(),progress=total/30000
+  $('.execTrend label strong').textContent=n+' / '+qty.max+' 件可售'
+  $('.execDial b').textContent=yuan(total)
+  $('.execDial span').textContent=(progress*100).toFixed(1)+'%　·　'+(total<30000?'差 '+yuan(30000-total):'超 '+yuan(total-30000))
+  $('.execTrend').classList.toggle('deficit',total<0)
+  $('#execFill').style.strokeDasharray=Math.max(0,Math.min(100,100*progress))+' 101'
+  $('.execIndicators').innerHTML=[['单件贡献',margin()],['模拟成交额',n*(s.price-s.discount)],['未售货值¹',(s.qty-n)*(s.cost+s.extra/s.qty)]].map(([k,v])=>'<span>'+k+'<b>'+yuan(v)+'</b></span>').join('')
+ }
+ function cockpit(){
+  earnings()
+  const gap=+(s.price-s.discount-s.floor).toFixed(2)
+  const items=[
+   ['排程','schedule',s.day<=4?'原单可如期齐货':(s.strategy==='分批'?'分批交付，尾批':'原单延期 ')+(s.day-4)+' 天','计划 · D4',s.day<=4],
+   ['质检','quality',s.hold?s.hold+' 件隔离待处理':'首单全部放行','品质 · 入库前',!s.hold],
+   ['活动','profit',gap<0?'到手价低于底价 '+yuan(-gap):'符合底价要求','运营 · 开售前',gap>=0],
+   ['追单','stock',s.shortages+' 个规格有缺货风险','商品 · 本周',!s.shortages],
+   ['售后','trace',s.fixed?'已复核整改效果':'批次 03 袖口偏紧','版房 · 下批前',s.fixed]
+  ]
+  $('#execLinks').innerHTML=items.map(([n,id,v,d,pass])=>`<a href="#${id}" class="${pass?'settled':''}"><small>${n}</small><strong>${v}</strong><span>${d}</span><b>↗</b></a>`).join('')
+ }
+ qty.oninput=earnings
+ $('.execTop button').onclick=()=>popup('<h2>首单贡献试算</h2><p>可售上限取本批已放行数量。每件贡献为商家成交收入扣除货品、平台、推广、物流和预计售后成本，未扣固定费用及税费。</p><p>本批模拟售出件数 × 单件贡献，与示例目标 30,000 元比较。百分比按实际比值显示，仪表盘上限为 100%。</p><p>¹ 未售货值按首单剩余件数（含待检）和分摊外协费用后的成本估算。追单和售后待办取自上市后的独立批次。</p><a class="opAction" href="#profit" onclick="this.closest(\'dialog\').close()">核对单件贡献 ↗</a>')
+ cockpit();watch(cockpit)
+
+ // Follow the documents along the same measured links as the other workstations.
+ const routeLayers='<svg class="qWires" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas>'
+ const toolNames={0:'核对样衣',1:'改价 SOP',2:'退换 SOP',6:'制作主图',10:'价格复核',13:'反馈分析',scene10:'研发交接',scene18:'客服旅程',scene26:'退款协作',planning:'首单企划',cost:'物料核价',profit:'单件试算',stock:'库存追单',quality:'生产质检',schedule:'生产排期',swim:'上新泳道',trace:'批次追溯',cockpit:'经营复盘'}
+ const valueOf=source=>typeof source==='function'?source():source
+ const pad=n=>String(n).padStart(2,'0')
+ function routeFoot(id){
+  return `<div class="ovFoot ${id}"><strong></strong><span></span><button class="opJump"></button></div>`
+ }
+ function explain(foot,i,count,title,note,to){
+  foot.querySelector('strong').innerHTML=`<small>${pad(i+1)} / ${pad(count)}</small>${title}`
+  foot.querySelector('span').textContent=valueOf(note)
+  const jump=foot.querySelector('.opJump')
+  jump.dataset.demo=to
+  jump.textContent=toolNames[to]+' ↗'
+ }
+ function routeGraph(root,tabs,links,describe){
+  const line=circuit(root,links)
+  let index=0
+  function show(next){
+   index=next
+   tabs.forEach((item,i)=>item.setAttribute('aria-pressed',i===index))
+   describe(index)
+  }
+  const select=i=>{line.stop();show(i)}
+  tabs.forEach((item,i)=>item.onclick=()=>select(i))
+  function advance(){
+   if(index===links.length)return false
+   const next=index+1
+   line.send(index,()=>show(next),1030)
+   return true
+  }
+  return {select,advance,refresh:()=>show(index)}
+ }
+
+ // The arrows identify objects exchanged between systems, not integrations in a live account.
+ const systems=[
+  ['PLM','产品研发','样衣 V3','工艺单','用确认版规格生成 YW-01 物料清单。','scene10'],
+  ['ERP','采购与成本',()=>yuan(s.cost)+' / 件','物料需求',()=>s.qty+' 件首单，基础成本 '+yuan(s.qty*s.cost)+'，外协另计。','cost'],
+  ['APS','排程计划',()=>'交期 D'+s.day,'生产工单',()=>s.rush+' 件插单，原单 D'+s.day+' 齐货。','schedule',()=>s.day>4],
+  ['MES','生产执行','01 批 · 工序报工','报工批次','按工单记录裁剪、车缝和整烫产量，随批送检。','quality'],
+  ['QMS','品质管理',()=>s.hold?s.hold+' 件隔离':'全部合格','放行凭证',()=>s.hold?'隔离 '+s.hold+' 件，待返修复检。':'首单已全部放行。','quality',()=>s.hold],
+  ['WMS','仓储管理',()=>s.qty-s.hold+' 件可入库','可售库存','核对库位和批次，按款色码回传可售量，扣除待检品。','stock'],
+  ['OMS','订单履约','订单行 · 出库批次','订单行','退换时按订单行关联款色码、成交价与出库批次。','scene26'],
+  ['CRM','客户服务',()=>s.fixed?'05 批已回访':'03 批袖口偏紧','售后单',()=>s.fixed?'05 批回访完成，保留同口径反馈数据。':'6 条小码袖口偏紧反馈集中在 03 批。','trace',()=>!s.fixed],
+  ['BI','经营分析',()=>yuan(margin())+' / 件','','汇总销售、库存、质量与单件贡献，复核经营目标。','cockpit',()=>margin()<0]
+ ]
+ const sys=mount('systems','业务系统','一个款号，串起九套系统。',`
+  <div class="sysGraph">${routeLayers}
+   ${systems.map(([code,name,,payload],i)=>{
+    const row=2*Math.floor(i/3)+1,col=(row===3?2-i%3:i%3)*2+1
+    const dy=i%3===2?1:0,dx=dy?0:row===3?-1:1
+    return `<button style="grid-area:${row}/${col}"><b>${code}</b><span>${name}<small></small></span></button>`+
+     (payload?`<div class="sysPayload ${dy?'vertical':''}" style="grid-area:${row+dy}/${col+dx}"><span>${payload}</span></div>`:'')
+   }).join('')}
+  </div>${routeFoot('sysEnd')}`)
+ const sysNodes=$$('.sysGraph button'),packets=$$('.sysPayload'),sysFoot=$('.sysEnd')
+ const ports=[['r','l'],['r','l'],['b','t'],['l','r'],['l','r'],['b','t'],['r','l'],['r','l']]
+ const sysRoute=routeGraph($('.sysGraph'),sysNodes,ports.map(([a,b],i)=>[sysNodes[i],sysNodes[i+1],a,b]),i=>{
+  const [code,label,,,note,to]=systems[i]
+  sysNodes.forEach((el,n)=>{
+   el.querySelector('small').textContent=valueOf(systems[n][2])
+   el.classList.toggle('exception',!!valueOf(systems[n][6]))
+  })
+  packets.forEach((el,n)=>el.classList.toggle('bright',n===i))
+  explain(sysFoot,i,systems.length,code+'　'+label,note,to)
+ })
+ sysRoute.select(0)
+ tour('systems',3300,()=>{if(!sysRoute.advance())sysRoute.select(0)},1250)
+
+ // A handover pairs the responsible team with the evidence the next team needs.
+ const acts=[
+  ['研发首单',()=>s.qty+' 件',null,[
+   [0,'立项目标','单款预算','planning','对照往季贡献，给研发与首批采购划定预算。','cockpit'],
+   [1,'首单深度','尺码配比','planning',()=> '首单 '+s.qty+' 件，S 至 XL 分配 '+ratios[s.mix].join(' / ')+'。','planning'],
+   [2,'确认样衣','样款档案',0,'立领、云纹刺绣、盘扣位置和尺寸均以 V3 封样为准。',0],
+   [3,'核定单耗','物料清单','cost','采购核实含裁损单耗与到料承诺，再交财务核价。','cost'],
+   [10,'成本复核','贡献试算','profit',()=> '核价 '+yuan(s.cost)+' / 件，另核外协费用 '+yuan(s.extra)+'。','cost'],
+   [1,'提交首单','选款依据','scene10','核对首发波段、目标客群与配码，提交首单建议。','planning'],
+   [0,'批准采购','交期测算','schedule','预算、齐套日期和数量通过评审后，采购锁料。','schedule']]],
+  ['生产交付',()=>s.hold?s.hold+' 件隔离':'全部放行',()=>s.hold,[
+   [3,'面辅料齐套','缺料检查','cost','按物料清单核对布料批次、三副盘扣和同色里布。','cost'],
+   [4,'交期承诺','产能校验','schedule',()=>s.rush+' 件插单，原单 D'+s.day+' 齐货。'+(s.day>4?'超出 D4 承诺，需重排。':'符合 D4 承诺。'),'schedule',()=>s.day>4],
+   [5,'裁片编号','产线分配','schedule','按尺码发放裁片包，保留布料和生产批次。','quality'],
+   [6,'首件签样','封样记录',0,'对照 V3 封样检查首件，偏差退回车间调整。','quality'],
+   [5,'成衣报工','巡检记录','quality','车间按件报工，盘扣偏位件需标记并留存返修记录。','quality'],
+   [6,'品质放行','隔离登记','quality',()=>s.hold?'隔离 '+s.hold+' 件，交缝制组返修，复检通过再放行。':'复检完成，本批全部放行。','quality',()=>s.hold],
+   [7,'成品入库','合格凭证','quality',()=>s.qty-s.hold+' 件取得放行凭证，仓库按批次入库。','quality']]],
+  ['渠道盈利',()=>charge()<s.floor?'低于底价':batch.discountOK?'价格已批':'待审批',()=>charge()<s.floor,[
+   [8,'主图交付','样衣核对',0,'主图细节与封样一致后，交运营核定活动素材。',6],
+   [9,'叠加优惠','改价记录',1,()=> '标价 '+yuan(s.price)+'，优惠 '+yuan(s.discount)+'，到手价 '+yuan(charge())+'。','profit'],
+   [10,'底价复核','价格试算',10,()=>charge()<s.floor?'低于底价 '+yuan(s.floor-charge())+'，退回渠道运营调整。':'符合底价要求，可提交审批。',10,()=>charge()<s.floor],
+   [9,'活动报批','优惠修订',1,()=>batch.discountOK?'负责人已完成模拟审批。':'调整优惠后重新送审，审批前不发布。','swim',()=>!batch.discountOK],
+   [7,'可售同步','放行记录','quality',()=> '首单已放行 '+(s.qty-s.hold)+' 件，核对占用库存后再承诺活动量。','stock'],
+   [10,'单件贡献','物流费用','profit',()=> '扣除推广费 '+yuan(s.ad)+' 等变动成本后贡献 '+yuan(margin())+'，未扣固定费用和税费。','profit',()=>margin()<0],
+   [0,'投放决策','贡献目标','cockpit',()=>charge()<s.floor?'先调整优惠，再按贡献与可售库存确定投放预算。':'对照目标贡献和缺码风险，决定投放与追单规模。','cockpit']]],
+  ['反馈改进',()=>s.fixed?'已回访':'03 批异常',()=>!s.fixed,[
+   [11,'受理反馈','顾客原文',13,'收集 S 码袖口偏紧反馈，核查所购尺码。','scene18'],
+   [7,'定位批次','原单记录','scene26','按订单行匹配出库记录，8 条反馈中 6 条来自 03 批。','trace'],
+   [6,'抽样复测','规格公差','trace','03 批抽查 5 件，4 件偏窄，提交版房复核。','trace',()=>!s.fixed],
+   [2,'工艺复核','二线记录','trace','对照 V3 工艺，二线误用旧版缝份，交车间纠正。','trace'],
+   [6,'整改复检','工艺更新','quality',()=>s.fixed?'新首件已复测，05 批已跟踪。':'品质组复测新首件，保留跟踪批次。','trace'],
+   [11,'回访验证','样本范围','trace','比较相同尺码、相同签收天数的偏紧反馈比例。','trace'],
+   [1,'调整追单','放行条件','quality',()=> '建议追单 '+s.reorder+' 件。下单前核实工艺版本、复检结果与物料。','stock']]]
+ ]
+ const hand=mount('handoffs','跨部门协作','谁负责，凭什么放行？',`
+  <div class="handoffTabs">${acts.map(([name],i)=>`<button data-tour-start><small>${pad(i+1)}</small><b>${name}</b><span></span></button>`).join('')}</div>
+  <div class="handoffGrid">${routeLayers}
+   ${acts[0][3].map((_,i)=>`<div class="hopCell">
+     <button><i></i><b></b><span><small>${pad(i+1)}</small><strong></strong></span><u class="hopIn"></u><u class="hopOut"></u></button>
+     <a class="hopSide"></a>
+   </div>`).join('')}
+  </div>${routeFoot('hopEnd')}`)
+ const roles=$$('.hopCell button'),evidence=$$('.hopSide'),actTabs=$$('.handoffTabs button'),hopFoot=$('.hopEnd')
+ const links=roles.slice(1).map((node,i)=>[roles[i].querySelector('.hopOut'),node.querySelector('.hopIn'),'r','l'])
+ let act=0
+ const trip=routeGraph($('.handoffGrid'),roles,links,i=>{
+  const jobs=acts[act][3]
+  const [person,title,,,note,to]=jobs[i]
+  actTabs.forEach((button,n)=>{
+   button.querySelector('span').textContent=acts[n][1]()
+   button.classList.toggle('exception',!!acts[n][2]?.())
+  })
+  roles.forEach((el,n)=>el.classList.toggle('exception',!!jobs[n][6]?.()))
+  explain(hopFoot,i,jobs.length,order[person][0]+'　'+title,note,to)
+ })
+ function openAct(i){
+  act=i
+  mark('.handoffTabs',i)
+  acts[i][3].forEach(([person,title,label,demo],n)=>{
+   const node=roles[n],[name,,glyph]=order[person]
+   node.querySelector('i').innerHTML=svgIcon(glyph)
+   node.querySelector('b').textContent=name
+   node.querySelector('strong').textContent=title
+   evidence[n].dataset.demo=demo
+   evidence[n].href='#'+({0:'sop',1:'sop',6:'bench',10:'examples',13:'examples'}[demo]||demo)
+   evidence[n].textContent=label+' ↗'
+  })
+  trip.select(0)
+ }
+ actTabs.forEach((button,i)=>button.onclick=()=>{
+  openAct(i)
+  hand.dispatchEvent(new Event('starttour'))
+ })
+ openAct(0)
+ function refreshRoutes(){sysRoute.refresh();trip.refresh()}
+ watch(refreshRoutes)
+ document.addEventListener('batchchange',refreshRoutes)
+ tour('handoffs',3250,()=>{if(!trip.advance())openAct((act+1)%acts.length)},1200)
+})()

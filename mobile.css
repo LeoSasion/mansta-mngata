@@ -1,0 +1,60 @@
+@media(max-width:800px){
+:root{--head:62px}
+.screen{min-height:670px}
+.sopCanvas{height:min(53cqh,105cqw);top:24%;left:44%;mask-image:linear-gradient(transparent,#000 8% 87%,transparent)}
+#sop:after{display:none}
+#sop:before{background:linear-gradient(transparent 39%,#08121d 53%)}
+#lens{width:min(23vw,20cqh);right:3%;top:27%}
+#pins button{font-size:12px;padding-left:.9em}
+#pins button:after{width:9px;left:calc(0px - var(--dx) - 4.5px);top:calc(100% + var(--dy) - 4.5px)}
+.sLeft{top:48%;transform:none;left:5%;width:90%}
+.sLeft select{font-size:16px;width:60%;padding:5px 0}
+#sCount{float:right;font-size:24px;margin:0}
+.sLeft h2{font-size:26px;margin:10px 0 4px}
+#sRole{font-size:14px;margin:4px 0 8px}
+#parts{position:absolute;top:-90px;left:0;display:grid;gap:3px}
+#parts span{display:none}
+#parts button{width:auto;padding:6px 13px;background:#09131fe6;border-radius:20px}
+#parts .verified:after{left:90%;width:14px;line-height:14px}
+#sNote{font-size:14px;line-height:1.5;margin:8px 0 14px;width:100%}
+#sDetails{display:inline;margin-left:1em}
+.scrub{left:4%;width:92%;bottom:3%}
+.scrub button{gap:6px;font-size:12px;flex-direction:column;flex:1!important}
+.scrub button:before{width:11px;height:11px}
+.scrub button:after{display:none}
+.tools{font-size:13px;padding:0 4vw;min-height:54px;height:auto;gap:6px}
+.tools>div{gap:8px}.tools .cta{padding:.55em}
+#toolName{display:none}.tools strong{font-size:0}
+.tools strong:before{content:'AI 工作台';font-size:16px}
+#examples .tools strong:before{content:none}
+.tools select{font-size:14px}
+#bench,#examples{height:auto;min-height:0}
+.editor,.workspace{display:flex;flex-direction:column}
+#apps{display:flex}
+#apps button{border-left:0;border-bottom:2px solid transparent;font-size:12px;padding:11px 0;gap:4px}
+#apps button[aria-pressed=true]{border-color:var(--lime)}
+#apps svg{width:21px}
+#photoDesk{height:55svh;min-height:382px;grid-template-rows:1fr 75px}
+#film{padding:8px 2vw}
+#inspector,#result{padding:20px 5vw;overflow:visible}
+#inspector{gap:9px}
+#inspector label{padding:5px 0}
+#review{display:flex;gap:18px}
+#otherTool{min-height:530px}#otherTool>div{max-width:88%}
+#board{height:490px;flex:none}
+#nodes button{width:39%;min-height:65px;font-size:14px}
+#nodes button:nth-child(3){width:42%}
+#nodes button:nth-child(4){width:98px;aspect-ratio:1}
+#nodes em{right:43%;bottom:105%}
+.mini{height:4.4em;width:36%}
+.runFoot{padding:13px 20px}
+#result .crop{float:right;width:34%;margin:0 0 10px 10px}
+#result h4{margin-top:14px}
+#prices{clear:both;padding-top:8px}
+#result p{clear:both}
+#departments{padding:20px 5px}
+dialog:has(.library){padding:42px 20px}
+}
+@media(min-width:801px) and (max-width:950px){.screen{font-size:14px}.sLeft{width:36%}#inspector{padding:14px}#locations button{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#scan{animation:none}}
+

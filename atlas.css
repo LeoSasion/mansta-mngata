@@ -1,0 +1,83 @@
+/* The chapter heading and backdrop share the camera framing used by the workstations. */
+#auto{color:#f1f7ff;background:#050f19}
+.scene{
+ position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - var(--head));scroll-margin-top:var(--head);
+ display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.7vh,42px);
+ padding:clamp(21px,3.7vh,62px) 5vw;border-top:1px solid #6289a455;
+ background:#061322;font-size:clamp(14px,1.07vw,23px);font-variant-numeric:tabular-nums
+}
+.legacyAnchor{position:absolute;left:0;top:0;scroll-margin-top:var(--head)}
+.sceneArt,.scene:before,.scene:after{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.scene .sceneArt{position:absolute;background:url(factory.png) center/cover;z-index:-3;opacity:.57}
+.sceneArt.panel{background:none}
+#scene24 .sceneArt,#scene18 .sceneArt{background-image:url(studio.png)}
+.scene:before{content:"";background:linear-gradient(102deg,#030c18ef,#06152691 68%,#06192c66),linear-gradient(0deg,#020b16f7,transparent 33%,#06182b30 68%,#4384a913)}
+.scene:after{content:"";background:radial-gradient(#c8efff35 .8px,transparent 1px) center/26px 26px;mask-image:linear-gradient(transparent 9%,#0009 42%,#0006 77%,transparent)}
+.mapTop,.folio,.mapRefs{display:flex;align-items:center}
+.mapTop{justify-content:space-between;gap:1.2em}
+.folio{color:var(--lime);font:500 clamp(12px,.92vw,18px) Consolas,"Microsoft YaHei",sans-serif;letter-spacing:.10em}
+.folio:before{content:"";width:2.8em;height:2px;background:currentColor;box-shadow:0 0 12px #efff00aa;margin-right:1em}
+.mapTop h2{font-weight:600;line-height:1.23;letter-spacing:-.035em;margin-top:.3em;font-size:clamp(28px,2.88vw,70px);text-wrap:balance}
+.mapRefs{gap:1.6em;align-self:flex-end;flex:none;white-space:nowrap}
+.mapRefs:empty{display:none}
+.mapRefs>*{color:#d9ebfa;border-bottom:1px solid #adcee278;font-size:.96em;padding:.52em 0;background:transparent}
+.mapRefs>*:hover{color:var(--lime);border-color:currentColor}
+.scene :focus-visible,.op :focus-visible,#swim :focus-visible{outline:2px solid #fff;outline-offset:4px}
+@keyframes sceneIn{from{opacity:.25;transform:translateY(12px)}}
+@keyframes frameApproach{from{scale:1.052}to{scale:1}}
+@media(prefers-reduced-motion:no-preference){
+ .scene.inShot .mapTop h2{animation:sceneIn .68s ease-out}
+ .scene.inShot .sceneArt{animation:frameApproach 13s cubic-bezier(.25,.7,.5,1) both}
+}
+@media(max-width:1050px){
+ .scene{padding-inline:3.6vw}
+ .mapRefs{font-size:13px}
+}
+@media(max-width:800px){
+ .scene{padding:25px 5vw;gap:22px}
+ .mapTop{align-items:flex-start;flex-direction:column;gap:8px}
+ .mapTop h2{font-size:clamp(22px,6vw,30px);margin-top:9px}
+ .mapRefs{align-self:auto}
+ .folio{font-size:11px}
+ .folio:before{width:1.8em}
+ .sceneArt.panel>div{left:66%;transform:translate(-66%,-50%)}
+}
+/* Pausing is local to a diagram. The small resume action occupies no space when playing. */
+#auto .playAgain{display:none;border:1px solid #ddea5175;background:#111f28da;color:var(--lime);padding:.51em .8em;border-radius:3px;font-size:clamp(12px,.89vw,18px);align-items:center;gap:.6em;white-space:nowrap}
+#auto .playAgain:before{content:"";border:solid transparent;border-width:.35em 0 .35em .54em;border-left-color:currentColor}
+#auto [data-manual].inShot .playAgain{display:inline-flex}
+#auto .playAgain:hover{border-color:var(--lime);background:#26342f}
+#auto :is(#handoffs,#swim,#systems) .playAgain{margin-left:auto}
+#toolBack{font-weight:600;color:var(--lime);font-size:clamp(12px,1.1vw,20px);display:flex;align-items:center;gap:.5em;white-space:nowrap}
+#toolBack:before{content:'←';font-size:1.36em}
+header:has(#toolBack:not([hidden]))>.logo{display:none}
+#auto .mapRefs:has(.playAgain:only-child){position:static}
+#auto :is(#systems,#handoffs)[data-manual] .opRef{display:none}
+@media(max-width:800px){
+ #auto .mapRefs{flex-wrap:wrap;gap:.4em 1.2em}
+ #auto .mapRefs:has(.playAgain:only-child){position:absolute;right:5%;top:12px}
+ #auto #swim[data-manual] .ticket{display:none}
+ #auto :is(#swim,#handoffs,#systems) .opHead{position:relative}
+ #auto :is(#swim,#handoffs,#systems) .playAgain{position:absolute;top:-7px;right:0}
+ #auto .playAgain{padding:.32em .65em}
+ #auto :is(.opHead,.mapRefs) .playAgain{font-size:12px}
+}
+
+/* Chapter references stay in the same visual context as their diagrams. */
+dialog:has(.library,.mapGuide){
+ background:linear-gradient(130deg,#10283c,#061320 75%);color:#d5e4f0;
+ border:1px solid #90b6cf65;box-shadow:0 22px 90px #020b17b0;
+ scrollbar-color:#43637d #0b1c2d;scrollbar-width:thin
+}
+dialog :is(.library,.mapGuide) h2{font-size:clamp(22px,2.2vw,40px);color:#fff;letter-spacing:-.03em}
+dialog .library h3{color:var(--ice);font-weight:500}
+dialog .library th{background:#203d54;color:#edf8ff}
+dialog .library :is(th,td){border-color:#b4cce033}
+dialog .library tr:hover{background-color:#97cfff0d}
+dialog .library a{color:var(--lime)}
+dialog .mapGuide p{padding-block:.85em;border-top:1px solid #97b9cc49;margin:0}
+dialog:has(.mapGuide,.library) #close{color:white}
+@media(max-width:800px){
+ dialog .library :is(th,td){overflow-wrap:anywhere;font-size:14px}
+ dialog .library td:first-child{min-width:auto}
+}

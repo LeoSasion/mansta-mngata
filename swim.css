@@ -1,0 +1,103 @@
+#home #story h2{margin:3vh 0 5vh}
+#intro p{font-weight:500}
+#rail.rolling button.on:before{animation:halo var(--delay) linear}
+@keyframes halo{0%{box-shadow:0 0 0 0 #f5ff0088}100%{box-shadow:0 0 0 14px #f5ff0000}}
+
+#swim{position:relative;isolation:isolate;scroll-margin-top:var(--head);padding:3.6vh 5vw;display:flex;flex-direction:column;min-height:646px;height:calc(100svh - var(--head));color:#f5faff;font-size:clamp(14px,1.06vw,23px);font-variant-numeric:tabular-nums;background:linear-gradient(103deg,#030d18fa,#0a1b2ac9 57%,#071524df),url(factory.png) center/cover;border-top:1px solid var(--edge)}
+#swim:before{content:'';inset:0;position:absolute;z-index:-1;background:radial-gradient(ellipse at 56% 0,#86d5ff19,transparent 63%)}
+#swim .laneHead{margin-bottom:2.8vh}
+.ticket{display:flex;align-items:center;gap:1em;font-weight:600;font-size:.98em}
+#quote{display:block;font-weight:500;font-size:.95em;color:var(--ice);margin-top:.46em}
+#quote.priceGap{color:var(--alert)}
+#laneViewport{container-type:inline-size;overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#64859e #0b1825;overscroll-behavior-inline:contain}
+#laneMap{--axis:clamp(36px,4.3vh,60px);--dept:12.5cqw;--shown:8;height:100%;position:relative;width:calc(var(--dept) + (100cqw - var(--dept))*8/var(--shown));font-size:clamp(13px,1.03vw,23px);background:linear-gradient(90deg,#0b1b2b6b,#0c1b2b15);border-block:1px solid var(--edge)}
+#laneMap:before{box-sizing:border-box;content:'部门';position:sticky;left:0;top:0;z-index:4;display:flex;align-items:center;width:var(--dept);height:var(--axis);padding-inline-start:1.45em;background:#102131;color:#9bb4ca;font-size:.92em;border-right:1px solid var(--edge)}
+.axis,#jobs{position:absolute;left:var(--dept);right:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.axis{top:0;height:var(--axis);align-items:stretch;color:#bdd6e8;font-size:.92em;background:#adcce509}
+.axis span{display:flex;align-items:center;justify-content:center;gap:.72em}
+.axis small,#laneProgress,#laneCount{font-family:Consolas,monospace}
+.axis small{font-size:.95em;color:#91abc0}
+.axis .liveStage{color:var(--lime);background:#e7ff0008;box-shadow:inset 0 -1px var(--lime)}
+.axis .liveStage small{color:inherit}
+.swimRows,#jobs{top:var(--axis);bottom:0;grid-template-rows:repeat(7,1fr)}
+.swimRows{position:absolute;display:grid;left:0;right:0}
+.swimRows:before{content:'';pointer-events:none;position:absolute;inset:0 0 0 var(--dept);background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),#b6d9ff14 calc(12.5% - 1px) 12.5%)}
+.swimRows>div{display:flex;align-items:center;border-top:1px solid #b7d9f427}
+.swimRows>div:nth-child(odd){background-color:#adc6e003}
+.swimRows b{position:sticky;left:0;width:var(--dept);height:100%;display:flex;align-items:center;gap:.85em;font-weight:500;border-right:1px solid #a3bed036;background:#0c1b2a;z-index:3;padding-left:1.3em}
+.swimRows .opIcon{height:1.4em;width:1.4em;stroke:currentColor;stroke-width:1.45;fill:none;color:#a4daff}
+#laneMap .liveDept{background-color:#75b0df13}
+#laneMap .liveDept b{color:var(--lime);box-shadow:inset 2px 0 var(--lime);background:#1a302f}
+#laneMap .liveDept svg{color:inherit}
+#jobs{align-items:center;justify-items:center;pointer-events:none}
+#jobs button{position:relative;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:.46em;width:78%;height:58%;min-height:34px;max-height:70px;border-radius:3px;background-color:#132434;border:1px solid #88adc568;color:#d5e6f6;box-shadow:0 4px 11px #03091950;white-space:nowrap}
+#jobs i{color:#9edfff;font-size:.89em;font-style:normal}
+#jobs i:empty{width:6px;height:6px;border:1px solid #9bb8cc;border-radius:50%}
+#jobs .jobDone{border-color:#8acdee99;color:#e7f4ff}
+#jobs button:hover{border-color:white}
+#swim #laneViewport #jobs .nextJob:not(.previewJob){color:#d8ebff;border-color:#91bbd7;background-color:#162c41;box-shadow:none}
+#swim #laneViewport #jobs .alertJob:not(.previewJob){border-color:#ffb879a6;color:#ffc994;background-color:#34281f}
+#swim #laneViewport #jobs button.previewJob{background-color:var(--lime);color:#071320;border-color:var(--lime);font-weight:600;box-shadow:0 0 8px #efff0040,0 0 25px #eeff0036}
+#swim #laneViewport #jobs .previewJob i{color:inherit;border-color:currentColor}
+#swim #laneMap #jobs button:after{content:none}
+#wires,#laneLight{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+.wire{transition:stroke .5s,opacity .5s;fill:none;stroke:#8eb3cc;stroke-width:1.3}
+.wire.bypass{stroke-dasharray:3 4}
+.wire.w1{stroke:#8fd2ef}.wire.w2{stroke:#ffb678}
+#laneViewport.touring #wires .wire:not(.sending){opacity:.67}
+#laneMap .wire.linked{stroke:#b7eaff}
+#swim #jobs .assisting:not(.previewJob){background-color:#1c3c55;border-color:#88dcff;box-shadow:0 0 15px #75d8ff40}
+#swim #laneMap .wire.sending{opacity:1;stroke:#b1d7ed}
+#swim #laneMap .wire.w2.sending{stroke:#ffb16e}
+.laneBottom,.laneHandoff,.laneNext{display:flex;align-items:center}
+.laneBottom{gap:1.6vw;padding:1.4vh 1.2vw;margin-top:1.9vh;border-block:1px solid #91bdd847;background:linear-gradient(90deg,#35557445,#1d344942,transparent)}
+.laneHandoff{gap:1.3vw;white-space:nowrap}
+#laneProgress{color:#c9e3fa;font-size:.9em}
+#where{font-size:1.03em;font-weight:600}
+#laneNarrative{padding-left:1.6vw;border-left:1px solid #9dbbd359;color:#bfd8eb;font-size:.95em;line-height:1.6}
+.laneNext{margin-left:auto;gap:1.2vw;font-size:.94em;white-space:nowrap}
+#laneCount{color:#adc6d7;font-family:inherit}
+#advance{font-size:1em}
+#bench .tools #toolName{font-size:1em}
+#examples .tools a:hover{color:var(--lime)}
+
+@media(min-width:801px) and (max-width:1140px){
+ nav{gap:1.15vw;font-size:12px}.logo{font-size:16px}
+ #swim{padding-inline:4vw}
+ #laneMap{--dept:111px;font-size:12px}
+ #laneCount{display:none}
+ #laneNarrative{font-size:.9em}
+}
+@media(max-width:800px){
+ #swim{padding:27px 5vw 18px;min-height:650px}
+ #laneMap{font-size:12px;--dept:clamp(72px,20vw,90px);--axis:36px}
+ #laneMap:before{padding:0;justify-content:center}
+ #swim .laneHead{margin-bottom:15px}
+ #swim .laneHead h2{margin-top:11px}
+ #swim .ticket{display:block;font-size:12px;margin-top:10px}
+ #quote{display:inline;margin-left:12px}
+ .swimRows b{padding:0;justify-content:center;gap:4px;flex-direction:column}
+ .swimRows .opIcon{width:1.55em;height:1.55em}
+ .laneBottom{display:grid;grid-template-columns:1fr auto;gap:6px 0;padding:10px 1px;margin-top:12px}
+ .laneHandoff{gap:8px;padding-left:5px}
+ #laneProgress{font-size:11px}
+ #where{font-size:13px}
+ #laneNarrative{grid-column:1/-1;padding-left:5px;border:0;font-size:12px;min-height:3.2em}
+ .laneNext{grid-area:1/2}
+ #laneCount{display:none}
+ #jobs button{min-height:36px}
+ #advance{padding:10px 9px;font-size:12px;min-height:40px}
+ #examples .tools a{display:none}
+ #examples .tools strong:before{content:none}
+ #bench .tools #toolName{display:none}
+}
+@media(max-width:375px){#laneProgress{display:none}}
+#result .selectedPhoto,#nodes .selectedPhoto{background-size:cover;background-position:50% 18%}
+
+/* Keep a whole number of columns visible as the chart follows the signal. */
+@container (width < 885px){#laneMap{--shown:7}#laneMap:before{content:'部门　↔'}}
+@container (width < 780px){#laneMap{--shown:6}}
+@container (width < 650px){#laneMap{--shown:5}}
+@container (width < 555px){#laneMap{--shown:4}}
+@container (width < 465px){#laneMap{--shown:3}}
+@container (width < 345px){#laneMap{--shown:2}}

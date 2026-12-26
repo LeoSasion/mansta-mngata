@@ -1,0 +1,45 @@
+/* Signal layer. Cool white = pending, lime = active, amber = returned. */
+#sop:not(.inspect) #pinLines{display:none}
+#pinLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#pins button{border-color:transparent!important}
+#pins button:before{display:none}
+#pinLines g{fill:none;stroke:#dbefff;stroke-linecap:round}
+#pinLines path:first-child{stroke-width:1.5;opacity:.8}
+#pins:has(button:first-child[aria-pressed=true])~#pinLines g:first-child,
+#pins:has(button:nth-child(2)[aria-pressed=true])~#pinLines g:nth-child(2),
+#pins:has(button:last-child[aria-pressed=true])~#pinLines g:last-child{stroke:var(--lime)}
+#nodes button:first-child b{font-size:1.08em;text-wrap:balance}
+@keyframes pinGlow{0%,100%{box-shadow:0 0 0 3px #f0ff0020,0 0 6px var(--lime)}50%{box-shadow:0 0 0 8px #efef0033,0 0 15px var(--lime)}}
+@media all{
+ #swim.inShot #wires .w0:not(.linked){--period:3.35s!important}
+ #swim.inShot #laneMap.tracing .wire:not(.linked){opacity:.48}
+ #sop.inShot #pins button:after{animation:pinGlow 2.5s ease-in-out infinite}
+}
+@media(max-width:800px){
+ #nodes button:first-child b{font-size:1em}
+}
+
+/* A preview only. Never change the image or mark a sample as checked. */
+@property --cut{syntax:"<percentage>";inherits:true;initial-value:43%}
+@keyframes comparePictures{0%,100%{--cut:43%}25%{--cut:77%}75%{--cut:18%}}
+#bench.compareLoop .imageSpace{animation:comparePictures 8s ease-in-out infinite}
+#bench.compareLoop #wipe{cursor:ew-resize}
+
+@media(prefers-reduced-motion:reduce){
+ #bench.compareLoop .imageSpace{animation-duration:14s}
+ #home .frame,#home.inShot .visible{scale:1}
+ .inShot .cta:after,.inShot #jobs .nextJob:after,.inShot #pins button:after,.inShot #handle i,.inShot .scrub button[aria-pressed=true]:before,.inShot #intro h1,.inShot #intro p,.inShot .caption h2,.inShot .laneHead h2,.inShot .hub:after,.inShot #mapIndex:before{animation:none!important}
+}
+
+#wires .wire {--base:#667d92}
+#wires .w1 {--base:#939d39}
+#wires .w2 {--base:#b77237}
+#wires .linked {--base:#9faeae}
+#wires .wire path{stroke-width:1.3}
+#pinLines g{--base:#bfced6;--beam:#f0ff61}
+#pinLines path:first-child{opacity:1}
+#pins:has(button:first-child[aria-pressed=true])~#pinLines g:first-child,
+#pins:has(button:nth-child(2)[aria-pressed=true])~#pinLines g:nth-child(2),
+#pins:has(button:last-child[aria-pressed=true])~#pinLines g:last-child{--base:#b8c641}
+#edges g{--base:#c4cf36;--beam:#f6ff58}
+#board.rejected #edges g:nth-child(4){--base:#d58346;--beam:#ffcf83}

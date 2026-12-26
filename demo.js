@@ -1,0 +1,163 @@
+const $$=s=>Array.from(document.querySelectorAll(s))
+const mark=(parent,i)=>Array.from($(parent).children).forEach((b,n)=>b.setAttribute('aria-pressed',i===n))
+function buttons(parent,labels,click){
+ const root=$(parent)
+ root.replaceChildren()
+ labels.forEach((str,i)=>{
+  const b=document.createElement('button')
+  b.innerHTML=str
+  b.onclick=()=>click(i,b)
+  root.append(b)
+ })
+}
+function jump(name){
+ const dest=$('#'+name)
+ // A linked demo must open at the step the visitor chose.
+ if(name==='sop'||name==='bench'){
+  dest.setAttribute('data-entering','')
+  dest.setAttribute('data-manual','')
+  setTimeout(()=>dest.removeAttribute('data-entering'),1800)
+ }
+ dest.dispatchEvent(new Event('toolvisit',{bubbles:true}))
+ location.hash=name
+ dest.scrollIntoView({behavior:Math.abs(dest.getBoundingClientRect().top)>innerHeight*1.8?'instant':'auto'})
+}
+function info(i){
+ const d=$$('#resources details')[i]
+ popup('<div class="library"><h2>'+d.firstElementChild.textContent+'</h2>'+d.innerHTML.replace(/<summary>.*?<\/summary>/,'')+'</div>')
+ dialog.scrollTop=0
+}
+$$('[data-info]').forEach(b=>b.onclick=()=>info(+b.dataset.info))
+const features=['盘扣','刺绣','领型']
+const detailsText=['检查三处盘扣的位置、数量与扣形。','对照样衣，核对下摆云纹的走向与密度。','核对立领高度、弧度和肩部接缝。']
+const timeline=[['资料归档','参数确认','图文核对','审核发布'],['价格试算','范围审批','版本校验','执行回查'],['核实订单','查询条款','授权复核','反馈企划']]
+const checks=[[true,true,false,false],[false,false,false,false],[false,false,false,false]]
+const selectedParts=new Set()
+let proc=0,step=2,part=1
+procedures.forEach(p=>$('#procedure').add(new Option(p[0]+' SOP')))
+function focusPart(i,check=true){
+ part=i
+ if(check)selectedParts.add(i)
+ const isSample=proc===0&&step===2
+ $('#lens').className='crop tile'+i
+ $('#sNote').textContent=isSample?detailsText[i]:procedures[proc][step+1].split('|')[2]
+ mark('#pins',i);mark('#parts',i)
+ $$('#parts button').forEach((b,n)=>b.classList.toggle('verified',selectedParts.has(n)))
+}
+function renderStep(){
+ const [role,task,desc,out]=procedures[proc][step+1].split('|')
+ const done=checks[proc][step],sample=!proc&&step===2
+ $('#sCount').innerHTML='0'+(step+1)+' <small>/ 04</small>'
+ $('#sTitle').textContent=sample?'样衣细节核对':task
+ $('#sRole').textContent='YW-01　·　'+role+'　·　'+(done?'已交接':step>checks[proc].indexOf(false)?'预览':'待确认')
+ $('#parts').hidden=!sample
+ $('#sop').classList.toggle('inspect',sample)
+ $('#handoff').textContent=checks[proc].every(Boolean)?'重新演练 ↻':step>checks[proc].indexOf(false)?'返回待办步骤 ←':done?'下一步 →':step===3?'完成演练 ✓':'确认并交接 →'
+ $('#sDetails').onclick=()=>popup('<h2>'+task+'</h2><p>'+role+' · '+desc+'</p><p>交付物　'+out+'</p><p>'+procedures[proc][5]+'</p><button class="cta" id="related">进入'+(proc===1?'价格工作流':'工作台')+' ↗</button>')
+ buttons('#steps',timeline[proc].map((t,i)=>(checks[proc][i]?'✓ ':'0'+(i+1)+' ')+t),i=>{step=i;renderStep()})
+ mark('#steps',step);focusPart(part,false)
+}
+buttons('#pins',features,i=>focusPart(i))
+buttons('#parts',features.map((t,i)=>'<span class="crop tile'+i+'"></span>'+t),i=>focusPart(i))
+$('#procedure').onchange=e=>{proc=e.target.selectedIndex;step=Math.max(0,checks[proc].indexOf(false));renderStep()}
+$('#handoff').onclick=()=>{
+ const origin=step
+ const next=checks[proc].indexOf(false)
+ if(proc===0&&step===3&&next===3){publish();return}
+ if(next<0){checks[proc].fill(false);step=0;if(!proc)selectedParts.clear()}
+ else if(step>next){step=next}
+ else if(!proc&&step===2&&!checks[0][2]&&selectedParts.size<3){
+  $('#sNote').textContent='请点选并核对'+features.filter((_,i)=>!selectedParts.has(i)).join('、')+'，再交给编辑。';return
+ }else{checks[proc][step]=true;step=Math.min(3,step+1)}
+ renderStep()
+ if(origin===next||next===-1)handover(proc,origin)
+}
+renderStep()
+const demoImages={}
+const ready=Promise.all(['model','sheet','rooms','studio'].map(async name=>{
+ const image=new Image();image.src=document.getElementById('asset-'+name).src
+ await image.decode();demoImages[name]=image
+}))
+const sizes=['1:1','3:4','9:16'],places=['银白展厅','日光长廊','暗场秀台']
+let settings={scene:0,ratio:1,look:0,shift:50,lock:true,zoom:100},undo=[],redo=[],tool=3
+function draw(c,s,original=false,product=false){
+ const [a,b]=sizes[s.ratio].split(':').map(Number)
+ c.height=product?1440:960
+ c.width=product?c.height*a/b:Math.round(c.height*$('#view').clientWidth/Math.max(1,$('#view').clientHeight))
+ const ctx=c.getContext('2d'),w=c.width,h=c.height
+ function cover(img,x,y,sw,sh){
+ const scale=Math.max(w/sw,h/sh)
+ ctx.drawImage(img,x,y,sw,sh,(w-sw*scale)/2,(h-sh*scale)/2,sw*scale,sh*scale)
+ }
+ const {rooms,model,sheet}=demoImages
+ const bg=ctx.createLinearGradient(0,0,0,h)
+ bg.addColorStop(0,'#82848e');bg.addColorStop(1,'#dedddd')
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
+ if(!original)cover(rooms,0,rooms.height*s.scene/3+4,rooms.width,rooms.height/3-8)
+ const k=s.look-1
+ if(k>=0){
+ const q=[2,3,0,1][k]
+ const side=Math.min(sheet.height,sheet.width)/2-8
+ const iw=Math.min(w,h)*.89*s.zoom/100
+ ctx.drawImage(sheet,q%2*sheet.width/2+4,Math.floor(q/2)*sheet.height/2+4,side,side,(w-iw)/2,(h-iw)/2,iw,iw)
+ }else{
+ const dh=Math.min(h*1.13,w*.99*model.height/model.width)*s.zoom/100
+ const dw=dh*model.width/model.height
+ ctx.drawImage(model,w*s.shift/100-dw/2,h*.5-dh*.45,dw,dh)
+ }
+}
+function updateEditor(){
+ mark('#locations',settings.scene);mark('#ratios',settings.ratio);mark('#film',settings.look)
+ $('#lock').checked=settings.lock;$('#offset').hidden=settings.lock;$('#shift').value=settings.shift
+ $('#zoom output').textContent=settings.zoom+'%'
+ $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length
+ if(demoImages.model&&$('#view').clientWidth){draw($('#raw'),settings,true);draw($('#finish'),settings)}
+}
+function change(p){undo.push(settings);redo=[];settings={...settings,...p};updateEditor()}
+$('#undo').onclick=()=>{redo.push(settings);settings=undo.pop();updateEditor()}
+$('#redo').onclick=()=>{undo.push(settings);settings=redo.pop();updateEditor()}
+$('#lock').onchange=e=>change({lock:e.target.checked,shift:50,look:0})
+$('#shift').oninput=e=>change({shift:+e.target.value})
+$('#wipe').oninput=e=>$('.imageSpace').style.setProperty('--cut',e.target.value+'%')
+$$('#zoom button').forEach((b,i)=>b.onclick=()=>change({zoom:Math.max(70,Math.min(180,settings.zoom+(i?10:-10)))}))
+buttons('#locations',places.map((t,i)=>'<span class="loc loc'+i+'"></span>'+t),i=>change({scene:i,look:0}))
+buttons('#ratios',sizes,i=>change({ratio:i}))
+buttons('#film',['正面','侧面','背面','盘扣','刺绣'].map((t,i)=>'<span class="'+(i?'crop tile'+[2,3,0,1][i-1]:'portrait')+'"></span>'+t),i=>change({look:i}))
+$('#review').innerHTML=features.map(t=>'<label><input type="checkbox" checked>'+t+'</label>').join('')
+$('#review').onchange=()=>{
+ const blocked=!!$('#review input:not(:checked)')
+ $('#export').disabled=blocked
+ $('#generate').disabled=blocked
+ $('#inspector small').textContent=blocked?'请核对全部细节后再生成或导出':'本地素材合成 · 演示模式'
+}
+function saveImage(c,n){const a=document.createElement('a');a.href=c.toDataURL('image/jpeg',.94);a.download='云纹外套-'+n+'.jpg';a.click()}
+$('#export').onclick=async()=>{await ready;const c=document.createElement('canvas');draw(c,settings,false,true);saveImage(c,Date.now())}
+$('#generate').onclick=async()=>{
+ await ready
+ popup('<h2>云纹系列 · '+sizes[settings.ratio]+'</h2><p>选择主图交给运营</p><div id="previews"></div>')
+ for(let i=0;i<4;i++){
+ const c=document.createElement('canvas'),b=document.createElement('button')
+ draw(c,{...settings,zoom:[90,108,132,158][i]},false,true)
+ b.append(c,'选用 0'+(i+1)+' ↗');b.onclick=()=>deliver(c);$('#previews').append(b)
+ }
+}
+const icons=['M5 3h14v18H5z M8 8h8M8 12h8M8 16h5','M3 4h18v13H9l-6 4z M7 9h10M7 13h6','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z','M2 3h20v18H2z M2 16l6-6 4 4 3-3 7 7 M16 7h2','M5 2h10l5 5v15H5z M14 2v6h6M9 12h7M9 16h7']
+function openTool(i){
+ tool=i;mark('#apps',i)
+ const photo=i===3
+ $('#toolName').textContent=i===3?'云纹外套 · YW-01':tasks[i][0]
+ for(const sel of ['#photoDesk','#inspector','#bench .tools>div'])$(sel).hidden=!photo
+ $('#otherTool').hidden=photo
+ if(photo){updateEditor();return}
+ const [name,how,metric]=tasks[i],[src,result,verify]=samples[i]
+ $('#otherTool').innerHTML='<div><div class="label">0'+(i+1)+'　/　样例任务</div><h2>'+name+'</h2><p>'+src+'</p><button class="cta">运行样例 →</button><div id="sampleResult"></div></div>'
+ $('#otherTool button').onclick=()=>{
+ const output=$('#sampleResult')
+ output.innerHTML='<p>'+result+'</p><button class="inspectSample">复核与验收 ↗</button>'
+ output.querySelector('button').onclick=()=>popup('<h2>'+name+'</h2><p>人工复核　'+verify+'</p><p>验收　'+metric+'</p>')
+ if(!reduced.matches)output.animate([{opacity:0,transform:'translateY(14px)'},{}],{duration:580})
+ }
+}
+buttons('#apps',['详情页','商品问答','评价分析','商品图','文档解析'].map((v,i)=>'<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+v),openTool)
+openTool(3)
+ready.then(()=>new ResizeObserver(updateEditor).observe($('#view')))

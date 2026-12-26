@@ -1,0 +1,15 @@
+# Local source archive and earlier visual explorations
+/B3-原版源码与素材.zip
+/曼加塔-B3.html
+/曼加塔公司简介-逐页提取.md
+/网页视觉候选/
+/tests/rhythmcheck.py
+/tests/swimcheck.py
+/tests/treecheck.py
+/tests/checkdeck.py
+/tests/continuity.py
+/tests/takeover.py
+__pycache__/
+*.py[cod]
+.env
+.env.*

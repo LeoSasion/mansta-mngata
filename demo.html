@@ -1,0 +1,37 @@
+<section id="sop" class="screen">
+ <div class="sopCanvas"><div id="scan"></div><div id="pins"></div></div>
+ <div id="lens" class="crop"></div>
+ <div class="sLeft">
+ <select id="procedure" aria-label="选择 SOP"></select>
+ <div id="sCount"></div><h2 id="sTitle"></h2><div id="sRole"></div>
+ <div id="parts"></div><p id="sNote"></p>
+ <button class="cta" id="handoff"></button><button id="sDetails">查看标准 ↗</button>
+ </div>
+ <div id="steps" class="scrub"></div>
+</section>
+<section id="bench" class="screen">
+ <div class="tools"><strong>AI 工作台　/　<span id="toolName"></span></strong><div><button id="undo" aria-label="撤销">↶</button><button id="redo" aria-label="重做">↷</button><button class="cta" id="export">导出成品 ↗</button></div></div>
+ <div class="editor"><div id="apps"></div>
+ <div id="photoDesk">
+ <div class="imageSpace"><div id="view"><canvas id="raw"></canvas><canvas id="finish"></canvas></div>
+ <span>原图</span><span>效果预览</span>
+ <div id="handle"><i>‹ ›</i></div><input id="wipe" type="range" value="43" aria-label="原图对比位置">
+ <div id="zoom"><button aria-label="缩小">−</button><output>100%</output><button aria-label="放大">＋</button></div></div>
+ <div id="film"></div></div>
+ <aside id="inspector"><h3>生成设置</h3>
+ <label>锁定商品主体<input type="checkbox" checked id="lock"></label>
+ <div id="offset" hidden>左右位置<input type="range" value="50" id="shift" aria-label="左右位置"></div>
+ 场景<div id="locations"></div>画幅<div id="ratios"></div>
+ 细节核对<div id="review"></div>
+ <button class="cta" id="generate">生成 4 张预览</button><small>本地合成 · 演示</small></aside>
+ <div id="otherTool" hidden></div>
+ </div>
+</section>
+<section id="examples" class="screen">
+<div class="tools"><strong><a href="#swim">协作泳道</a>　/　<select id="workflow" aria-label="业务工作流"></select></strong><div><button id="run">▶ 运行演示</button><button id="restart" aria-label="重播">↻</button></div></div>
+<div class="workspace"><div id="network">
+<div id="board"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
+<div class="runFoot"><span id="status" role="status"></span><input type="range" min="0" max="100" value="100" id="seek" aria-label="运行进度"></div>
+</div><aside id="result"></aside></div>
+</section>
+<div hidden id="resources"></div>
