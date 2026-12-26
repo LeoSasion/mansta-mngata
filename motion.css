@@ -50,13 +50,11 @@
  .inShot #intro p{animation-delay:.12s}
  .inShot #pins button[aria-pressed=true]:after,.inShot #handle i{animation:ringOut 2.7s ease-out infinite}
  .inShot #handle i{animation-duration:4s}
- #scan{box-shadow:0 0 16px 2px #a8ddff99}
  .scene.inShot .hub:after{content:"";position:absolute;inset:-6px;border:1px solid #b4e7ff88;border-radius:50%;animation:brightRing 4s infinite}
  .inShot .scrub button[aria-pressed=true]:before{animation:ringOut 3s ease-out infinite}
  .inShot .assigned{position:relative}
  .inShot .axis .assigned{overflow:hidden}
  .inShot .axis .assigned:after{content:"";position:absolute;bottom:0;height:2px;left:0;right:0;background:linear-gradient(90deg,transparent,#efff55,transparent);animation:passLight 3s infinite}
- #sop:not(.inShot) #scan{animation-play-state:paused}
 }
 @media(max-width:800px){
  #home{--drift:1.024}

@@ -229,8 +229,8 @@ header nav a:hover:after{transform:scaleX(1)}
  header{gap:1.3vw;padding-inline:2.5vw}
 }
 @media(max-width:1120px) and (min-width:1031px),(max-width:670px){
- #pagePlay span{display:none}
- #pagePlay{padding:0;min-width:36px}
+ #pagePlay span:not(.meter){display:none}
+ #pagePlay{padding:0;min-width:36px;justify-content:center}
 }
 @media(max-width:480px){
  header.dense #directory span{display:none}
@@ -415,20 +415,22 @@ dialog:has(#stage) p{color:#bdd3e4;line-height:1.72}
  mask:radial-gradient(closest-side,transparent 97.7%,#000 98.2%)
 }
 #overview.inShot .ovCore:after{animation-duration:6s}
-.ovCore .fitLine{
- position:absolute;inset:0;z-index:2;mask:linear-gradient(90deg,transparent 14%,black 38%,black 62%,transparent 86%) center top/auto 126% no-repeat;
- pointer-events:none;opacity:0
+/* Match the photo's intrinsic ratio, anchor and transform, including local files. */
+.ovPerson .fitLine{
+ position:absolute;top:0;left:50%;translate:-50% 0;height:var(--portrait-height);aspect-ratio:2/3;
+ clip-path:url(#portraitCloth);pointer-events:none;display:none
 }
-html:not(.localAssets) .ovCore .fitLine{mask-image:url(model.png)}
+@supports (clip-path:url(#portraitCloth)){
+ #overview.inShot .fitLine{display:block}
+}
 .ovCore .fitLine:before{
- position:absolute;content:'';inset:auto 0 0;height:26%;
- background:linear-gradient(0deg,#fff 0 1.3%,#b8fffd 1.8%,#66defec4 5%,#53b6df42 47%,transparent),
- repeating-linear-gradient(0deg,#8ddfff55 0 1px,transparent 1px 6px);
+ position:absolute;content:'';inset:0 0 auto;height:16%;
+ background:linear-gradient(0deg,#0879aeb0,white 1.5%,#b6ffff 3%,#34cbea75 11%,transparent 91%),
+ repeating-linear-gradient(0deg,#e1ffff88 0 1px,transparent 1px 6px);
  mask:linear-gradient(0deg,black,transparent)
 }
-#overview.inShot .fitLine{opacity:1}
 #overview.inShot .fitLine:before{animation:measureCoat 3.9s cubic-bezier(.34,.01,.56,.99) infinite}
-@keyframes measureCoat{0%{transform:translateY(-336%);opacity:0}12%,79%{opacity:1}100%{transform:translateY(55%);opacity:0}}
+@keyframes measureCoat{0%{transform:translateY(0);opacity:0}10%,78%{opacity:1}100%{transform:translateY(425%);opacity:0}}
 #overview .ovCore .orbitBand{
  position:absolute;z-index:1;inset:54% 5% auto;height:15%;border-radius:50%;
  transform:rotate(-9deg);pointer-events:none
@@ -448,7 +450,7 @@ html:not(.localAssets) .ovCore .fitLine{mask-image:url(model.png)}
 #overview .ovNode[aria-pressed=true]{background:linear-gradient(110deg,#edff45,#fafc90);color:#11222e;box-shadow:0 0 32px #e8ff3636}
 #overview .ovNode[aria-pressed=true] :is(b,small,svg){color:inherit}
 #overview .ovNode[aria-pressed=true]:after{width:10px;height:10px;background:white}
-@media(max-width:800px){.ovCore .fitLine{mask-size:auto 103%}#overview .ovCore .orbitBand{inset-inline:18%}}
+@media(max-width:800px){#overview .ovCore .orbitBand{inset-inline:18%}}
 
 /* The whole assembly is one cue. No interaction target moves with it. */
 @keyframes cutIn{0%{transform:scaleY(.17);opacity:.45}100%{transform:scaleY(1);opacity:1}}
@@ -464,8 +466,6 @@ html:not(.localAssets) .ovCore .fitLine{mask-image:url(model.png)}
 .inShot .execDial #execLight{animation-duration:2.45s}
 #examples #edges g .pulse{r:4.5;filter:drop-shadow(0 0 7px #edff35)}
 #examples #edges g .activeEdge{stroke-width:3}
-#sop.inShot:not([data-manual]) #scan{height:2px;animation-duration:3.25s;box-shadow:0 0 6px 2px #dfffff,0 0 22px 8px #80e1ff88}
-#sop #scan:after{content:'';position:absolute;inset:auto 0 0;height:8vh;background:linear-gradient(transparent,#95f6ff4d)}
 #bench.compareLoop .imageSpace{animation-duration:4.5s}
 #bench #handle{box-shadow:0 0 20px 3px #bcedff99}
 @keyframes sendRing{0%{scale:1;opacity:.84}78%,100%{scale:1.14;opacity:0}}
@@ -482,7 +482,7 @@ html[data-calm] *,html[data-calm] *:before,html[data-calm] *:after{
  animation:none!important;scroll-behavior:auto!important;
  transition-property:opacity,color,background-color,border-color!important;transition-duration:.32s!important
 }
-html[data-calm] :is(.threadLight,.fitLine,.orbitBand,#scan){display:none!important}
+html[data-calm] :is(.threadLight,.fitLine,.orbitBand,.coatLight){display:none!important}
 html[data-calm] #home .frame{transition:opacity .64s!important}
 html[data-calm] .meter{display:none}
 html[data-calm] #pagePlay svg{display:block}

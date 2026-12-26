@@ -45,7 +45,7 @@
 .ovCore{z-index:-1;width:46%;left:27%;overflow:hidden;mask-image:linear-gradient(black 84%,transparent)}
 .ovCore:before,.ovCore:after{position:absolute;content:"";width:84%;aspect-ratio:1;border-radius:50%;border:1px solid #acdfff44;top:53%;left:50%;translate:-50% -50%;background:radial-gradient(closest-side,#c1eaff66,transparent);box-shadow:0 0 0 2vw #badfff09,0 0 0 4vw #adceee09}
 .ovCore:after{background:none;border:1px dashed #bae5ff66;width:94%;z-index:-1}
-.ovPerson{position:absolute;inset:0;background:url(model.png) center top/auto 126% no-repeat;filter:drop-shadow(0 0 14px #dcefff4a);transform-origin:center top}
+.ovPerson{--portrait-height:126%;position:absolute;inset:0;background:url(model.png) center top/auto var(--portrait-height) no-repeat;filter:drop-shadow(0 0 14px #dcefff4a);transform-origin:center top;z-index:2}
 @keyframes approach{to{transform:scale(1.038)}}
 @keyframes dataRing{to{transform:rotate(360deg)}}
 #overview.inShot .ovPerson{animation:approach 9s ease-in-out infinite alternate}
@@ -75,7 +75,7 @@
  .ovStage{grid-template-columns:30fr 40fr 30fr;grid-template-rows:repeat(6,minmax(60px,1fr))}
  .ovCore{width:66%;left:17%;height:90%;top:10%}
  .ovCore:after,.ovCore:before{top:38%}
- .ovPerson{background-size:auto 103%;mask-image:linear-gradient(90deg,transparent,black 23%,black 77%,transparent)}
+ .ovPerson{--portrait-height:103%;mask-image:linear-gradient(90deg,transparent,black 23%,black 77%,transparent)}
  .ovNode{width:100%;left:0!important;right:0;justify-content:center;gap:1.5vw;padding:0;font-size:13px}
  .ovNode .opIcon{width:1.24em}.ovNode span{display:grid;gap:2px}
  .ovFoot{display:grid;grid-template-columns:1fr auto;gap:8px;padding-top:8px}

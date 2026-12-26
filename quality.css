@@ -143,11 +143,6 @@
   background:repeating-linear-gradient(0deg,#eaffff4a 0 1px,transparent 1px 5px),linear-gradient(transparent,#d6ff0070);
   border-bottom:2px solid #ffff9a;box-shadow:0 0 10px #deff00;animation:qSweep 1.7s ease-in-out infinite
  }
- #quality.inShot:not([data-manual]) .qPhoto:after{
-  content:"";position:absolute;inset:16% 0 23% 41%;pointer-events:none;
-  background:linear-gradient(106deg,transparent 43%,#a1e1ff2f 49%,#dfffff90 49.8%,transparent 50%) 100% 0/230% 100%;
-  animation:qcGlide 3.2s ease-in-out infinite;mix-blend-mode:screen
- }
  #quality.inShot:not([data-manual]) .qStop[aria-pressed=true] i:after{
   border:2px solid #f5ff00;box-shadow:0 0 24px #efff007a,inset 0 0 26px #efff0042;
   animation:qcEcho 1.36s ease-out infinite

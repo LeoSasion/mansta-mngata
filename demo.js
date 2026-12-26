@@ -31,6 +31,64 @@ function info(i){
  dialog.scrollTop=0
 }
 $$('[data-info]').forEach(b=>b.onclick=()=>info(+b.dataset.info))
+// Trace the actual seams on stage.png. Both views use the original 1672 x 941
+// coordinate system, so the lines scale and crop together with the photograph.
+const coatThreads={
+ fabric:[
+  'M700 341 C720 282 743 210 757 188 C776 157 801 194 822 303 Q782 290 735 316 Q713 327 700 341 Z',
+  'M724 309 Q752 231 767 208 Q782 190 797 228'
+ ],
+ knots:[
+  'M894 208 C848 181 855 231 894 208 C928 190 940 234 894 208',
+  'M901 262 C863 235 861 288 901 262 C940 239 944 290 901 262',
+  'M902 330 C861 306 865 354 902 330 C945 308 937 356 902 330'
+ ],
+ lining:[
+  'M698 354 Q705 335 760 314 L733 408 Q696 377 698 354 Z',
+  'M654 596 Q669 568 775 516 L753 682 Q648 619 654 596 Z'
+ ],
+ embroidery:[
+  'M998 476 C965 505 978 548 1009 550 C1039 552 1050 525 1031 511 Q1012 499 1020 525',
+  'M977 568 C1016 585 1048 545 1067 576 C1086 609 1047 644 1024 636 C994 629 1013 596 1034 608 Q1047 617 1033 625',
+  'M999 666 C1021 629 1064 656 1082 607 M1007 684 C1016 649 1078 653 1097 636',
+  'M1068 749 C1010 692 1073 650 1107 671 C1130 686 1138 722 1114 711 Q1099 704 1111 694'
+ ],
+ seam:[
+  'M886 179 Q904 275 901 335 C899 427 851 564 840 657 C825 678 747 700 744 729',
+  'M1002 431 C978 470 875 538 856 595',
+  'M669 745 Q723 760 758 743 M797 739 Q867 730 886 743 Q907 758 994 752 M1000 763 Q1095 758 1151 731'
+ ],
+ collar:[
+  'M840 124 Q880 136 882 151 L887 177 Q845 166 830 155 Q837 139 840 124 Z',
+  'M889 177 Q889 150 903 139 Q902 159 905 170 Q899 176 889 177 Z'
+ ]
+}
+function coatLight(parent){
+ const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ layer.setAttribute('viewBox','0 0 1672 941')
+ layer.setAttribute('aria-hidden','true')
+ layer.setAttribute('class','coatLight')
+ // Clip the glow as well as the stroke, even at small screen sizes.
+ const clipId=parent.closest('section').id+'Cloth'
+ layer.innerHTML=`<defs><clipPath id="${clipId}"><path d="
+  M839 123 Q856 115 896 130 Q907 134 905 143 L906 170
+  Q929 184 957 197 C972 205 954 288 954 308 Q952 345 974 383
+  L1156 731 Q1102 761 997 766 L999 754 Q913 760 883 743
+  Q869 735 804 740 L801 748 Q775 748 761 743 Q708 761 646 744
+  L685 630 Q639 605 652 589 L724 400 Q686 366 697 346
+  L753 192 Q759 175 784 172 L829 156 Z"/></clipPath></defs>
+  <g clip-path="url(#${clipId})"></g>`
+ const threads=layer.querySelector('g')
+ parent.prepend(layer)
+ return key=>{
+  if(layer.dataset.detail===key)return
+  layer.dataset.detail=key
+  threads.innerHTML=coatThreads[key].map((d,i)=>
+   `<path class="stitchBase" d="${d}"/><path class="stitch" pathLength="100" style="--order:${i}" d="${d}"/>`
+  ).join('')
+ }
+}
+const lightSample=coatLight($('.sopCanvas'))
 const features=['盘扣','刺绣','领型']
 const detailsText=['检查三处盘扣的位置、数量与扣形。','对照样衣，核对下摆云纹的走向与密度。','核对立领高度、弧度和肩部接缝。']
 const timeline=[['资料归档','参数确认','图文核对','审核发布'],['价格试算','范围审批','版本校验','执行回查'],['核实订单','查询条款','授权复核','反馈企划']]
@@ -59,6 +117,7 @@ function focusPart(i,check=true){
  part=i
  if(check)selectedParts.add(i)
  const isSample=proc===0&&step===2
+ lightSample(['knots','embroidery','collar'][i])
  $('#lens').className='crop tile'+i
  $('#lens').dataset.detail=features[i]
  $('#sNote').textContent=isSample?detailsText[i]:procedures[proc][step+1].split('|')[2]

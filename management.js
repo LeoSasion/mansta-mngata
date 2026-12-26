@@ -47,7 +47,34 @@
  const ov=mount('overview','经营全景　·　云纹外套 YW-01','一件外套，十二个部门。',`
  <div class="ovStage">
  <svg class="ovLines" aria-hidden="true"></svg>
- <div class="ovCore"><div class="ovPerson"></div><i aria-hidden="true" class="fitLine"></i><i aria-hidden="true" class="orbitBand"></i></div>
+ <div class="ovCore" aria-hidden="true">
+  <i class="orbitBand"></i>
+  <div class="ovPerson">
+   <svg width="0" height="0" style="position:absolute" focusable="false">
+    <defs>
+     <!-- In the 1024 x 1536 portrait, exclude skin, background and the gap inside the collar. -->
+     <clipPath id="portraitCloth" clipPathUnits="objectBoundingBox">
+      <path transform="scale(${1/1024} ${1/1536})" d="
+       M399 259 Q470 278 484 299 Q494 312 501 351
+       Q509 300 531 284 L514 273 Q538 277 533 295 L539 335
+       C575 366 634 371 652 393 Q662 402 667 439
+       Q697 620 749 724 L824 903 Q846 937 821 982
+       L798 940 Q780 869 765 861 L727 849
+       Q753 917 780 1009 L800 1063 L818 1105 L981 1429
+       C933 1464 766 1475 654 1493 L650 1464 L564 1453
+       L560 1469 L297 1482 L298 1456 L148 1462 L150 1454
+       Q43 1420 70 1387 L126 1216 L106 1198 L112 1184
+       Q42 1138 61 1095 L164 819 Q109 755 143 698
+       Q208 511 251 376 Q262 345 288 343 Q346 336 383 312 Z
+       M229 869 L223 949 L226 999 Q218 1052 235 1086
+       L276 1134 L292 1116 L288 1078 L296 1071
+       Q308 1000 292 965 Q312 905 290 873 Q252 842 229 869 Z"/>
+     </clipPath>
+    </defs>
+   </svg>
+   <i class="fitLine"></i>
+  </div>
+ </div>
  <svg class="qWires" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas>
  ${order.map(([dep,n,g],i)=>`<button class="ovNode" style="--row:${i<6?i+1:12-i};--col:${i<6?1:3};--indent:${[0,4,6,6,4,0][i%6]}vw">${svgIcon(g)}<span>${dep}<small>${n}</small></span><b>${String(i+1).padStart(2,'0')}</b></button>`).join('')}
  </div><div class="ovFoot"><strong></strong><span></span><a class="opJump"></a></div>`)

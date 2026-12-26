@@ -4,7 +4,7 @@
 .sopCanvas{height:min(53cqh,105cqw);top:24%;left:44%;mask-image:linear-gradient(transparent,#000 8% 87%,transparent)}
 #sop:after{display:none}
 #sop:before{background:linear-gradient(transparent 39%,#08121d 53%)}
-#lens{width:min(23vw,20cqh);right:4%;top:27%}
+#lens{width:min(21vw,18cqh);left:4.5%;right:auto;top:10%}
 #lens:before{inset:-8px}
 #lens:after{display:none}
 #pins button{font-size:12px;padding-left:.9em}

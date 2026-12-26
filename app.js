@@ -1,6 +1,4 @@
 const $=s=>document.querySelector(s)
-// External CSS image masks are not available on a file:// origin.
-if(location.protocol==='file:'&&!$('#asset-model').hasAttribute('data-picture'))document.documentElement.classList.add('localAssets')
 const flow=[
  ['设计','下一款，<br>该保留什么？','从销量和退货反馈里找出改款依据。','进入商品企划',()=>jump('planning')],
  ['打版','样衣变了，<br>谁还在用旧版？','按款号关联样衣、规格表和商品页面。','核对样衣',()=>sopView(2)],

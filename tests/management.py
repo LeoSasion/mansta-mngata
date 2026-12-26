@@ -39,6 +39,16 @@ def check(browser,w,h,entry="曼加塔-经营版.html"):
     assert val("!reduced.matches && !!timer")
     click('.heroLink')
     p.wait_for_selector('#nextScreen[href="#planning"]')
+    p.wait_for_selector('.ovPerson .fitLine')
+    check_state("""(() => {
+      const portrait=document.querySelector('.ovPerson')
+      const box=portrait.querySelector('.fitLine').getBoundingClientRect()
+      const cloth=document.querySelector('#portraitCloth path')
+      const onCloth=(x,y)=>cloth.isPointInFill(new DOMPoint(x,y))
+      return Math.abs(box.width/box.height-2/3)<.001 &&
+        Math.abs(box.height/portrait.getBoundingClientRect().height-(innerWidth<=800?1.03:1.26))<.001 &&
+        onCloth(535,625) && !onCloth(490,105) && !onCloth(260,971) && !onCloth(803,977)
+    })()""")
     click('#nextScreen')
     p.wait_for_selector('#nextScreen[href="#scene10"]')
     click('#previousScreen')
@@ -79,7 +89,10 @@ def check(browser,w,h,entry="曼加塔-经营版.html"):
     assert p.url.endswith('#quality')
     click('#quality .qConfirm a[href="#swim"]')
     click('#advance')
-    for i in range(3):p.locator('#pins button').nth(i).click()
+    for i,detail in enumerate(['knots','embroidery','collar']):
+        p.locator('#pins button').nth(i).click()
+        assert p.locator('#sop .coatLight').get_attribute('data-detail')==detail
+        assert p.locator('#sop .stitch').first.is_visible()
     click('#handoff')
     click('#generate')
     click('#previews button')

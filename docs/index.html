@@ -155,7 +155,7 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 .screen .cta{font-size:1.08em;border-radius:var(--radius,10px)}
 .screen select:hover,.screen select:focus-visible{border-color:#d5eaff95}
 .screen select,.screen button,.screen input{font-variant-numeric:tabular-nums}
-#sop[data-manual] #scan,#sop[data-manual] #pins button:after,#sop[data-manual] #steps button:before,#bench[data-manual] #handle i{animation-play-state:paused}
+#sop[data-manual] #pins button:after,#sop[data-manual] #steps button:before,#bench[data-manual] #handle i{animation-play-state:paused}
 .screen[data-manual] .cta:after{animation:none}
 .screen button:not(.cta):hover,.screen [aria-pressed=true]{color:var(--lime)}
 #sop{container-type:size;background:#091422}
@@ -163,14 +163,11 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 .sopCanvas{position:absolute;height:min(100cqh,69cqw);aspect-ratio:1672/941;left:50%;top:50%;translate:-50% -50%;background:url(stage.webp) center/contain no-repeat;z-index:-2;container-type:size}
 #pins button{--dx:4cqw;--dy:4cqh;left:calc(var(--x) + var(--dx));top:calc(var(--y) - var(--dy));transform:translateY(-100%)}
 #sop:before{position:absolute;content:'';inset:0;z-index:-1;background:linear-gradient(90deg,#030912c9,transparent 46%),linear-gradient(0deg,#050c18df,transparent 19%);pointer-events:none}
-#scan{position:absolute;width:30%;left:37%;top:50%;height:1px;background:linear-gradient(90deg,transparent,#dcfbff 17%,#fff 50%,#dcfbff 83%,transparent);animation:scan 5s ease-in-out infinite alternate}
-#scan:before{content:'';position:absolute;inset:auto 0 0;height:7cqh;background:linear-gradient(0deg,#91d6ff47,transparent);mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent)}
-#scan:after{content:'';position:absolute;inset:-5px 0;border-inline:2px solid #daffff}
-@keyframes scan{from{top:18%}to{top:78%}}
+#sop:not(.inspect) .coatLight{display:none}
 #pins button{position:absolute;font-size:1.15em;padding:0 0 .2em 2.5em;text-shadow:0 2px 4px black;border-bottom:1px solid white}
 #pins button:before{content:'';position:absolute;top:100%;right:100%;width:4.6vw;transform:rotate(-34deg);transform-origin:right;border-top:1px solid white}
 #pins button:after{content:'';width:13px;aspect-ratio:1;background:var(--lime);box-shadow:0 0 0 5px #121e3140,0 0 10px #f5ff00;border-radius:50%;position:absolute;left:calc(0px - var(--dx) - 6.5px);top:calc(100% + var(--dy) - 6.5px)}
-#pins button:nth-child(1){--x:54%;--y:28%}#pins button:nth-child(2){--x:62%;--y:58%}#pins button:nth-child(3){--x:52%;--y:16%}
+#pins button:nth-child(1){--x:53.9%;--y:27.9%}#pins button:nth-child(2){--x:61%;--y:63.7%}#pins button:nth-child(3){--x:52.5%;--y:16%}
 .crop{background-image:url(sheet.webp);background-size:202% auto;background-position:left top}
 .tile1{background-position:right top}.tile2{background-position:left bottom}.tile3{background-position:right bottom}
 #lens{position:absolute;right:4%;top:calc(50% - min(16cqh,11cqw));width:min(19vw,42cqh);aspect-ratio:1;border:2px solid #ffffffe6;border-radius:50%;pointer-events:none}
@@ -373,7 +370,7 @@ dialog:has(.library){width:min(94vw,1040px);padding:4vw}dialog .library{padding:
 .sopCanvas{height:min(53cqh,105cqw);top:24%;left:44%;mask-image:linear-gradient(transparent,#000 8% 87%,transparent)}
 #sop:after{display:none}
 #sop:before{background:linear-gradient(transparent 39%,#08121d 53%)}
-#lens{width:min(23vw,20cqh);right:4%;top:27%}
+#lens{width:min(21vw,18cqh);left:4.5%;right:auto;top:10%}
 #lens:before{inset:-8px}
 #lens:after{display:none}
 #pins button{font-size:12px;padding-left:.9em}
@@ -597,18 +594,30 @@ dialog:has(.library){padding:42px 20px}
  .inShot #intro p{animation-delay:.12s}
  .inShot #pins button[aria-pressed=true]:after,.inShot #handle i{animation:ringOut 2.7s ease-out infinite}
  .inShot #handle i{animation-duration:4s}
- #scan{box-shadow:0 0 16px 2px #a8ddff99}
  .scene.inShot .hub:after{content:"";position:absolute;inset:-6px;border:1px solid #b4e7ff88;border-radius:50%;animation:brightRing 4s infinite}
  .inShot .scrub button[aria-pressed=true]:before{animation:ringOut 3s ease-out infinite}
  .inShot .assigned{position:relative}
  .inShot .axis .assigned{overflow:hidden}
  .inShot .axis .assigned:after{content:"";position:absolute;bottom:0;height:2px;left:0;right:0;background:linear-gradient(90deg,transparent,#efff55,transparent);animation:passLight 3s infinite}
- #sop:not(.inShot) #scan{animation-play-state:paused}
 }
 @media(max-width:800px){
  #home{--drift:1.024}
 }
 </style><style>/* Signal layer. Cool white = pending, lime = active, amber = returned. */
+.coatLight{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;
+ stroke-linecap:round;stroke-linejoin:round
+}
+.coatLight path{vector-effect:non-scaling-stroke}
+.stitchBase{stroke:#006687a6;stroke-width:2.5px}
+.coatLight:is([data-detail=collar],[data-detail=lining]) .stitchBase,
+.coatLight[data-detail=fabric] .stitchBase:first-child{fill:#32d6ff33}
+.stitch{stroke:#edffff;stroke-width:1.6px}
+.inShot:not([data-manual]) .stitch{
+ stroke-dasharray:32 68;filter:drop-shadow(0 0 3px #08b9ed);
+ animation:threadStitch 1.75s linear calc(var(--order)*-.22s) infinite
+}
+@keyframes threadStitch{to{stroke-dashoffset:-100}}
 #sop:not(.inspect) #pinLines{display:none}
 #pinLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #pins button{border-color:transparent!important}
@@ -943,7 +952,7 @@ dialog:has(.library){padding:42px 20px}
 .ovCore{z-index:-1;width:46%;left:27%;overflow:hidden;mask-image:linear-gradient(black 84%,transparent)}
 .ovCore:before,.ovCore:after{position:absolute;content:"";width:84%;aspect-ratio:1;border-radius:50%;border:1px solid #acdfff44;top:53%;left:50%;translate:-50% -50%;background:radial-gradient(closest-side,#c1eaff66,transparent);box-shadow:0 0 0 2vw #badfff09,0 0 0 4vw #adceee09}
 .ovCore:after{background:none;border:1px dashed #bae5ff66;width:94%;z-index:-1}
-.ovPerson{position:absolute;inset:0;background:url(model.webp) center top/auto 126% no-repeat;filter:drop-shadow(0 0 14px #dcefff4a);transform-origin:center top}
+.ovPerson{--portrait-height:126%;position:absolute;inset:0;background:url(model.webp) center top/auto var(--portrait-height) no-repeat;filter:drop-shadow(0 0 14px #dcefff4a);transform-origin:center top;z-index:2}
 @keyframes approach{to{transform:scale(1.038)}}
 @keyframes dataRing{to{transform:rotate(360deg)}}
 #overview.inShot .ovPerson{animation:approach 9s ease-in-out infinite alternate}
@@ -973,7 +982,7 @@ dialog:has(.library){padding:42px 20px}
  .ovStage{grid-template-columns:30fr 40fr 30fr;grid-template-rows:repeat(6,minmax(60px,1fr))}
  .ovCore{width:66%;left:17%;height:90%;top:10%}
  .ovCore:after,.ovCore:before{top:38%}
- .ovPerson{background-size:auto 103%;mask-image:linear-gradient(90deg,transparent,black 23%,black 77%,transparent)}
+ .ovPerson{--portrait-height:103%;mask-image:linear-gradient(90deg,transparent,black 23%,black 77%,transparent)}
  .ovNode{width:100%;left:0!important;right:0;justify-content:center;gap:1.5vw;padding:0;font-size:13px}
  .ovNode .opIcon{width:1.24em}.ovNode span{display:grid;gap:2px}
  .ovFoot{display:grid;grid-template-columns:1fr auto;gap:8px;padding-top:8px}
@@ -1484,22 +1493,8 @@ dialog:has(.library){padding:42px 20px}
  .millRead{flex-wrap:wrap}
 }
 
-/* The moving spot follows the measured material coordinates of the coat. */
+/* The connector ends at the currently highlighted garment detail. */
 @media all{
- #cost.inShot:not([data-manual]) .millFigure:before{
-  content:"";position:absolute;left:var(--targetX);top:var(--targetY);translate:-50% -50%;
-  width:15%;aspect-ratio:1;border-radius:50%;border:1px solid #fbff7bd9;
-  background:radial-gradient(#f3ff0026 40%,transparent 61%,#ffffad5e);box-shadow:0 0 26px #efff0050;
-  transition:left .55s ease,top .55s ease;animation:millLocate 1.35s ease-out infinite
- }
- #cost.inShot:not([data-manual]) .millFigure:after{
-  position:absolute;content:"";inset:0 30%;background:
-   linear-gradient(90deg,transparent 3%,#c3eeff 30%,white 50%,#c3eeff 70%,transparent 97%) 0 0/100% 2px,
-   repeating-linear-gradient(90deg,#bdedff33 0 1px,transparent 1px 8px),
-   linear-gradient(#9fe9ff8c,transparent);
-  background-repeat:no-repeat;mask-image:linear-gradient(black,transparent 24%);
-  animation:millRead 3.2s linear infinite;mix-blend-mode:screen
- }
  #cost.inShot:not([data-manual]) .millTraces g.lit path{stroke-width:2.6}
  #schedule.inShot:not([data-manual]) .millScan{
   overflow:hidden;background:linear-gradient(#f5ff0033,#f5ff000d 55%,#f5ff0021)
@@ -1514,8 +1509,6 @@ dialog:has(.library){padding:42px 20px}
   animation:millShift .95s linear infinite
  }
  #schedule.inShot .millArc{stroke-width:3.5;filter:drop-shadow(0 0 3px #fbff34)}
- @keyframes millLocate{0%{scale:.16;opacity:0}26%{opacity:1}100%{scale:.95;opacity:0}}
- @keyframes millRead{0%{translate:0 4%}100%{translate:0 96%}}
  @keyframes millDay{0%{transform:translateY(-100%)}100%{transform:translateY(330%)}}
  @keyframes millShift{to{background-position:19.86px 0}}
 }
@@ -1663,11 +1656,6 @@ dialog:has(.library){padding:42px 20px}
  #quality.inShot:not([data-manual]) .qPhoto>i:before{
   background:repeating-linear-gradient(0deg,#eaffff4a 0 1px,transparent 1px 5px),linear-gradient(transparent,#d6ff0070);
   border-bottom:2px solid #ffff9a;box-shadow:0 0 10px #deff00;animation:qSweep 1.7s ease-in-out infinite
- }
- #quality.inShot:not([data-manual]) .qPhoto:after{
-  content:"";position:absolute;inset:16% 0 23% 41%;pointer-events:none;
-  background:linear-gradient(106deg,transparent 43%,#a1e1ff2f 49%,#dfffff90 49.8%,transparent 50%) 100% 0/230% 100%;
-  animation:qcGlide 3.2s ease-in-out infinite;mix-blend-mode:screen
  }
  #quality.inShot:not([data-manual]) .qStop[aria-pressed=true] i:after{
   border:2px solid #f5ff00;box-shadow:0 0 24px #efff007a,inset 0 0 26px #efff0042;
@@ -2344,8 +2332,8 @@ header nav a:hover:after{transform:scaleX(1)}
  header{gap:1.3vw;padding-inline:2.5vw}
 }
 @media(max-width:1120px) and (min-width:1031px),(max-width:670px){
- #pagePlay span{display:none}
- #pagePlay{padding:0;min-width:36px}
+ #pagePlay span:not(.meter){display:none}
+ #pagePlay{padding:0;min-width:36px;justify-content:center}
 }
 @media(max-width:480px){
  header.dense #directory span{display:none}
@@ -2530,20 +2518,22 @@ dialog:has(#stage) p{color:#bdd3e4;line-height:1.72}
  mask:radial-gradient(closest-side,transparent 97.7%,#000 98.2%)
 }
 #overview.inShot .ovCore:after{animation-duration:6s}
-.ovCore .fitLine{
- position:absolute;inset:0;z-index:2;mask:linear-gradient(90deg,transparent 14%,black 38%,black 62%,transparent 86%) center top/auto 126% no-repeat;
- pointer-events:none;opacity:0
+/* Match the photo's intrinsic ratio, anchor and transform, including local files. */
+.ovPerson .fitLine{
+ position:absolute;top:0;left:50%;translate:-50% 0;height:var(--portrait-height);aspect-ratio:2/3;
+ clip-path:url(#portraitCloth);pointer-events:none;display:none
 }
-html:not(.localAssets) .ovCore .fitLine{mask-image:url(model.webp)}
+@supports (clip-path:url(#portraitCloth)){
+ #overview.inShot .fitLine{display:block}
+}
 .ovCore .fitLine:before{
- position:absolute;content:'';inset:auto 0 0;height:26%;
- background:linear-gradient(0deg,#fff 0 1.3%,#b8fffd 1.8%,#66defec4 5%,#53b6df42 47%,transparent),
- repeating-linear-gradient(0deg,#8ddfff55 0 1px,transparent 1px 6px);
+ position:absolute;content:'';inset:0 0 auto;height:16%;
+ background:linear-gradient(0deg,#0879aeb0,white 1.5%,#b6ffff 3%,#34cbea75 11%,transparent 91%),
+ repeating-linear-gradient(0deg,#e1ffff88 0 1px,transparent 1px 6px);
  mask:linear-gradient(0deg,black,transparent)
 }
-#overview.inShot .fitLine{opacity:1}
 #overview.inShot .fitLine:before{animation:measureCoat 3.9s cubic-bezier(.34,.01,.56,.99) infinite}
-@keyframes measureCoat{0%{transform:translateY(-336%);opacity:0}12%,79%{opacity:1}100%{transform:translateY(55%);opacity:0}}
+@keyframes measureCoat{0%{transform:translateY(0);opacity:0}10%,78%{opacity:1}100%{transform:translateY(425%);opacity:0}}
 #overview .ovCore .orbitBand{
  position:absolute;z-index:1;inset:54% 5% auto;height:15%;border-radius:50%;
  transform:rotate(-9deg);pointer-events:none
@@ -2563,7 +2553,7 @@ html:not(.localAssets) .ovCore .fitLine{mask-image:url(model.webp)}
 #overview .ovNode[aria-pressed=true]{background:linear-gradient(110deg,#edff45,#fafc90);color:#11222e;box-shadow:0 0 32px #e8ff3636}
 #overview .ovNode[aria-pressed=true] :is(b,small,svg){color:inherit}
 #overview .ovNode[aria-pressed=true]:after{width:10px;height:10px;background:white}
-@media(max-width:800px){.ovCore .fitLine{mask-size:auto 103%}#overview .ovCore .orbitBand{inset-inline:18%}}
+@media(max-width:800px){#overview .ovCore .orbitBand{inset-inline:18%}}
 
 /* The whole assembly is one cue. No interaction target moves with it. */
 @keyframes cutIn{0%{transform:scaleY(.17);opacity:.45}100%{transform:scaleY(1);opacity:1}}
@@ -2579,8 +2569,6 @@ html:not(.localAssets) .ovCore .fitLine{mask-image:url(model.webp)}
 .inShot .execDial #execLight{animation-duration:2.45s}
 #examples #edges g .pulse{r:4.5;filter:drop-shadow(0 0 7px #edff35)}
 #examples #edges g .activeEdge{stroke-width:3}
-#sop.inShot:not([data-manual]) #scan{height:2px;animation-duration:3.25s;box-shadow:0 0 6px 2px #dfffff,0 0 22px 8px #80e1ff88}
-#sop #scan:after{content:'';position:absolute;inset:auto 0 0;height:8vh;background:linear-gradient(transparent,#95f6ff4d)}
 #bench.compareLoop .imageSpace{animation-duration:4.5s}
 #bench #handle{box-shadow:0 0 20px 3px #bcedff99}
 @keyframes sendRing{0%{scale:1;opacity:.84}78%,100%{scale:1.14;opacity:0}}
@@ -2597,7 +2585,7 @@ html[data-calm] *,html[data-calm] *:before,html[data-calm] *:after{
  animation:none!important;scroll-behavior:auto!important;
  transition-property:opacity,color,background-color,border-color!important;transition-duration:.32s!important
 }
-html[data-calm] :is(.threadLight,.fitLine,.orbitBand,#scan){display:none!important}
+html[data-calm] :is(.threadLight,.fitLine,.orbitBand,.coatLight){display:none!important}
 html[data-calm] #home .frame{transition:opacity .64s!important}
 html[data-calm] .meter{display:none}
 html[data-calm] #pagePlay svg{display:block}
@@ -2664,7 +2652,7 @@ body:has(.noScript) #home{background:radial-gradient(ellipse at 50% 28%,#224964,
 </div>
 </section>
 <section id="sop" class="screen">
- <div class="sopCanvas"><div id="scan"></div><div id="pins"></div></div>
+ <div class="sopCanvas"><div id="pins"></div></div>
  <div id="lens" class="crop"></div>
  <div class="sLeft">
  <select id="procedure" aria-label="选择 SOP"></select>
@@ -2860,8 +2848,6 @@ function circuit(board, routes){
  return {stop,send}
 }
 </script><script>const $=s=>document.querySelector(s)
-// External CSS image masks are not available on a file:// origin.
-if(location.protocol==='file:'&&!$('#asset-model').hasAttribute('data-picture'))document.documentElement.classList.add('localAssets')
 const flow=[
  ['设计','下一款，<br>该保留什么？','从销量和退货反馈里找出改款依据。','进入商品企划',()=>jump('planning')],
  ['打版','样衣变了，<br>谁还在用旧版？','按款号关联样衣、规格表和商品页面。','核对样衣',()=>sopView(2)],
@@ -3185,6 +3171,64 @@ function info(i){
  dialog.scrollTop=0
 }
 $$('[data-info]').forEach(b=>b.onclick=()=>info(+b.dataset.info))
+// Trace the actual seams on stage.webp. Both views use the original 1672 x 941
+// coordinate system, so the lines scale and crop together with the photograph.
+const coatThreads={
+ fabric:[
+  'M700 341 C720 282 743 210 757 188 C776 157 801 194 822 303 Q782 290 735 316 Q713 327 700 341 Z',
+  'M724 309 Q752 231 767 208 Q782 190 797 228'
+ ],
+ knots:[
+  'M894 208 C848 181 855 231 894 208 C928 190 940 234 894 208',
+  'M901 262 C863 235 861 288 901 262 C940 239 944 290 901 262',
+  'M902 330 C861 306 865 354 902 330 C945 308 937 356 902 330'
+ ],
+ lining:[
+  'M698 354 Q705 335 760 314 L733 408 Q696 377 698 354 Z',
+  'M654 596 Q669 568 775 516 L753 682 Q648 619 654 596 Z'
+ ],
+ embroidery:[
+  'M998 476 C965 505 978 548 1009 550 C1039 552 1050 525 1031 511 Q1012 499 1020 525',
+  'M977 568 C1016 585 1048 545 1067 576 C1086 609 1047 644 1024 636 C994 629 1013 596 1034 608 Q1047 617 1033 625',
+  'M999 666 C1021 629 1064 656 1082 607 M1007 684 C1016 649 1078 653 1097 636',
+  'M1068 749 C1010 692 1073 650 1107 671 C1130 686 1138 722 1114 711 Q1099 704 1111 694'
+ ],
+ seam:[
+  'M886 179 Q904 275 901 335 C899 427 851 564 840 657 C825 678 747 700 744 729',
+  'M1002 431 C978 470 875 538 856 595',
+  'M669 745 Q723 760 758 743 M797 739 Q867 730 886 743 Q907 758 994 752 M1000 763 Q1095 758 1151 731'
+ ],
+ collar:[
+  'M840 124 Q880 136 882 151 L887 177 Q845 166 830 155 Q837 139 840 124 Z',
+  'M889 177 Q889 150 903 139 Q902 159 905 170 Q899 176 889 177 Z'
+ ]
+}
+function coatLight(parent){
+ const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ layer.setAttribute('viewBox','0 0 1672 941')
+ layer.setAttribute('aria-hidden','true')
+ layer.setAttribute('class','coatLight')
+ // Clip the glow as well as the stroke, even at small screen sizes.
+ const clipId=parent.closest('section').id+'Cloth'
+ layer.innerHTML=`<defs><clipPath id="${clipId}"><path d="
+  M839 123 Q856 115 896 130 Q907 134 905 143 L906 170
+  Q929 184 957 197 C972 205 954 288 954 308 Q952 345 974 383
+  L1156 731 Q1102 761 997 766 L999 754 Q913 760 883 743
+  Q869 735 804 740 L801 748 Q775 748 761 743 Q708 761 646 744
+  L685 630 Q639 605 652 589 L724 400 Q686 366 697 346
+  L753 192 Q759 175 784 172 L829 156 Z"/></clipPath></defs>
+  <g clip-path="url(#${clipId})"></g>`
+ const threads=layer.querySelector('g')
+ parent.prepend(layer)
+ return key=>{
+  if(layer.dataset.detail===key)return
+  layer.dataset.detail=key
+  threads.innerHTML=coatThreads[key].map((d,i)=>
+   `<path class="stitchBase" d="${d}"/><path class="stitch" pathLength="100" style="--order:${i}" d="${d}"/>`
+  ).join('')
+ }
+}
+const lightSample=coatLight($('.sopCanvas'))
 const features=['盘扣','刺绣','领型']
 const detailsText=['检查三处盘扣的位置、数量与扣形。','对照样衣，核对下摆云纹的走向与密度。','核对立领高度、弧度和肩部接缝。']
 const timeline=[['资料归档','参数确认','图文核对','审核发布'],['价格试算','范围审批','版本校验','执行回查'],['核实订单','查询条款','授权复核','反馈企划']]
@@ -3213,6 +3257,7 @@ function focusPart(i,check=true){
  part=i
  if(check)selectedParts.add(i)
  const isSample=proc===0&&step===2
+ lightSample(['knots','embroidery','collar'][i])
  $('#lens').className='crop tile'+i
  $('#lens').dataset.detail=features[i]
  $('#sNote').textContent=isSample?detailsText[i]:procedures[proc][step+1].split('|')[2]
@@ -4142,12 +4187,12 @@ function confirmPlan(){
 </script><script>;(()=>{
 // YW-01 · 样衣用料与加工核价。面料定额含裁损，外协差价单独计入批次。
 const bom=[
-  ['提花面料','米',2.5,28,18,46,2,755,254],
-  ['手工盘扣','副',3,4,1,9,1,895,329],
-  ['同色里布','米',1.5,10,4,22,2,743,382],
-  ['云纹刺绣','件',1,18,9,36,1,1019,599],
-  ['裁剪与车缝','件',1,30,15,55,1,901,735]
-].map(([name,unit,amount,rate,min,max,step,x,y])=>({name,unit,amount,rate,min,max,step,x,y,base:rate}))
+  ['提花面料','米',2.5,28,18,46,2,755,254,'fabric'],
+  ['手工盘扣','副',3,4,1,9,1,902,330,'knots'],
+  ['同色里布','米',1.5,10,4,22,2,729,368,'lining'],
+  ['云纹刺绣','件',1,18,9,36,1,1019,599,'embroidery'],
+  ['裁剪与车缝','件',1,30,15,55,1,901,748,'seam']
+].map(([name,unit,amount,rate,min,max,step,x,y,detail])=>({name,unit,amount,rate,min,max,step,x,y,detail,base:rate}))
 const money=n=>'¥'+n.toLocaleString('zh-CN',{maximumFractionDigits:2})
 const cost=Ops.mount('cost','物料核价','一件云纹外套，成本多少？',`
   <div class="millBill">
@@ -4172,12 +4217,12 @@ const cost=Ops.mount('cost','物料核价','一件云纹外套，成本多少？
 const q=sel=>cost.querySelector(sel)
 const selector=q('.millRate input'),parts=Array.from(cost.querySelectorAll('.millParts button'))
 const lines=q('.millTraces'),layers=cost.querySelectorAll('.millMix i')
+const lightMaterial=coatLight(q('.millFigure'))
 let material=0
 function quote(){
  const total=bom.reduce((s,item)=>s+item.rate*item.amount,0)
  const current=bom[material]
- q('.millFigure').style.setProperty('--targetX',100*current.x/1672+'%')
- q('.millFigure').style.setProperty('--targetY',100*current.y/941+'%')
+ lightMaterial(current.detail)
  selector.setAttribute('aria-label',current.name+'每'+current.unit+'单价（元）')
  for(const key of ['min','max','step'])selector[key]=current[key]
  selector.value=current.rate
@@ -4872,7 +4917,34 @@ Ops.tour('trace',3100,()=>{
  const ov=mount('overview','经营全景　·　云纹外套 YW-01','一件外套，十二个部门。',`
  <div class="ovStage">
  <svg class="ovLines" aria-hidden="true"></svg>
- <div class="ovCore"><div class="ovPerson"></div><i aria-hidden="true" class="fitLine"></i><i aria-hidden="true" class="orbitBand"></i></div>
+ <div class="ovCore" aria-hidden="true">
+  <i class="orbitBand"></i>
+  <div class="ovPerson">
+   <svg width="0" height="0" style="position:absolute" focusable="false">
+    <defs>
+     <!-- In the 1024 x 1536 portrait, exclude skin, background and the gap inside the collar. -->
+     <clipPath id="portraitCloth" clipPathUnits="objectBoundingBox">
+      <path transform="scale(${1/1024} ${1/1536})" d="
+       M399 259 Q470 278 484 299 Q494 312 501 351
+       Q509 300 531 284 L514 273 Q538 277 533 295 L539 335
+       C575 366 634 371 652 393 Q662 402 667 439
+       Q697 620 749 724 L824 903 Q846 937 821 982
+       L798 940 Q780 869 765 861 L727 849
+       Q753 917 780 1009 L800 1063 L818 1105 L981 1429
+       C933 1464 766 1475 654 1493 L650 1464 L564 1453
+       L560 1469 L297 1482 L298 1456 L148 1462 L150 1454
+       Q43 1420 70 1387 L126 1216 L106 1198 L112 1184
+       Q42 1138 61 1095 L164 819 Q109 755 143 698
+       Q208 511 251 376 Q262 345 288 343 Q346 336 383 312 Z
+       M229 869 L223 949 L226 999 Q218 1052 235 1086
+       L276 1134 L292 1116 L288 1078 L296 1071
+       Q308 1000 292 965 Q312 905 290 873 Q252 842 229 869 Z"/>
+     </clipPath>
+    </defs>
+   </svg>
+   <i class="fitLine"></i>
+  </div>
+ </div>
  <svg class="qWires" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas>
  ${order.map(([dep,n,g],i)=>`<button class="ovNode" style="--row:${i<6?i+1:12-i};--col:${i<6?1:3};--indent:${[0,4,6,6,4,0][i%6]}vw">${svgIcon(g)}<span>${dep}<small>${n}</small></span><b>${String(i+1).padStart(2,'0')}</b></button>`).join('')}
  </div><div class="ovFoot"><strong></strong><span></span><a class="opJump"></a></div>`)

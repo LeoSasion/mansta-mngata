@@ -1,4 +1,18 @@
 /* Signal layer. Cool white = pending, lime = active, amber = returned. */
+.coatLight{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;
+ stroke-linecap:round;stroke-linejoin:round
+}
+.coatLight path{vector-effect:non-scaling-stroke}
+.stitchBase{stroke:#006687a6;stroke-width:2.5px}
+.coatLight:is([data-detail=collar],[data-detail=lining]) .stitchBase,
+.coatLight[data-detail=fabric] .stitchBase:first-child{fill:#32d6ff33}
+.stitch{stroke:#edffff;stroke-width:1.6px}
+.inShot:not([data-manual]) .stitch{
+ stroke-dasharray:32 68;filter:drop-shadow(0 0 3px #08b9ed);
+ animation:threadStitch 1.75s linear calc(var(--order)*-.22s) infinite
+}
+@keyframes threadStitch{to{stroke-dashoffset:-100}}
 #sop:not(.inspect) #pinLines{display:none}
 #pinLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #pins button{border-color:transparent!important}

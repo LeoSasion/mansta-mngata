@@ -1,12 +1,12 @@
 ;(()=>{
 // YW-01 · 样衣用料与加工核价。面料定额含裁损，外协差价单独计入批次。
 const bom=[
-  ['提花面料','米',2.5,28,18,46,2,755,254],
-  ['手工盘扣','副',3,4,1,9,1,895,329],
-  ['同色里布','米',1.5,10,4,22,2,743,382],
-  ['云纹刺绣','件',1,18,9,36,1,1019,599],
-  ['裁剪与车缝','件',1,30,15,55,1,901,735]
-].map(([name,unit,amount,rate,min,max,step,x,y])=>({name,unit,amount,rate,min,max,step,x,y,base:rate}))
+  ['提花面料','米',2.5,28,18,46,2,755,254,'fabric'],
+  ['手工盘扣','副',3,4,1,9,1,902,330,'knots'],
+  ['同色里布','米',1.5,10,4,22,2,729,368,'lining'],
+  ['云纹刺绣','件',1,18,9,36,1,1019,599,'embroidery'],
+  ['裁剪与车缝','件',1,30,15,55,1,901,748,'seam']
+].map(([name,unit,amount,rate,min,max,step,x,y,detail])=>({name,unit,amount,rate,min,max,step,x,y,detail,base:rate}))
 const money=n=>'¥'+n.toLocaleString('zh-CN',{maximumFractionDigits:2})
 const cost=Ops.mount('cost','物料核价','一件云纹外套，成本多少？',`
   <div class="millBill">
@@ -31,12 +31,12 @@ const cost=Ops.mount('cost','物料核价','一件云纹外套，成本多少？
 const q=sel=>cost.querySelector(sel)
 const selector=q('.millRate input'),parts=Array.from(cost.querySelectorAll('.millParts button'))
 const lines=q('.millTraces'),layers=cost.querySelectorAll('.millMix i')
+const lightMaterial=coatLight(q('.millFigure'))
 let material=0
 function quote(){
  const total=bom.reduce((s,item)=>s+item.rate*item.amount,0)
  const current=bom[material]
- q('.millFigure').style.setProperty('--targetX',100*current.x/1672+'%')
- q('.millFigure').style.setProperty('--targetY',100*current.y/941+'%')
+ lightMaterial(current.detail)
  selector.setAttribute('aria-label',current.name+'每'+current.unit+'单价（元）')
  for(const key of ['min','max','step'])selector[key]=current[key]
  selector.value=current.rate

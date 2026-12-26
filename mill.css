@@ -166,22 +166,8 @@
  .millRead{flex-wrap:wrap}
 }
 
-/* The moving spot follows the measured material coordinates of the coat. */
+/* The connector ends at the currently highlighted garment detail. */
 @media all{
- #cost.inShot:not([data-manual]) .millFigure:before{
-  content:"";position:absolute;left:var(--targetX);top:var(--targetY);translate:-50% -50%;
-  width:15%;aspect-ratio:1;border-radius:50%;border:1px solid #fbff7bd9;
-  background:radial-gradient(#f3ff0026 40%,transparent 61%,#ffffad5e);box-shadow:0 0 26px #efff0050;
-  transition:left .55s ease,top .55s ease;animation:millLocate 1.35s ease-out infinite
- }
- #cost.inShot:not([data-manual]) .millFigure:after{
-  position:absolute;content:"";inset:0 30%;background:
-   linear-gradient(90deg,transparent 3%,#c3eeff 30%,white 50%,#c3eeff 70%,transparent 97%) 0 0/100% 2px,
-   repeating-linear-gradient(90deg,#bdedff33 0 1px,transparent 1px 8px),
-   linear-gradient(#9fe9ff8c,transparent);
-  background-repeat:no-repeat;mask-image:linear-gradient(black,transparent 24%);
-  animation:millRead 3.2s linear infinite;mix-blend-mode:screen
- }
  #cost.inShot:not([data-manual]) .millTraces g.lit path{stroke-width:2.6}
  #schedule.inShot:not([data-manual]) .millScan{
   overflow:hidden;background:linear-gradient(#f5ff0033,#f5ff000d 55%,#f5ff0021)
@@ -196,8 +182,6 @@
   animation:millShift .95s linear infinite
  }
  #schedule.inShot .millArc{stroke-width:3.5;filter:drop-shadow(0 0 3px #fbff34)}
- @keyframes millLocate{0%{scale:.16;opacity:0}26%{opacity:1}100%{scale:.95;opacity:0}}
- @keyframes millRead{0%{translate:0 4%}100%{translate:0 96%}}
  @keyframes millDay{0%{transform:translateY(-100%)}100%{transform:translateY(330%)}}
  @keyframes millShift{to{background-position:19.86px 0}}
 }
