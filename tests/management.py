@@ -2,13 +2,16 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-def check(browser,w,h):
+def check(browser,w,h,entry="曼加塔-经营版.html"):
     p=browser.new_page(viewport={'width':w,'height':h}, reduced_motion='reduce')
-    p.set_default_timeout(3600)
+    p.set_default_timeout(5500)
+    p.set_default_navigation_timeout(30000)
     errors=[]
     p.on("pageerror",lambda e:errors.append(e.stack))
+    if entry!="index.html":
+        p.on("request",lambda r:errors.append(r.url) if r.resource_type=="image" and r.url.startswith('file:') else None)
     p.on("console",lambda msg:errors.append(msg.text) if msg.type in ("warning","error") else None)
-    p.goto(Path("曼加塔-经营版.html").resolve().as_uri())
+    p.goto(Path(entry).resolve().as_uri())
     assert "服装企业" in p.title() and "从一件" in p.locator('h1').inner_text()
     assert not p.locator("vite-error-overlay,nextjs-portal").count()
     assert not errors,errors
@@ -24,12 +27,26 @@ def check(browser,w,h):
     assert not p.evaluate("[...document.links].filter(a=>a.hash&&!document.getElementById(a.hash.slice(1))).map(a=>a.hash)")
     click=p.click
     val=p.evaluate
-    def go(id):
-        p.locator('#'+id).evaluate("el=>el.scrollIntoView({behavior:'instant'})")
     def check_state(expr):
         assert val(expr), [expr,val('Ops.s'),errors]
     check_state('Ops.margin()===123 && Ops.s.reorder===120')
+    assert val("!!timer && !playing && !reduced.matches && !paused")
+    assert p.locator('#motionMode').inner_text()=='轻动效'
+    p.wait_for_function("home.querySelector('.threadLight').width > 300")
+    p.locator('#motionMode').click()
+    assert val("reduced.matches && !!timer")
+    p.locator('#motionMode').click()
+    assert val("!reduced.matches && !!timer")
+    click('.heroLink')
+    p.wait_for_selector('#nextScreen[href="#planning"]')
+    click('#nextScreen')
+    p.wait_for_selector('#nextScreen[href="#scene10"]')
+    click('#previousScreen')
+    p.wait_for_selector('#nextScreen[href="#planning"]')
     click('#directory')
+    assert val("""Array.from(document.querySelectorAll('.opDirectory a'), a=>a.hash.slice(1)).join()
+                ===Array.from(document.querySelectorAll('#home,#mapBody>*,footer'), el=>el.id).join()""")
+    assert p.locator('.opDirectory [aria-current]').get_attribute('href')=='#overview'
     click('.opDirectory a[href="#planning"]')
     assert p.url.endswith('#planning')
     p.locator('#planCash').press('Home')
@@ -49,18 +66,25 @@ def check(browser,w,h):
     check_state('Ops.s.day===5')
     click('.millFix button:last-child')
     check_state('Ops.s.day===4 && Ops.margin()===121 && Ops.s.extra===480')
+    assert val("document.querySelector('#execLinks a[href=\"#schedule\"]').classList.contains('settled')")
+    assert not p.locator('#execLinks .settled ~ a:not(.settled)').count()
+    assert '3 / 5' in p.locator('#execCount').inner_text()
     click('#schedule .opAction')
     click('#jobOK')
     check_state("batch.planned")
     for _ in range(3):click('#quality .qConfirm button')
     check_state('Ops.s.hold===0 && $("#execQty").max==="240"')
-    go('swim')
+    click('#quality .qConfirm a[href="#swim"]')
+    click('#toolBack')
+    assert p.url.endswith('#quality')
+    click('#quality .qConfirm a[href="#swim"]')
     click('#advance')
     for i in range(3):p.locator('#pins button').nth(i).click()
     click('#handoff')
     click('#generate')
     click('#previews button')
     check_state("!!batch.photo && !batch.discountOK")
+    assert p.locator('#samplePhoto canvas').count()==1
     click('#advance')
     p.locator('#prices input').nth(1).fill('90')
     click('#prices button')
@@ -101,16 +125,31 @@ def check(browser,w,h):
 def check_playback(browser):
     """Exercise real user clicks, including taking control mid-flight."""
     p=browser.new_page(viewport={'width':1473,'height':1021}, reduced_motion='no-preference')
-    p.set_default_timeout(5500)
+    p.set_default_timeout(7500)
+    p.set_default_navigation_timeout(30000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(e.stack))
     p.goto(Path("曼加塔-经营版.html").resolve().as_uri())
     def enter(section):
         p.locator('#'+section).evaluate("el=>el.scrollIntoView({behavior:'instant'})")
     p.wait_for_function('document.readyState==="complete" && document.fonts.status==="loaded"')
+    p.click('#pause')
+    assert p.evaluate('paused && !timer')
+    p.click('#pause')
+    assert p.evaluate('!paused && !!timer')
+    enter('planning')
+    p.locator('.planStrip button').first.hover()
+    p.wait_for_function("document.getElementById('planning').dataset.wave!=='0'")
+    p.locator('.planStrip button').first.click()
+    assert p.locator('#pagePlay.held').get_attribute('aria-controls')=='planning'
+    assert p.locator('#planning').get_attribute('data-wave')=='0'
+    p.click('#pagePlay')
+    assert not p.locator('#planning[data-manual]').count()
     enter('overview')
     for mode,second in [(1,'核对渠道'),(0,'首单计划')]:
         p.locator('.ovSwitch button').nth(mode).click()
+        assert p.locator('#overview[data-manual]').count()==1
+        p.locator('#pagePlay.held').click()
         p.wait_for_function("s=>document.querySelector('#overview .ovFoot strong').textContent.includes(s)",arg=second)
         assert p.locator('.ovSwitch output').inner_text()=='02 / 12'
         if mode:
@@ -132,8 +171,9 @@ def check_playback(browser):
     p.locator('#toolBack').wait_for()
     assert p.evaluate('wf===2') and p.url.endswith('#examples')
     p.click('#toolBack')
+    assert p.locator('#pagePlay.held').get_attribute('aria-controls')=='scene25'
     assert p.locator('#scene25 .selected').get_attribute('data-node')=='2'
-    p.click('#scene25 .playAgain')
+    p.click('#pagePlay')
     p.locator('#scene25 .selected[data-node="3"]').wait_for()
     enter('scene21')
     p.click('#scene21 .unit[data-node="4"] .station')
@@ -145,7 +185,7 @@ def check_playback(browser):
     enter('scene24')
     p.locator('#scene24 [data-area="17"]').click()
     assert '经营管理' in p.locator('.auBar b').inner_text()
-    p.locator('#scene24 .playAgain').click()
+    p.locator('#pagePlay').click()
     p.locator('[data-area="0"][aria-pressed="true"]').wait_for(timeout=7500)
     assert not errors,errors
     p.close()
@@ -155,5 +195,6 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(channel='chrome')
     for size in [(1473,1021),(390,844),(820,900),(1280,720)]:
         check(b,*size)
+    check(b,390,844,"index.html")
     check_playback(b)
     b.close()

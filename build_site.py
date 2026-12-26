@@ -39,19 +39,31 @@ s=re.sub(r'<link rel="stylesheet" href="(.*?)">',lambda m:'<style>'+read(m[1])+'
 s=re.sub(r'<script src="(.*?)"></script>',lambda m:'<script>'+read(m[1])+'</script>',s)
 # Embed each photograph once. Share its URI between CSS and the local preview canvas.
 assets=['scenes','factory','studio','stage','sheet','model','rooms']
+# Pages serves only the browser entry and its lossless pictures. Keep the
+# source material, test suite, and standalone download outside its web root.
+site=Path('docs')
+site.mkdir(exist_ok=True)
+web=s
 pictures={}
 for name in assets:
  f=name+'.png'
- uri='data:image/png;base64,'+base64.b64encode(Path(f).read_bytes()).decode()
+ image=site/(name+'.webp')
+ web=web.replace(f,image.name)
+ uri='data:image/webp;base64,'+base64.b64encode(image.read_bytes()).decode()
 
  pictures[name]=uri
  s=s.replace('src="'+f+'"','data-picture="'+name+'"')
+ # Replace URLs before parsing so the offline file never requests sibling PNGs.
+ s=s.replace('url('+f+')','var(--photo-'+name+')')
 s=s.replace("['factory.png',1,2,'studio.png',3]","[picture('factory'),1,2,picture('studio'),3]")
+(site/'index.html').write_text(web,encoding='utf8')
+(site/'.nojekyll').touch()
 loader='''<script>
 const imageData=PICTURES
 function picture(name){return imageData[name]}
+// Multi-megabyte images exceed CSS variable limits. Resolve the placeholders here.
 for(const sheet of document.querySelectorAll('style')){
- sheet.textContent=sheet.textContent.replace(/url\\(([a-z]+)\\.png\\)/g,(match,key)=>imageData[key]?'url('+picture(key)+')':match)
+ sheet.textContent=sheet.textContent.replace(/var\\(--photo-([a-z]+)\\)/g,(_,name)=>'url('+picture(name)+')')
 }
 document.querySelectorAll('[data-picture]').forEach(img=>img.src=picture(img.dataset.picture))
 </script>'''

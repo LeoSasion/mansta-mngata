@@ -4,7 +4,7 @@
  <div class="sLeft">
  <select id="procedure" aria-label="选择 SOP"></select>
  <div id="sCount"></div><h2 id="sTitle"></h2><div id="sRole"></div>
- <div id="parts"></div><p id="sNote"></p>
+ <div id="parts"></div><div id="sOutput"><span>交付物</span><strong></strong></div><p id="sNote"></p>
  <button class="cta" id="handoff"></button><button id="sDetails">查看标准 ↗</button>
  </div>
  <div id="steps" class="scrub"></div>
@@ -28,7 +28,7 @@
  </div>
 </section>
 <section id="examples" class="screen">
-<div class="tools"><strong><a href="#swim">协作泳道</a>　/　<select id="workflow" aria-label="业务工作流"></select></strong><div><button id="run">▶ 运行演示</button><button id="restart" aria-label="重播">↻</button></div></div>
+<div class="tools"><strong><a href="#swim">协作泳道</a>　/　<select id="workflow" aria-label="业务工作流"></select></strong><div><button id="run" data-tour-start>▶ 运行演示</button><button id="restart" data-tour-start aria-label="重播">↻</button></div></div>
 <div class="workspace"><div id="network">
 <div id="board"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
 <div class="runFoot"><span id="status" role="status"></span><input type="range" min="0" max="100" value="100" id="seek" aria-label="运行进度"></div>

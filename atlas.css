@@ -25,9 +25,9 @@
 .scene :focus-visible,.op :focus-visible,#swim :focus-visible{outline:2px solid #fff;outline-offset:4px}
 @keyframes sceneIn{from{opacity:.25;transform:translateY(12px)}}
 @keyframes frameApproach{from{scale:1.052}to{scale:1}}
-@media(prefers-reduced-motion:no-preference){
+@media all{
  .scene.inShot .mapTop h2{animation:sceneIn .68s ease-out}
- .scene.inShot .sceneArt{animation:frameApproach 13s cubic-bezier(.25,.7,.5,1) both}
+ .scene.inShot .sceneArt{animation:frameApproach 15s ease-in-out infinite alternate}
 }
 @media(max-width:1050px){
  .scene{padding-inline:3.6vw}
@@ -42,25 +42,12 @@
  .folio:before{width:1.8em}
  .sceneArt.panel>div{left:66%;transform:translate(-66%,-50%)}
 }
-/* Pausing is local to a diagram. The small resume action occupies no space when playing. */
-#auto .playAgain{display:none;border:1px solid #ddea5175;background:#111f28da;color:var(--lime);padding:.51em .8em;border-radius:3px;font-size:clamp(12px,.89vw,18px);align-items:center;gap:.6em;white-space:nowrap}
-#auto .playAgain:before{content:"";border:solid transparent;border-width:.35em 0 .35em .54em;border-left-color:currentColor}
-#auto [data-manual].inShot .playAgain{display:inline-flex}
-#auto .playAgain:hover{border-color:var(--lime);background:#26342f}
-#auto :is(#handoffs,#swim,#systems) .playAgain{margin-left:auto}
 #toolBack{font-weight:600;color:var(--lime);font-size:clamp(12px,1.1vw,20px);display:flex;align-items:center;gap:.5em;white-space:nowrap}
 #toolBack:before{content:'←';font-size:1.36em}
 header:has(#toolBack:not([hidden]))>.logo{display:none}
-#auto .mapRefs:has(.playAgain:only-child){position:static}
-#auto :is(#systems,#handoffs)[data-manual] .opRef{display:none}
 @media(max-width:800px){
  #auto .mapRefs{flex-wrap:wrap;gap:.4em 1.2em}
- #auto .mapRefs:has(.playAgain:only-child){position:absolute;right:5%;top:12px}
- #auto #swim[data-manual] .ticket{display:none}
  #auto :is(#swim,#handoffs,#systems) .opHead{position:relative}
- #auto :is(#swim,#handoffs,#systems) .playAgain{position:absolute;top:-7px;right:0}
- #auto .playAgain{padding:.32em .65em}
- #auto :is(.opHead,.mapRefs) .playAgain{font-size:12px}
 }
 
 /* Chapter references stay in the same visual context as their diagrams. */

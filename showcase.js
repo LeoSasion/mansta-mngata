@@ -54,6 +54,20 @@ const focusTasks={
 function make(tag,cls){
  const el=document.createElement(tag);el.className=cls;return el
 }
+// Round the joins of orthogonal routes; the light follows this same path.
+function elbows(first,...points){
+ let d='M'+first.join(' '),last=first
+ for(let i=0;i<points.length-1;i++){
+  const [x,y]=points[i],[u,v]=points[i+1]
+  const incoming=Math.hypot(last[0]-x,last[1]-y),outgoing=Math.hypot(u-x,v-y)
+  const r=Math.min(9,incoming/2,outgoing/2)
+  if(r)d+=' L'+(x+(last[0]-x)*r/incoming)+' '+(y+(last[1]-y)*r/incoming)+
+   ' Q'+x+' '+y+' '+(x+(u-x)*r/outgoing)+' '+(y+(v-y)*r/outgoing)
+  else d+=' L'+x+' '+y
+  last=points[i]
+ }
+ return d+' L'+points.at(-1).join(' ')
+}
 for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
  const scene=$('#scene'+key),id=+key
  const rows=diagrams[id][2]
@@ -71,6 +85,7 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
   if(rows[i])rows[i].split('|').forEach((item,n)=>{
    const [text,to]=item.split('@')
    const leaf=document.createElement('span')
+   leaf.style.setProperty('--lag',n*95+'ms')
    const label=(id===12?'<em>0'+(n+1)+'</em>':'')+text
    if(to!=null){
     const button=document.createElement('button')
@@ -90,7 +105,6 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
    const next=steps.findIndex(([a],n)=>n>at&&a===i)
    const first=steps.findIndex(([a])=>a===i)
    show(next>=0?next:first>=0?first:steps.findIndex(([,z])=>z===i),i)
-   energize(i)
   }
   list.onclick=e=>{
    const leaf=e.target.closest('[data-demo]')?.parentElement
@@ -105,21 +119,16 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
  nodes.forEach(({box},i)=>box.style.setProperty('--mobile-order',i))
  for(const i of sequence)graph.append(nodes[i].box)
  scene.append(graph,receipt)
- let requested=false,stepTimer
- const resume=make('button','playAgain')
- resume.dataset.tourStart=''
- resume.textContent='继续演示'
- resume.onclick=()=>{requested=true;scene.removeAttribute('data-manual')}
+ let stepTimer
+ receipt.style.setProperty('--total',steps.length)
+ scene.addEventListener('starttour',()=>{
+  if(scene.hasAttribute('data-manual'))scene.removeAttribute('data-manual')
+  else queueMicrotask(restart)
+ })
  const branchTags=id===26?['已发货','未出库'].map(label=>{
   const tag=make('span','branchLabel');tag.textContent=label;graph.append(tag);return tag
  }):[]
  let at=0,frame=0,start=0,wires=[],arms=[],shown=false,opening=false
- function energize(i){
-  if(!scene.classList.contains('inShot')||reduced.matches)return
-  Array.from(nodes[i].list.children).forEach((leaf,n)=>{
-   leaf.animate([{color:'#f4ff86',boxShadow:'inset 2px 0 #edff55,0 0 16px #ddff0033',backgroundColor:'#7e9d3866',translate:'0 -2px'},{color:'#f4ffab',offset:.45},{}],{duration:1280,delay:430+n*92,easing:'ease-out'})
-  })
- }
  function selectNode(index){
   nodes.forEach(({b,box},n)=>{
    b.setAttribute('aria-pressed',index===n)
@@ -128,6 +137,7 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
  }
  function show(i,selected=steps[i][0]){
   at=i;scene.dataset.part=i
+  receipt.style.setProperty('--step',i)
   branchTags.forEach((el,n)=>el.classList.toggle('chosenRoute',i===(n?4:1)))
   const [a,b,item,base,demo]=steps[i]
   const desc=typeof base==='function'?base(Ops.s):base
@@ -183,18 +193,18 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
    const dx=e.x-s.x,dy=e.y-s.y
    if(small.matches){
     const side=a<b?1:-1,x=side>0?w-2:2
-    d+=' H'+x+' V'+e.y+' H'+e.x
+    d=elbows([s.x,s.y],[x,s.y],[x,e.y],[e.x,e.y])
    }else if(id===12&&a>0&&a<5){
     const x=rect(nodes[a].box).r+Math.min(8,w*.006)
-    d+=' H'+x+' V'+(e.t-14)+' H'+e.x+' V'+e.y
+    d=elbows([s.x,s.y],[x,s.y],[x,e.t-14],[e.x,e.t-14],[e.x,e.y])
    }else if(id===20&&a===3&&b===1){
-    d+=' H1 V'+e.y+' H'+e.x
+    d=elbows([s.x,s.y],[1,s.y],[1,e.y],[e.x,e.y])
    }else if(id===39&&a>0){
     const y=rect(nodes[a].box).b-1
-    d+=' V'+y+' H'+e.x+' V'+e.y
+    d=elbows([s.x,s.y],[s.x,y],[e.x,y],[e.x,e.y])
    }else if(id===26&&b===6){
     const x=rect(nodes[a].box).l+1
-    d+=' H'+x+' V'+e.y+' H'+e.x
+    d=elbows([s.x,s.y],[x,s.y],[x,e.y],[e.x,e.y])
    }else if(Math.abs(dx)<3||Math.abs(dy)<3)d+=' L'+e.x+' '+e.y
    else d+=' C'+s.x+' '+(s.y+dy*.54)+' '+e.x+' '+(s.y+dy*.46)+' '+e.x+' '+e.y
    const edge=link(d,'trunk')
@@ -211,10 +221,10 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
     let d
     if(row){
      const y=rect(box).b-1
-     d='M'+s.x+' '+s.y+' V'+y+' H'+e.x+' V'+e.b
+     d=elbows([s.x,s.y],[s.x,y],[e.x,y],[e.x,e.b])
     }else{
      const x=e.l-10,y=e.y
-     d='M'+s.x+' '+s.y+' H'+x+' V'+y+' H'+e.l
+     d=elbows([s.x,s.y],[x,s.y],[x,y],[e.l,y])
      if(Math.abs(x-s.x)<8)d='M'+s.x+' '+s.y+' V'+y+' H'+e.l
     }
     const twig=link(d,'twig');twig.up=twig.coords.slice().reverse();return twig
@@ -225,7 +235,32 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
  function beam(edge,t,main,reverse=false){
   if(t<0||t>=1.5)return
   const tone=!main?'branch':id===20&&at===3?'warning':'main'
-  drawSignal(ctx,reverse?edge.up:edge.coords,t,edge.p.classList.contains('trunk')?1.5:1.2,tone)
+  const points=reverse?edge.up:edge.coords,trunk=edge.p.classList.contains('trunk')
+  const width=trunk?3.8:main?2.9:2.1
+  drawSignal(ctx,points,t,width,tone)
+  // Paint the glow on the measured route instead of crossing the curved corners.
+  if(t>1.22||points.length<2)return
+  const n=points.length-1,head=Math.min(t,1)*n,index=Math.min(n-1,Math.floor(head))
+  const a=points[index],b=points[index+1],k=head-index
+  const x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k
+  const color=signalColors[tone],scale=trunk?1:main?.76:.5
+  const radius=24*scale
+  const halo=ctx.createRadialGradient(x,y,0,x,y,radius)
+  halo.addColorStop(0,'white')
+  halo.addColorStop(.14,'rgb('+color+')')
+  halo.addColorStop(.31,'rgba('+color+',.38)')
+  halo.addColorStop(1,'rgba('+color+',0)')
+  ctx.save()
+  ctx.globalAlpha=Math.min(1,t*9,(1.22-t)*4.5)
+  ctx.fillStyle=halo
+  ctx.fillRect(x-radius,y-radius,radius*2,radius*2)
+  if(trunk&&main){
+   ctx.translate(x,y)
+   ctx.rotate(Math.atan2(b.y-a.y,b.x-a.x))
+   ctx.strokeStyle='#ffffe9';ctx.lineWidth=2.4;ctx.lineJoin='round'
+   ctx.beginPath();ctx.moveTo(-5,-6);ctx.lineTo(3,0);ctx.lineTo(-5,6);ctx.stroke()
+  }
+  ctx.restore()
  }
  // Times are in milliseconds. Each beat starts from the active business event.
  function score(){
@@ -238,7 +273,7 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
    event(when,()=>{
     const rgb=accent?'238,255,71':'118,206,255'
     const anim=el.animate([{},{
-     boxShadow:'inset 0 0 20px rgba('+rgb+',.21),0 0 14px rgba('+rgb+',.25)',
+     boxShadow:'inset 0 0 26px rgba('+rgb+',.39),0 0 16px rgba('+rgb+',.32)',
      borderColor:'rgba('+rgb+',.95)',color:accent?'#faffab':'#dcfaff',offset:.25},{}],{duration,easing:'ease-out'})
     liveEffects.push(anim)
    })
@@ -365,10 +400,7 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
    edge.p.classList.toggle('feed',nodes[n].list.children[j].classList.contains('relatedTask'))
   }))
   ctx.clearRect(0,0,graph.clientWidth,graph.clientHeight)
-  if(scene.hasAttribute('data-manual')){
-   if(!resume.isConnected)receipt.querySelector('.routeName').prepend(resume)
-   return
-  }
+  if(scene.hasAttribute('data-manual'))return
   if(!scene.classList.contains('inShot')||document.hidden||document.querySelector('dialog[open]'))return
   selectNode(steps[at][0])
   nodes[steps[at][1]].box.classList.remove('arrived')
@@ -377,20 +409,23 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
    shown=true
    if(!reduced.matches)sequence.forEach((i,j)=>{
     const {box,list}=nodes[i]
-    liveEffects.push(box.animate([{opacity:.5},{}],{delay:j*70,duration:410,fill:'backwards'}))
+    liveEffects.push(box.animate([{opacity:.42,translate:'0 15px'},{}],{delay:j*65,duration:570,fill:'backwards',easing:'cubic-bezier(.16,.7,.18,1)'}))
     Array.from(list.children).forEach((leaf,n)=>{
-     liveEffects.push(leaf.animate([{opacity:.34,translate:'0 4px'},{}],{delay:150+j*115+n*75,duration:460,fill:'backwards'}))
+     liveEffects.push(leaf.animate([{opacity:.3,translate:'-12px 0'},{}],{delay:130+j*95+n*72,duration:500,fill:'backwards',easing:'ease-out'}))
     })
    })
   }
   if(!wires.length)return
   if(reduced.matches){
-   // Explicit resume still steps through the story without moving effects.
-   if(requested)stepTimer=setTimeout(advance,4200)
+   // Show each step without moving the camera or the beam.
+   stepTimer=setTimeout(advance,3800)
    return
   }
   track=score()
-  liveEffects.push(receipt.animate([{'--run':'0deg'},{'--run':'360deg'}],{duration:track.end,easing:'linear',fill:'forwards'}))
+  const name=receipt.querySelector('.routeName')
+  liveEffects.push(name.animate([{opacity:.35,translate:'-7px 0'},{}],{duration:390,easing:'ease-out'}))
+  liveEffects.push(receipt.querySelector('.payload').animate([{opacity:.35,translate:'0 5px'},{}],{duration:460,easing:'ease-out'}))
+  liveEffects.push(receipt.animate([{'--run':'0deg','--travel':'0%'},{'--run':'360deg','--travel':'100%'}],{duration:track.end,easing:'linear',fill:'forwards'}))
   frame=requestAnimationFrame(draw)
  }
  new ResizeObserver(resize).observe(graph)
@@ -405,12 +440,9 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
    if(at===0&&unshipped)next=4
    if(at===3)next=5
   }
-  if(small.matches){
-   const visible=nodes.map(({b})=>{const r=b.getBoundingClientRect();return r.top>=60&&r.bottom<innerHeight})
-   const candidates=steps.map(([a,b],i)=>visible[a]&&visible[b]?i:-1).filter(i=>i>=0)
-   if(candidates.length&&!candidates.includes(next))next=candidates.find(i=>i>at)??candidates[0]
-  }
-  show(next)}
+  // The sticky handoff displays the entire story even on a narrow viewport.
+  show(next)
+ }
  show(0)
 }
 })()

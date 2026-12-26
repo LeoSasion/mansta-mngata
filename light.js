@@ -27,12 +27,16 @@ function addBeam(path,id,period,delay){
  return {ramp,motion,dx,dy}
 }
 function animateRoute(svg){
+ const panel=svg.closest('.scene,section')
+ const preference=reduced
  const update=()=>{
-  if(!document.hidden&&svg.closest('.scene,section').classList.contains('inShot')&&!svg.parentElement.classList.contains('held'))svg.unpauseAnimations()
+  if(!document.hidden&&panel.classList.contains('inShot')&&!panel.hasAttribute('data-manual')&&
+    !preference.matches&&!svg.parentElement.classList.contains('held'))svg.unpauseAnimations()
   else svg.pauseAnimations()
  }
  const observer=new MutationObserver(update)
- for(const node of [svg.closest('.scene,section'),svg.parentElement])observer.observe(node,{attributes:true,attributeFilter:['class']})
+ for(const node of [panel,svg.parentElement])observer.observe(node,{attributes:true,attributeFilter:['class','data-manual']})
+ preference.addEventListener('change',update)
  document.addEventListener('visibilitychange',update)
  update()
 }
@@ -46,7 +50,8 @@ function drawSignal(ctx,points,t,width,tone='main'){
  const rgb=signalColors[tone],tip=Math.min(n,Math.floor(head))
  const a=points[tip],b=points[Math.min(n,tip+1)]
  const x=a.x+(b.x-a.x)*(head-tip),y=a.y+(b.y-a.y)*(head-tip)
- ctx.lineWidth=width
+ // The beam and its wake stay legible on compressed mobile layouts.
+ ctx.lineWidth=width*1.65
  ctx.lineCap='round'
  for(let j=Math.max(1,Math.ceil(head-tail));j<=Math.min(n,tip+1);j++){
   const opacity=(1-Math.max(0,head-j)/tail)**2
@@ -62,7 +67,10 @@ function drawSignal(ctx,points,t,width,tone='main'){
  ctx.shadowColor='rgb('+rgb+')'
  ctx.shadowBlur=tone==='branch'?6:10
  ctx.fillStyle='#fff'
- ctx.beginPath();ctx.arc(x,y,tone==='branch'?1.75:2.55,0,Math.PI*2);ctx.fill()
+ ctx.beginPath();ctx.arc(x,y,tone==='branch'?3:4.6,0,Math.PI*2);ctx.fill()
+ ctx.globalAlpha*=.72
+ ctx.lineWidth=1.4;ctx.strokeStyle='rgb('+rgb+')'
+ ctx.beginPath();ctx.arc(x,y,7+3*t,0,Math.PI*2);ctx.stroke()
  ctx.shadowBlur=0
  ctx.globalAlpha=1
 }
@@ -105,7 +113,8 @@ function circuit(board, routes){
  }
  function send(i,arrival,ms=950){
   stop()
-  if(!paths[i]||matchMedia('(prefers-reduced-motion: reduce)').matches){arrival();return}
+  const panel=board.closest('.scene,section')
+  if(!paths[i]||panel.hasAttribute('data-manual')||reduced.matches){arrival();return}
   activePath=svg.children[i]
   activePath.classList.add('transmitting')
   const started=performance.now(),points=paths[i],tone=routes[i][4]==='repair'?'warning':'main'
@@ -114,7 +123,7 @@ function circuit(board, routes){
   function draw(now){
    const t=Math.max(0,(now-started)/ms)
    ctx.clearRect(0,0,board.clientWidth+1,board.clientHeight+1)
-   if(document.hidden||!board.closest('.scene,section').classList.contains('inShot')||document.querySelector('dialog[open]'))return stop()
+   if(document.hidden||reduced.matches||panel.hasAttribute('data-manual')||!panel.classList.contains('inShot')||document.querySelector('dialog[open]'))return stop()
    drawSignal(ctx,points,t,1.5,tone)
    if(t>=1&&!arrived){
     arrived=true

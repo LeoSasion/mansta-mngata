@@ -1,17 +1,4 @@
 :root{--ice:#9adfff;--muted:#acc2d4;--alert:#ffb36e}
-header{gap:1.95vw}
-header nav{margin-left:auto;gap:1.9vw}
-#directory{display:grid;grid-template-columns:repeat(2,7px);gap:4px;padding:12px;margin:-12px}
-#directory i{height:7px;border:1.5px solid}
-#directory:hover{color:var(--lime)}
-dialog:has(.opDirectory){width:min(950px,94vw);color:#f5faff;background:linear-gradient(120deg,#06101dfc,#102739fa);border:1px solid #abd6f740}
-.opDirectory{display:grid;grid-template-columns:repeat(3,1fr);gap:2em}
-.opDirectory>div>div{border-top:1px solid var(--edge);padding:.65em 0}
-.opDirectory a{display:inline-block;line-height:1.9;font-size:1.05em}
-.opDirectory a:first-child{display:block}
-.opDirectory small{margin-right:1.5em;color:var(--lime);font:13px Consolas,monospace}
-.opDirectory a+a{color:#accce0;font-size:.85em;margin-right:1.3em}
-.opDirectory a:hover{color:var(--lime)}
 .op{scroll-margin-top:var(--head);position:relative;isolation:isolate;min-height:calc(100svh - var(--head));padding:4vh 5vw;display:flex;flex-direction:column;background:linear-gradient(107deg,#050e19fa,#0c1d2cd9 56%,#07111df2),url(factory.png) center/cover;color:#f5faff;border-top:1px solid var(--edge);font-size:clamp(14px,1.07vw,23px);font-variant-numeric:tabular-nums}
 .opHead{display:flex;align-items:center;gap:1em;justify-content:space-between;margin-bottom:3.2vh}
 .opHead .folio{font:500 clamp(12px,.92vw,18px) Consolas,'Microsoft YaHei',sans-serif}
@@ -33,10 +20,9 @@ dialog:has(.opDirectory){width:min(950px,94vw);color:#f5faff;background:linear-g
 .op:not(.inShot) *{animation-play-state:paused!important}
 .op.inShot .opHead{animation:sceneIn .65s ease both}
 #auto #nodes em{font-family:inherit}
-@media(min-width:801px) and (max-width:1140px){header{gap:1.5vw}header nav{gap:1.32vw;font-size:12px}.op{padding-inline:4vw}}
-@media(max-width:940px) and (min-width:801px){header nav{gap:1.08vw;font-size:11px}header{padding:0 2vw}}
+@media(min-width:801px) and (max-width:1140px){.op{padding-inline:4vw}}
+
 @media(max-width:800px){
- header{gap:22px}#menu{margin-left:auto}header nav{gap:0}
  .op{padding:30px 5vw}
  .opHead{margin-bottom:22px;display:block;position:relative}
  .opHead h2{font-size:clamp(24px,6.45vw,36px);margin-top:14px}
@@ -45,10 +31,7 @@ dialog:has(.opDirectory){width:min(950px,94vw);color:#f5faff;background:linear-g
  .opShot{display:none}
  .opHead .folio{font-size:11px;letter-spacing:.07em}
  .opHead .folio:before{width:1.65em}
- .opDirectory{display:block}dialog:has(.opDirectory){padding:32px 24px}dialog:has(.opDirectory) h2{font-size:23px}
- #intro p span{display:inline}
 }
-@media(prefers-reduced-motion:reduce){.op *{animation:none!important}}
 /* Enterprise map */
 #overview{isolation:isolate;background:radial-gradient(ellipse at 50% 46%,#69849b30 0,#08172674 28%,#040f1bf3 69%),linear-gradient(#09131ebd,#263b50a6 58%,#020b16fc),url(factory.png) center/cover;overflow:hidden}
 #overview .opHead{margin-bottom:1vh;z-index:2}
@@ -108,7 +91,7 @@ dialog:has(.opDirectory){width:min(950px,94vw);color:#f5faff;background:linear-g
 .planStrip small{font-size:.87em;letter-spacing:.13em}
 .planSheet{flex:1;display:grid;grid-template-columns:39% minmax(0,1fr);gap:5vw;margin-bottom:2vh}
 .planVisual{position:relative;isolation:isolate;min-height:386px;overflow:hidden;container-type:size}
-.planVisual:before{content:"";position:absolute;left:50%;top:0;translate:-50% 0;width:max(100cqw,100cqh);aspect-ratio:1;z-index:-1;background:url(sheet.png) left 99%/202% auto no-repeat;animation:approach 13s ease-in-out alternate infinite;transform-origin:50% 72%}
+.planVisual:before{content:"";position:absolute;left:50%;top:0;translate:-50% 0;width:max(100cqw,100cqh);aspect-ratio:1;z-index:-1;background:url(sheet.png) left bottom/202% auto no-repeat;animation:approach 13s ease-in-out alternate infinite;transform-origin:50% 72%}
 .planVisual>div{position:absolute;display:flex;inset:0;align-items:end;gap:1.7em;padding:6%;background:linear-gradient(transparent 53%,#000e1ae6)}
 .planVisual b{font:300 5vw/.95 'Segoe UI',sans-serif;letter-spacing:-.05em}
 .planVisual span{font-size:.9em;line-height:1.8}
@@ -272,7 +255,6 @@ dialog:has(.opDirectory){width:min(950px,94vw);color:#f5faff;background:linear-g
  #execLinks a{gap:.65em;padding-inline:0}
 }
 @media(max-width:800px){
- #intro p span{display:block}
  
  .execGrid{display:block}.execRows{margin-top:2em}
  .execClock{display:grid;grid-template-columns:repeat(3,1fr);row-gap:1.3em}
@@ -309,15 +291,9 @@ dialog:has(.opDirectory){width:min(950px,94vw);color:#f5faff;background:linear-g
 #overview .ovLines path.ovOn{stroke-width:1.45}
 .ovNode[aria-pressed=true]{background-image:linear-gradient(90deg,#273520,#233220dd);box-shadow:inset 2px 0 0 var(--lime),0 0 24px #efff000d}
 @media(max-width:800px){
- #menu{display:none}
- #directory{margin-left:auto;display:flex;align-items:center;gap:5px}
- #directory:before{content:'全部章节';font:500 13px 'Microsoft YaHei',sans-serif}
- #directory:after{content:'☰';font-size:19px;margin-left:.4em}
- #directory i{display:none}
  .ovSwitch{gap:24px}
 }
 @media(max-width:420px){
- #intro p{letter-spacing:.035em}
  .planSlider{font-size:.81em}
 }
 .ovSwitch output{font:normal .96em Consolas,monospace;align-self:center;color:var(--muted)}
@@ -331,4 +307,114 @@ dialog:has(.opDirectory){width:min(950px,94vw);color:#f5faff;background:linear-g
  #overview .ovFoot{min-height:7.8em;align-content:start}
  #overview .ovFoot strong{min-width:0}
  .ovSwitch output{order:3;margin-left:auto;font-size:12px}
+}
+
+/* Each connector remains anchored on the edge of its card. */
+.ovNode,.handoffTabs button,.sysGraph button,.planStack>div,.ppBand>div{
+ border-radius:var(--radius);box-shadow:inset 0 0 0 1px #b3dfff2b,0 8px 20px #010b151c
+}
+.ovStage .ovNode{
+ background-image:linear-gradient(118deg,#1d394fce,#0b1f32e8 75%);border-bottom-color:transparent;
+ transition:color .35s,box-shadow .42s,background-color .35s
+}
+.ovStage .ovNode:hover{box-shadow:inset 0 0 0 1px #b3dfffaa,inset 0 0 22px #b3dfff17}
+.ovStage .ovNode[aria-pressed=true]{
+ background:linear-gradient(112deg,#f5ff0030,#f5ff0009),#112023ed;
+ box-shadow:inset 0 0 0 1px #f5ff00c2,0 0 26px #efff0019
+}
+.ovNode .opIcon{filter:drop-shadow(0 0 6px #8ddcff38)}
+.ovNode[aria-pressed=true] .opIcon{filter:drop-shadow(0 0 6px #f5ff0077)}
+.ovStage .ovNode:after{width:6px;height:6px}
+.ovSwitch{gap:.45em;align-items:center}
+.ovSwitch output{margin-right:.85em}
+.ovSwitch button{
+ padding:.67em .93em;border:1px solid #c5e8ff30;background:#0d2338;
+ border-radius:var(--radius-sm);font-weight:500;transition:color .25s,background-color .25s,border-color .25s
+}
+.ovSwitch button:hover,.planLegend button:hover{color:white}
+.ovSwitch button[aria-pressed=true]{color:#111b23;background:var(--lime);border-color:var(--lime);font-weight:600}
+#overview .ovCore:after{
+ border:0;background:repeating-conic-gradient(from .15turn,#d1ebff80 0 .28deg,transparent .28deg 3deg);
+ mask:radial-gradient(closest-side,transparent 98%,#000 98.3%)
+}
+#overview .ovCore:before{
+ background:radial-gradient(closest-side,#b6dcff66,transparent),conic-gradient(from .07turn,transparent 70%,#88c9fa21,transparent);
+ box-shadow:0 0 32px #b4dfff15,0 0 0 1.45vw #badfff08
+}
+.planVisual{border-radius:var(--radius-lg);box-shadow:0 12px 34px #020d1c4d}
+.planVisual>div{border-radius:inherit;box-shadow:inset 0 0 0 1px #d8f3ff33}
+/* Dissolve between complete crops, without sliding across the photo sheet. */
+.planVisual i{
+ position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100cqw,100cqh);aspect-ratio:1;
+ opacity:0;transition:opacity .85s ease;pointer-events:none
+}
+#planning[data-wave="1"] .planVisual .tile0,#planning[data-wave="2"] .planVisual .tile1{opacity:1}
+.planLegend>div{gap:.5em}
+.planLegend button{border:0;padding:.56em .77em;border-radius:var(--radius-sm);background:#a9ddff0a}
+.planLegend [aria-pressed=true]{box-shadow:inset 0 0 0 1px #f5ff0069;background:#e4ff0010}
+.planStack{gap:6px}
+.planStack>div,.ppBand>div{overflow:hidden;position:relative}
+.planStack>div{background-image:linear-gradient(150deg,#457595a1,#18406766)}
+.planStack>div:first-child,.planStack>div:last-child{background-image:linear-gradient(150deg,#2350768f,#15345359)}
+.planStack>div:after,.ppBand div:before{content:"";position:absolute;inset:0;background:linear-gradient(108deg,transparent 32%,#dcefff22,transparent 68%);transform:translateX(-105%);pointer-events:none}
+.planStrip button[aria-pressed=true]:after,.execClock [aria-pressed=true]:after{
+ content:"";position:absolute;z-index:1;inset:-2px auto auto 0;width:100%;height:2px;
+ background:linear-gradient(90deg,#f5ff0088,#fcffea,#f5ff00);box-shadow:0 0 12px #f5ff0050;transform-origin:left
+}
+.planStrip button[aria-pressed=true]{border-color:#f5ff004d}
+#execFill,.execDial #execLight{stroke-linecap:round}
+.execDial #execLight{stroke:#fff;stroke-width:3;stroke-dasharray:5 105;filter:drop-shadow(0 0 5px #fff)}
+.execDial #execPoint{fill:white;stroke:#faff3d;stroke-width:3;filter:drop-shadow(0 0 6px #edf55d);transition:cx .58s ease,cy .58s ease}
+.execDial{background:radial-gradient(ellipse at center bottom,#a1dfff14,transparent 66%)}
+#execLinks a{border-radius:var(--radius-sm);transition:background-color .38s,box-shadow .38s,color .25s}
+#execLinks a.meetingFocus{
+ background-color:#a3d7ff13;box-shadow:inset 2px 0 var(--lime);color:white
+}
+#execLinks a.meetingFocus b,.execEnd strong{color:var(--lime)}
+#execLinks a:hover{background-color:#9cd7ff1a}
+.handoffTabs button{
+ border-color:transparent;background:#142a3b99;padding-inline:1em;
+ transition:background-color .28s,color .28s,box-shadow .28s
+}
+.handoffTabs button[aria-pressed=true]{
+ background:#273427;box-shadow:inset 0 0 0 1px #e6fd4488,0 4px 14px #05111733
+}
+.handoffTabs button:hover{box-shadow:inset 0 0 0 1px #bde2ffab}
+.sysGraph button:not([aria-pressed=true]),.hopCell button:not([aria-pressed=true]){
+ background-image:linear-gradient(145deg,#2a4b60a8,transparent);
+ box-shadow:inset 0 1px #c8e9ff1c,0 12px 30px #020e1d47
+}
+.sysGraph button[aria-pressed=true],.hopCell button[aria-pressed=true]{
+ background-image:linear-gradient(135deg,#ffffff55,transparent 70%);box-shadow:0 0 30px #eaf95932,0 10px 24px #010b1530
+}
+.sysGraph button:after{content:"";position:absolute;top:.8em;right:.8em;width:5px;aspect-ratio:1;background:#9adfff5c;border-radius:50%}
+.sysGraph button[aria-pressed=true]:after{background:#0b1725}
+@keyframes sweepBudget{20%,100%{transform:translateX(110%)}}
+@keyframes traceEarnings{0%{stroke-dashoffset:6}76%,100%{stroke-dashoffset:-102}}
+@keyframes tracePhase{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media all{
+ .inShot:not([data-manual]) .planStrip button[aria-pressed=true]:after{animation:tracePhase 3.6s linear infinite}
+ .inShot:not([data-manual]) .execClock button[aria-pressed=true]:after{animation:tracePhase 3.1s linear infinite}
+ .inShot .execDial #execLight{animation:traceEarnings 3.72s ease-in-out infinite}
+ #planning.inShot[data-wave="0"] .planStack>div:after,.inShot .ppBand div:before{animation:sweepBudget 4.65s ease-in-out infinite}
+ .planStack>div:nth-child(2):after,.ppBand div:last-child:before{animation-delay:.13s!important}
+ .planStack>div:nth-child(3):after{animation-delay:.26s!important}
+ .planStack>div:nth-child(4):after{animation-delay:.39s!important}
+}
+@media(max-width:1180px){.handoffTabs button{padding-inline:.55em}.planLegend>div{gap:.24em}.planLegend button{padding-inline:.5em}}
+@media(max-width:800px){
+ .ovSwitch{margin-top:13px}
+ .ovSwitch output{margin-right:0}
+ .ovSwitch button{padding:.58em .78em}
+ .ovStage .ovNode{border-radius:var(--radius-sm)}
+ #execLinks a{padding-inline:9px}
+ .planLegend{gap:.53em;flex-wrap:wrap;font-size:13px}
+ .planStack{gap:4px}
+ .planStack>div,.ppBand>div,.handoffTabs button{border-radius:var(--radius-sm)}
+ .handoffTabs button{padding-inline:0}
+ .sysGraph button:after{display:none}
+}
+@media(max-width:380px){
+ .planLegend{display:grid;justify-items:start}
+ .planLegend button{padding:.56em .83em}
 }

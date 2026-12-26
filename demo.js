@@ -12,13 +12,16 @@ function buttons(parent,labels,click){
 }
 function jump(name){
  const dest=$('#'+name)
- // A linked demo must open at the step the visitor chose.
- if(name==='sop'||name==='bench'){
-  dest.setAttribute('data-entering','')
-  dest.setAttribute('data-manual','')
-  setTimeout(()=>dest.removeAttribute('data-entering'),1800)
- }
  dest.dispatchEvent(new Event('toolvisit',{bubbles:true}))
+ // A tool visit has an immediate return button. Finish the jump first so a
+ // fast return cannot race an outstanding browser fragment scroll.
+ const linked=!!document.querySelector('[data-inspecting]')
+ if(linked){
+  history.pushState(null,'','#'+name)
+  dest.scrollIntoView({behavior:'instant'})
+  Journey.track()
+  return
+ }
  location.hash=name
  dest.scrollIntoView({behavior:Math.abs(dest.getBoundingClientRect().top)>innerHeight*1.8?'instant':'auto'})
 }
@@ -35,28 +38,60 @@ const checks=[[true,true,false,false],[false,false,false,false],[false,false,fal
 const selectedParts=new Set()
 let proc=0,step=2,part=1
 procedures.forEach(p=>$('#procedure').add(new Option(p[0]+' SOP')))
+function holdSample(){
+ $('.sopCanvas').classList.toggle('held',$('#sop').hasAttribute('data-manual')||reduced.matches)
+ if($('.sopCanvas').classList.contains('held')){
+  for(const el of $$('#sTitle,#sOutput,#sNote,#lens'))el.sampleMotion?.cancel()
+ }
+}
+new MutationObserver(holdSample).observe($('#sop'),{attributes:true,attributeFilter:['data-manual']})
+reduced.addEventListener('change',holdSample)
+holdSample()
+function revealSample(selector,transform){
+ if(reduced.matches||!$('#sop').matches('.inShot:not([data-manual])'))return
+ const el=$(selector)
+ el.sampleMotion?.cancel()
+ el.sampleMotion=el.animate([{opacity:.42,transform},{opacity:1,transform:'none'}],{
+  duration:540,easing:'cubic-bezier(.16,.75,.3,1)'
+ })
+}
 function focusPart(i,check=true){
  part=i
  if(check)selectedParts.add(i)
  const isSample=proc===0&&step===2
  $('#lens').className='crop tile'+i
+ $('#lens').dataset.detail=features[i]
  $('#sNote').textContent=isSample?detailsText[i]:procedures[proc][step+1].split('|')[2]
+ if(isSample)revealSample('#lens','scale(.95)')
+ revealSample('#sNote','translateY(5px)')
+ if(isSample&&checks[0].indexOf(false)===step)$('#sProgress').textContent='已核对 '+selectedParts.size+' / '+features.length
  mark('#pins',i);mark('#parts',i)
- $$('#parts button').forEach((b,n)=>b.classList.toggle('verified',selectedParts.has(n)))
+ $$('#parts button').forEach((b,n)=>{
+  const verified=selectedParts.has(n)
+  b.classList.toggle('verified',verified)
+  b.setAttribute('aria-label',features[n]+(verified?'，已核对':'，待核对'))
+ })
 }
 function renderStep(){
  const [role,task,desc,out]=procedures[proc][step+1].split('|')
  const done=checks[proc][step],sample=!proc&&step===2
  $('#sCount').innerHTML='0'+(step+1)+' <small>/ 04</small>'
  $('#sTitle').textContent=sample?'样衣细节核对':task
- $('#sRole').textContent='YW-01　·　'+role+'　·　'+(done?'已交接':step>checks[proc].indexOf(false)?'预览':'待确认')
+ $('#sRole').innerHTML='YW-01　·　'+role+'　·　<span id="sProgress">'+(done?'已交接':step>checks[proc].indexOf(false)?'预览':'待确认')+'</span>'
  $('#parts').hidden=!sample
+ $('#sOutput').hidden=sample
+ $('#sOutput strong').textContent=out
  $('#sop').classList.toggle('inspect',sample)
+ revealSample('#sTitle','translateY(8px)')
+ if(!sample)revealSample('#sOutput','translateX(-8px)')
  $('#handoff').textContent=checks[proc].every(Boolean)?'重新演练 ↻':step>checks[proc].indexOf(false)?'返回待办步骤 ←':done?'下一步 →':step===3?'完成演练 ✓':'确认并交接 →'
  $('#sDetails').onclick=()=>popup('<h2>'+task+'</h2><p>'+role+' · '+desc+'</p><p>交付物　'+out+'</p><p>'+procedures[proc][5]+'</p><button class="cta" id="related">进入'+(proc===1?'价格工作流':'工作台')+' ↗</button>')
- buttons('#steps',timeline[proc].map((t,i)=>(checks[proc][i]?'✓ ':'0'+(i+1)+' ')+t),i=>{step=i;renderStep()})
+ $$('#steps button').forEach((button,i)=>{
+  button.textContent=(checks[proc][i]?'✓ ':'0'+(i+1)+' ')+timeline[proc][i]
+ })
  mark('#steps',step);focusPart(part,false)
 }
+buttons('#steps',timeline[0],i=>{step=i;renderStep()})
 buttons('#pins',features,i=>focusPart(i))
 buttons('#parts',features.map((t,i)=>'<span class="crop tile'+i+'"></span>'+t),i=>focusPart(i))
 $('#procedure').onchange=e=>{proc=e.target.selectedIndex;step=Math.max(0,checks[proc].indexOf(false));renderStep()}
@@ -130,7 +165,15 @@ $('#review').onchange=()=>{
  $('#generate').disabled=blocked
  $('#inspector small').textContent=blocked?'请核对全部细节后再生成或导出':'本地素材合成 · 演示模式'
 }
-function saveImage(c,n){const a=document.createElement('a');a.href=c.toDataURL('image/jpeg',.94);a.download='云纹外套-'+n+'.jpg';a.click()}
+function photoExportError(){
+ popup('<h2>无法导出预览图</h2><p>浏览器限制了本地图片的导出。请在同目录的单文件版中重新选择场景和画幅，再生成图片。当前页面的设置会保留在这里。</p><a class="cta" href="曼加塔-经营版.html#bench" target="_blank" rel="noopener">打开单文件工作台 ↗</a>')
+}
+function saveImage(c,n){
+ const a=document.createElement('a')
+ try{a.href=c.toDataURL('image/jpeg',.94)}
+ catch(error){if(error.name==='SecurityError')return photoExportError();throw error}
+ a.download='云纹外套-'+n+'.jpg';a.click()
+}
 $('#export').onclick=async()=>{await ready;const c=document.createElement('canvas');draw(c,settings,false,true);saveImage(c,Date.now())}
 $('#generate').onclick=async()=>{
  await ready
@@ -142,6 +185,23 @@ $('#generate').onclick=async()=>{
  }
 }
 const icons=['M5 3h14v18H5z M8 8h8M8 12h8M8 16h5','M3 4h18v13H9l-6 4z M7 9h10M7 13h6','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z','M2 3h20v18H2z M2 16l6-6 4 4 3-3 7 7 M16 7h2','M5 2h10l5 5v15H5z M14 2v6h6M9 12h7M9 16h7']
+// Show example output, its review checklist and acceptance criteria in turn.
+// Previewing never changes the selected tool, editor history or review state.
+function previewTask(stage){
+ const output=$('#sampleResult')
+ if(tool===3||!output)return
+ const [name,,metric]=tasks[tool],[,result,verify]=samples[tool]
+ const index=stage??(+output.dataset.stage+1)%3
+ output.dataset.stage=index
+ if(!output.firstChild){
+  output.innerHTML='<span></span><p></p><button class="inspectSample">复核与验收 ↗</button>'
+  output.querySelector('button').onclick=()=>popup('<h2>'+name+'</h2><p>人工复核　'+verify+'</p><p>验收　'+metric+'</p>')
+ }
+ output.querySelector('span').textContent=['样例结果','人工复核','验收指标'][index]
+ output.querySelector('p').textContent=[result,verify,metric][index]
+ if(!reduced.matches)output.animate([{opacity:.3,transform:'translateY(8px)'},{}],{duration:440,easing:'ease-out'})
+ return index===2?3200:4800
+}
 function openTool(i){
  tool=i;mark('#apps',i)
  const photo=i===3
@@ -149,14 +209,10 @@ function openTool(i){
  for(const sel of ['#photoDesk','#inspector','#bench .tools>div'])$(sel).hidden=!photo
  $('#otherTool').hidden=photo
  if(photo){updateEditor();return}
- const [name,how,metric]=tasks[i],[src,result,verify]=samples[i]
- $('#otherTool').innerHTML='<div><div class="label">0'+(i+1)+'　/　样例任务</div><h2>'+name+'</h2><p>'+src+'</p><button class="cta">运行样例 →</button><div id="sampleResult"></div></div>'
- $('#otherTool button').onclick=()=>{
- const output=$('#sampleResult')
- output.innerHTML='<p>'+result+'</p><button class="inspectSample">复核与验收 ↗</button>'
- output.querySelector('button').onclick=()=>popup('<h2>'+name+'</h2><p>人工复核　'+verify+'</p><p>验收　'+metric+'</p>')
- if(!reduced.matches)output.animate([{opacity:0,transform:'translateY(14px)'},{}],{duration:580})
- }
+ const [name]=tasks[i],[src]=samples[i]
+ $('#otherTool').innerHTML='<div><div class="label">0'+(i+1)+'　/　样例任务</div><h2>'+name+'</h2><p>'+src+'</p><button class="cta">运行样例 →</button><div id="sampleResult" data-stage="-1"></div></div>'
+ $('#otherTool button').onclick=()=>previewTask(0)
+ if(!$('#bench').hasAttribute('data-manual')&&!reduced.matches)previewTask(0)
 }
 buttons('#apps',['详情页','商品问答','评价分析','商品图','文档解析'].map((v,i)=>'<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+v),openTool)
 openTool(3)

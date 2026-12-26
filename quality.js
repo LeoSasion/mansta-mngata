@@ -21,7 +21,7 @@ const lot=Ops.mount('quality','生产质检','这批货，能放行多少件？'
  <div class="qSummary">
   <span>批次 01　/　首检合格率</span>
   <strong>${((qty-4)/qty*100).toFixed(1)}<small>%</small></strong>
-  <div><span class="qGood"></span>　<span class="qHold"></span></div>
+  <div><span class="qGood"></span><span class="qHold"></span></div>
  </div>
  <div class="qTrack">${wires}
   ${operations.map(([name],i)=>`<button class="qStop" style="--x:${[7,28.5,50,71.5,93,65,91][i]}%" data-stage="${i}">
@@ -32,7 +32,7 @@ const lot=Ops.mount('quality','生产质检','这批货，能放行多少件？'
  <div class="qFoot">
   <div class="qPart" aria-hidden="true"></div>
   <div class="qNote"><b></b><p></p></div>
-  <div class="qConfirm"><span></span><button class="opAction"></button></div>
+  <div class="qConfirm"><span></span><button class="opAction"></button><a href="#swim" class="opAction" hidden>交给上新团队 →</a></div>
  </div>`)
 const $=s=>lot.querySelector(s)
 lot.insertAdjacentHTML('afterbegin','<div class="qPhoto" aria-hidden="true"><i></i></div>')
@@ -57,6 +57,8 @@ function updateQuality(s){
  $('.qHold').textContent=s.hold?'隔离 '+s.hold+' 件':'已全部放行'
  $('.qConfirm span').textContent=['4 件待返修','4 件待复检','4 件复检合格','入库 '+qty+' 件'][stage]
  $('.qConfirm button').textContent=['模拟返修 →','查看复检 →','确认放行 →','重新演练 ↻'][stage]
+ $('.qConfirm a').hidden=stage!==3
+ $('.qConfirm button').className=stage===3?'opJump':'opAction'
  lot.classList.toggle('qReleased',stage===3)
 }
 stations.forEach((b,i)=>b.onclick=()=>{line.stop();select(i)})
@@ -78,9 +80,9 @@ Ops.tour('quality',2100,()=>{
  if(focus===4){select(0);return 1450}
  const next=focus===3?(pass++%2?4:5):focus===6?4:focus+1
  const k=legs.findIndex(([a,b])=>a===focus&&b===next)
- line.send(k,()=>select(next),880)
- return next===3||next===4?2700:2100
-},650)
+ line.send(k,()=>select(next),930)
+ return next===3||next===4?2400:1790
+},320)
 
 // Separate replenishment lots. Compare the same size and the same return window.
 const lots=[
@@ -100,6 +102,7 @@ const trace=Ops.mount('trace','售后追溯','袖口偏紧，该改版吗？',`
     <circle cx="100" cy="100" r="97" stroke-dasharray="1 4.079"/>
     <circle cx="100" cy="100" r="88" stroke-width="6"/>
     <circle class="tRate" cx="100" cy="100" r="88" pathLength="100" transform="rotate(-90 100 100)" stroke-width="6"/>
+    <circle class="tMarker" cx="100" cy="12" r="3.6"/>
     <circle cx="100" cy="100" r="75" stroke-dasharray=".8 2.34" stroke-width="3"/>
    </svg>
    <span></span><strong></strong><small></small>
@@ -128,6 +131,7 @@ function focusLot(i){
  rows.forEach((b,n)=>b.setAttribute('aria-pressed',n%3===i))
  const [id,n,,,line,note]=lots[i]
  const share=n/totalFeedback*100
+ hub.style.setProperty('--share',share/100+'turn')
  T('.tRate').style.strokeDasharray=share+' 100'
  T('.tHub span').textContent='批次 '+id+' 反馈占比'
  T('.tHub strong').textContent=share+'%'
@@ -149,9 +153,9 @@ T('.qConfirm button').onclick=()=>{
  focusLot(1)
 }
 focusLot(1)
-Ops.tour('trace',4000,()=>{
+Ops.tour('trace',3100,()=>{
  const next=(lotIndex+1)%lots.length
- if(matchMedia('(max-width:800px)').matches){focusLot(next);return}
+ if(reduced.matches||matchMedia('(max-width:800px)').matches){focusLot(next);return}
  rows[next].animate([{color:'var(--lime)'},{color:'var(--lime)'},{}],{duration:1250,easing:'ease-in'})
  rows[lotIndex].animate([{color:'var(--lime)'},{color:'#bdcfe1'}],{duration:780})
  links.send(next,()=>{
@@ -159,5 +163,5 @@ Ops.tour('trace',4000,()=>{
   rows[next+3].animate([{color:'#bdcfe1'},{color:'#bdcfe1',offset:.64},{color:'var(--lime)'}],{duration:1010})
   links.send(next+3,()=>{},780)
  },780)
-})
+},940)
 })()

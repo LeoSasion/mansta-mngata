@@ -40,8 +40,10 @@
  .cta:after{content:"";pointer-events:none;position:absolute;inset:0;width:42%;background:linear-gradient(90deg,transparent,#ffffffe0,transparent);transform:translateX(-180%)}
  .inShot .cta:after,.cta:hover:after{animation:glint 5.7s ease-in-out infinite}
  .cta:hover:after{animation-duration:1.6s;animation-delay:-1s}
- #home .frame{transition:opacity 1s ease,scale 7.6s ease-out}
- #home.inShot .visible{scale:1.038}
+ #home .frame{transition:opacity 1s ease}
+ @keyframes lensMove{to{scale:var(--drift,1.044)}}
+ #home.inShot .frame{animation:lensMove 10s ease-in-out infinite alternate;animation-play-state:paused}
+ #home.inShot:not([data-manual]) .visible{animation-play-state:running}
  #home.inShot .shade:after{content:"";pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse at 52% -5%,#c2ebff31,transparent 53%);animation:breatheLight 6.5s ease-in-out infinite}
 
  .inShot #intro h1,.inShot #intro p,.inShot .laneHead h2{animation:revealTitle .72s ease-out backwards}
@@ -57,9 +59,5 @@
  #sop:not(.inShot) #scan{animation-play-state:paused}
 }
 @media(max-width:800px){
- #home.inShot .visible{scale:1.015}
-}
-@media(prefers-reduced-motion:reduce){
- #home.inShot .visible{scale:1}
- #home #rail button:before,#scan{animation:none}
+ #home{--drift:1.024}
 }

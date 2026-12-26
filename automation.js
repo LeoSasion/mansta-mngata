@@ -80,12 +80,24 @@ footer.className='auBar'
 footer.innerHTML=`<div><small></small><b></b></div><span></span><div><button class="deptMore">本岗任务</button><button data-demo></button></div>`
 section.append(stage,footer)
 const relay=circuit(stage,routes),demo=footer.querySelector('[data-demo]')
+// The return strokes are the same physical paths as the outbound ones.
+// Normalise their lengths so each mirrored pair lands together.
+const loom=stage.querySelector('.qWires')
+new MutationObserver(()=>{
+ const lines=loom.querySelectorAll('path:nth-child(even)')
+ lines.forEach((line,i)=>{
+  line.setAttribute('pathLength','100')
+  line.style.setProperty('--au-delay',((i%half)*.155+(i<half?0:.44)-2.5)+'s')
+ })
+}).observe(loom,{childList:true})
 let current=0
+const pulses=[]
 function describe(){
  const note=examples[current][3]
  footer.querySelector(':scope > span').textContent=typeof note==='function'?note():note
 }
 function pick(i){
+ const changing=current!==i
  current=i
  const [sample,,method,,target,title]=examples[i]
  buttons.forEach((b,n)=>{
@@ -99,22 +111,36 @@ function pick(i){
  describe()
  demo.dataset.demo=target
  demo.textContent=title+' ↗'
+ if(changing&&section.classList.contains('inShot')&&!section.hasAttribute('data-manual')&&!reduced.matches){
+  for(const el of [core.querySelector('span'),footer.firstElementChild,footer.querySelector(':scope > span')]){
+   pulses.push(el.animate([{opacity:.2,translate:'0 4px'},{}],{duration:440,easing:'ease-out'}))
+  }
+ }
 }
 Ops.watch(describe)
 new ResizeObserver(()=>pick(current)).observe(stage)
 pick(0)
 buttons.forEach((b,i)=>b.onclick=()=>{relay.stop();pick(i)})
+function stopPulses(){
+ for(const effect of pulses)effect.cancel()
+ pulses.length=0
+}
 function leave(){
- if(!section.classList.contains('inShot')||section.hasAttribute('data-manual')||document.hidden)relay.stop()
+ if(!section.classList.contains('inShot')||section.hasAttribute('data-manual')||document.hidden){
+  relay.stop()
+  stopPulses()
+ }
 }
 new MutationObserver(leave).observe(section,{attributes:true,attributeFilter:['class','data-manual']})
 document.addEventListener('visibilitychange',leave)
 section.addEventListener('cycle',()=>{
  if(section.hasAttribute('data-manual'))return
+ stopPulses()
  const next=(current+1)%buttons.length
  if(reduced.matches){pick(next);return}
  relay.send(2*current,()=>{
-  core.animate([{boxShadow:'0 0 0 0 #f5ff0080'},{boxShadow:'0 0 24px 12px #f5ff0000'}],{duration:940})
+  pulses.push(core.animate([{boxShadow:'0 0 0 0 #eaff7266'},{boxShadow:'0 0 24px 14px #eaff7200'}],{duration:980}))
+  pulses.push(core.querySelector('b').animate([{scale:1},{scale:1.065,color:'#f7ff94',offset:.36},{scale:1}],{duration:750,easing:'ease-out'}))
   relay.send(2*next+1,()=>pick(next),1060)
  },910)
 })

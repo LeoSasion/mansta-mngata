@@ -26,7 +26,7 @@
     <i id="txZero"></i>
     ${ledger.map(label=>`<button type="button" class="txStep"><i class="txColumn"><b></b></i><i class="txWire"></i><span>${label}</span></button>`).join('')}
    </div>
-   <div class="txReading"><b></b><span></span></div>
+   <div class="txReading"><b></b><span></span><strong></strong></div>
   </div>
   <div class="txConsole">
    <div class="txTopline"><b>活动试算</b><button id="txReset">恢复参数 ↺</button></div>
@@ -40,6 +40,7 @@
  <div class="txFoot"><span>按商家承担全部优惠试算，未扣固定费用及税费。</span><a href="#cost" class="opJump">调整货品成本 ↗</a></div>`)
  const P=q=>profit.querySelector(q)
  const bars=Array.from(profit.querySelectorAll('.txStep'))
+ const balances=[]
  const parameters=Array.from(profit.querySelectorAll('.txSlider input'))
  let current=0
  function highlight(i){
@@ -55,8 +56,12 @@
     ['贡献利润',`${amount(revenue)} − ${amount(revenue-Ops.margin())} = ${amount(Ops.margin())}`]
    ]
    bars.forEach((bar,k)=>bar.setAttribute('aria-pressed',i===k))
+   P('.txPlot').style.setProperty('--focus',i)
+   P('.txPlot').style.setProperty('--balance',bars[i].style.getPropertyValue('--line'))
    P('.txReading b').textContent=notes[i][0]
    P('.txReading span').textContent=notes[i][1]
+   P('.txReading strong').textContent=(i===0?'成交 ':i===bars.length-1?'贡献 ':'扣除后 ')+amount(balances[i])
+   P('.txReading strong').classList.toggle('txLoss',balances[i]<0)
  }
  function renderProfit(){
    const net=+(s.price-s.discount).toFixed(2),gain=Ops.margin()
@@ -67,6 +72,7 @@
    bars.forEach((bar,i)=>{
      const step=columns[i],final=i===bars.length-1
      const start=final?0:prev,end=start+step
+     balances[i]=+end.toFixed(2)
      bar.style.setProperty('--top',line(Math.max(start,end)))
      bar.style.setProperty('--size',100*Math.abs(step)/(high-low)+'%')
      bar.style.setProperty('--line',line(end))
@@ -88,7 +94,10 @@
    parameters.forEach(input=>position(input,s[input.name],amount(s[input.name])))
    highlight(current)
  }
- bars.forEach((b,i)=>b.onclick=()=>highlight(i))
+ bars.forEach((b,i)=>{
+   b.style.setProperty('--step',i)
+   b.onclick=()=>highlight(i)
+ })
  parameters.forEach((input,i)=>input.oninput=()=>{
    current=[0,3,5][i]
    Ops.update({[input.name]:+input.value})
@@ -98,7 +107,7 @@
    Ops.update({discount:Math.min(110,s.price),ad:68,loss:21})
    highlight(0)
  }
- tour('profit',2700,()=>highlight((current+1)%bars.length))
+ tour('profit',2300,()=>highlight((current+1)%bars.length),1800)
 
  // Later in the season. Confirmed inbound arrives at the start of day one.
  const sizes=['S','M','L','XL'],colors=['云白','墨蓝']
@@ -130,6 +139,7 @@
        <path class="txMarker" stroke-dasharray="4 5"/>
        <path class="txOut"/>
        <path class="txCurve"/>
+       <path class="txSweep" pathLength="100"/>
      </svg>
      <i id="txCursor"></i><i id="txPoint"></i>
      <span id="txLead"></span>
@@ -204,6 +214,9 @@
    const line=`M0 ${y(r.start)} L${x(Math.min(r.coverage,s.lead))} ${y(before)}
      H${x(s.lead)} V${y(after)} L${x(endDay)} ${y(Math.max(0,after-r.rate*(14-s.lead)))} H480`
    S('.txCurve').setAttribute('d',line)
+   const sweep=S('.txSweep')
+   sweep.setAttribute('d',line)
+   sweep.getAnimations().forEach(animation=>animation.currentTime=0)
    S('.txFill').setAttribute('d',line+' V134 H0 Z')
    S('.txOut').setAttribute('d',r.short?`M${x(r.coverage)} 134 H${x(s.lead)}`:'')
    S('.txMarker').setAttribute('d',`M${x(s.lead)} 0 V134`)
@@ -211,10 +224,6 @@
    S('.txSkuNote b').textContent='可供 '+fmt(r.coverage,1)+' 天'
    S('.txSkuNote span').textContent=r.short?'到货前缺货约 '+fmt(s.lead-r.coverage,1)+' 天，优先调拨':r.target>r.order?'复核可用预算与产能':r.order?'按预测日销 '+fmt(r.rate,1)+' 件补货':'当前无需追单'
    S('.txSkuNote').classList.toggle('txLoss',r.short)
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&stock.classList.contains('inShot')&&!stock.hasAttribute('data-manual')){
-     const path=S('.txCurve'),len=path.getTotalLength()
-     path.animate([{strokeDasharray:len,strokeDashoffset:len,opacity:.25},{strokeDasharray:len,strokeDashoffset:0,opacity:1}],{duration:950,easing:'ease-out'})
-   }
  }
  function renderStock(){
    allocate()
@@ -259,7 +268,7 @@
    <p>合计建议追单 ${s.reorder} 件。按首单日产 ${s.cap} 件估算，需要约 ${Math.ceil(s.reorder/s.cap)} 个生产日。报价、可用产能与交期仍需计划员确认。</p>`)
  }
  const rotation=[1,2,6,5,0,3,4,7]
- tour('stock',4100,()=>focusSku(rotation[(rotation.indexOf(selected)+1)%rotation.length]))
+ tour('stock',3500,()=>focusSku(rotation[(rotation.indexOf(selected)+1)%rotation.length]),2750)
  let lastProfit,lastStock
  function render(){
    const p=[s.price,s.discount,s.floor,s.cost,s.extra,s.qty,s.fee,s.freight,s.ad,s.loss].join()

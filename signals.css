@@ -25,12 +25,6 @@
 #bench.compareLoop .imageSpace{animation:comparePictures 8s ease-in-out infinite}
 #bench.compareLoop #wipe{cursor:ew-resize}
 
-@media(prefers-reduced-motion:reduce){
- #bench.compareLoop .imageSpace{animation-duration:14s}
- #home .frame,#home.inShot .visible{scale:1}
- .inShot .cta:after,.inShot #jobs .nextJob:after,.inShot #pins button:after,.inShot #handle i,.inShot .scrub button[aria-pressed=true]:before,.inShot #intro h1,.inShot #intro p,.inShot .caption h2,.inShot .laneHead h2,.inShot .hub:after,.inShot #mapIndex:before{animation:none!important}
-}
-
 #wires .wire {--base:#667d92}
 #wires .w1 {--base:#939d39}
 #wires .w2 {--base:#b77237}

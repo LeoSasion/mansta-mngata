@@ -145,7 +145,8 @@ function sopView(i){
  proc=0;step=i;$('#procedure').selectedIndex=0;renderStep();jump('sop')
 }
 function inspectPhoto(){
- popup('<h2>云纹外套 · 主图</h2><img style="width:100%;height:42vh;object-fit:contain" src="'+batch.photo+'"><button class="cta" data-demo="6">重新制作 ↗</button>')
+ popup('<h2>云纹外套 · 主图</h2><canvas class="chosenPhoto" aria-label="已选商品主图"></canvas><button class="cta" data-demo="6">重新制作 ↗</button>')
+ copyPhoto(content.querySelector('canvas'))
 }
 function confirmJob(title,line,action,fn){
  popup('<span class="eyebrow">YW-01　/　模拟交接</span><h2>'+title+'</h2><p>'+line+'</p><button class="cta" id="jobOK">'+action+' →</button>')
@@ -183,7 +184,9 @@ function priceUpdated(){
  invalidate();checks[1].fill(false);renderStep()
 }
 function deliver(canvas){
- batch.photo=canvas.toDataURL('image/jpeg',.85);invalidate()
+ // Keep the selected preview. Drawing is allowed even when file:// blocks pixel reads.
+ batch.photo=canvas
+ invalidate()
  dialog.close();renderStep();renderMap();jump('swim')
 }
 function resetBatch(){
@@ -210,11 +213,22 @@ new ResizeObserver(()=>{
 renderMap()
 
 
+function copyPhoto(canvas){
+ canvas.width=batch.photo.width
+ canvas.height=batch.photo.height
+ canvas.getContext('2d').drawImage(batch.photo,0,0)
+}
 function refreshTicket(){
  for(const tile of [$('#samplePhoto'),$('#result .crop'),$('#nodes .mini')]){
   if(!tile)continue
   if(tile.id!=='samplePhoto'&&!isPrice())continue
-  tile.style.backgroundImage=batch.photo?'url('+batch.photo+')':''
+  let preview=tile.querySelector('canvas')
+  if(!batch.photo)preview?.remove()
+  else if(preview?.source!==batch.photo){
+   if(!preview){preview=document.createElement('canvas');tile.append(preview)}
+   copyPhoto(preview)
+   preview.source=batch.photo
+  }
   tile.classList.toggle('selectedPhoto',!!batch.photo)
  }
 }

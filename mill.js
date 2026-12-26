@@ -35,6 +35,8 @@ let material=0
 function quote(){
  const total=bom.reduce((s,item)=>s+item.rate*item.amount,0)
  const current=bom[material]
+ q('.millFigure').style.setProperty('--targetX',100*current.x/1672+'%')
+ q('.millFigure').style.setProperty('--targetY',100*current.y/941+'%')
  selector.setAttribute('aria-label',current.name+'每'+current.unit+'单价（元）')
  for(const key of ['min','max','step'])selector[key]=current[key]
  selector.value=current.rate
@@ -52,6 +54,7 @@ function quote(){
  parts.forEach((el,i)=>{
    const portion=bom[i].amount*bom[i].rate
    const selected=i===material
+   el.style.setProperty('--portion',portion/total)
    el.setAttribute('aria-pressed',selected)
    el.querySelector('em').textContent=money(portion)
    layers[i].style.flexGrow=portion/total
@@ -85,14 +88,14 @@ function trace(){
   return `<g class="${i===material?'lit':''}"><path d="M${x} ${y} L${elbow} ${y1} H${x1}"/>
     <circle cx="${x}" cy="${y}" r="8"/><circle cx="${x}" cy="${y}" r="4"/></g>`
  }).join('')
- if(!reduced.matches)Array.from(lines.children).forEach((g,i)=>addBeam(g.firstElementChild,'millFibre'+i,2.8+i*.18,.65*i))
+ if(!reduced.matches)Array.from(lines.children).forEach((g,i)=>addBeam(g.firstElementChild,'millFibre'+i,1.7+i*.09,.41*i))
 }
 const sizeWatch=new ResizeObserver(trace)
 for(const el of [q('.millParts'),q('.millBill'),q('.millFigure')])sizeWatch.observe(el)
 animateRoute(lines)
 reduced.addEventListener('change',trace)
 quote()
-Ops.tour('cost',3200,()=>{material=(material+1)%bom.length;quote()})
+Ops.tour('cost',2700,()=>{material=(material+1)%bom.length;quote()},1550)
 
 // Compare the baseline and the proposal at daily resolution. Both orders use the
 // same fabric, line and process. Extra capacity is reserved for the original lot.
@@ -152,6 +155,10 @@ function apply(rush,strategy){
 function selectDay(d){
  focus=d
  get('.millScan').style.setProperty('--day',d)
+ all('.millLane:not(.millOriginal) .millBar').forEach(bar=>{
+   const offset=d-Number(bar.style.getPropertyValue('--start'))
+   bar.classList.toggle('inDay',offset>=0&&offset<Number(bar.style.getPropertyValue('--len')))
+ })
  all('.millDays button,.millStock button').forEach((b,i)=>b.setAttribute('aria-pressed',i%5===d))
  const {rush,external,day}=model
  const current=(d+1)*cap<=rush?'急单 60 件':(d+1)<=day?'首单 60 件':'空余 60 件'
@@ -205,7 +212,8 @@ plot(Ops.s)
 Ops.watch(plot)
 // The running total changes as its beam arrives. Never replay the order itself.
 const ray=get('#millRay'),arc=get('.millArc')
-Ops.tour('schedule',2100,()=>{
+Ops.tour('schedule',1850,()=>{
+ if(reduced.matches){selectDay((focus+1)%5);return}
  if(focus===4){selectDay(0);return 2000}
  const start=performance.now(),source=focus
  arc.setAttribute('d',get('.millCurve').getAttribute('d'))
@@ -214,7 +222,7 @@ Ops.tour('schedule',2100,()=>{
      arc.removeAttribute('d')
      return
    }
-   const t=(now-start)/920,x=50+source*100+t*100
+   const t=Math.max(0,(now-start)/780),x=50+source*100+t*100
    ray.setAttribute('x1',x-56)
    ray.setAttribute('x2',x+2)
    if(t>.94&&focus===source)selectDay(source+1)
@@ -223,6 +231,6 @@ Ops.tour('schedule',2100,()=>{
    else arc.removeAttribute('d')
  }
  requestAnimationFrame(advance)
- return source===2?3250:2180
-})
+ return source===2?2380:1880
+},480)
 })()

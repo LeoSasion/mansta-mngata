@@ -7,26 +7,36 @@
 .tree>svg,.tree>canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:-1}
 .tree path{fill:none;stroke-linejoin:round;stroke-linecap:round;transition:stroke .5s,opacity .45s}
 .tree .trunk{stroke:var(--line);stroke-width:1.5}
-.tree .carrying{stroke:color-mix(in srgb,var(--hot) 42%,#587585);filter:drop-shadow(0 0 5px #dbff0033)}
+.tree .carrying{stroke:color-mix(in srgb,var(--hot) 62%,#587585);stroke-width:1.8}
 .tree .twig{stroke:var(--branch);stroke-width:1.2}
 .tree .twig.feed{stroke:#98b566}
 .unit{display:flex;flex-direction:column;align-items:center;gap:1.22em;position:relative;min-width:0}
 .tree .station{
  position:relative;display:flex;justify-content:center;align-items:center;gap:.68em;
- padding:.78em 1.25em;flex:none;border:1px solid #8cbbd68c;color:#eff9ff;background-color:#102436;
- background-image:linear-gradient(120deg,#86c9ee10,transparent 80%);
- font-size:1.12em;border-radius:3px;white-space:nowrap;
+ padding:.78em 1.25em;flex:none;border:1px solid #8cbbd663;color:#eff9ff;background-color:#102436;
+ background-image:linear-gradient(150deg,#a2dcff18,transparent 68%);
+ box-shadow:inset 0 1px #d0ebff0c,0 5px 16px #0211224a;
+ font-size:1.12em;border-radius:var(--radius,10px);white-space:nowrap;
  transition:background-color .53s,color .45s,border-color .5s,box-shadow .62s;
 }
 .station svg{stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;fill:none;width:1.55em;height:1.55em;color:#a0dcff;transition:color .45s}
 .tree .station:after{content:"";position:absolute;inset:-5px;border:1px solid transparent;pointer-events:none;border-radius:inherit;transition:border-color .6s}
-.network .tree .selected .station{color:#081423;background-color:var(--lime);border-color:var(--lime);box-shadow:0 0 27px #edff003d,0 3px 24px #07162875}
-.selected .station:after{border-color:#eaff0059}
+.network .tree .selected .station{color:#081423;background-color:var(--hot);border-color:var(--hot);box-shadow:0 6px 23px #0813228f,0 0 22px #efff002b}
+.selected .station:after{border-color:color-mix(in srgb,var(--hot) 42%,transparent)}
+.network .destination:not(.selected) .station{border-color:#99d8fa}
+.network .station:active{scale:.975}
+@media all{
+ .network.inShot:not([data-manual]) .arrived .station:after{animation:handoffRing .95s ease-out}
+ .network.inShot:not([data-manual]) .arrived .station svg{animation:handoffIcon .58s ease-out}
+ @keyframes handoffRing{from{scale:.94;border-color:var(--hot)}to{scale:1.15;opacity:0}}
+ @keyframes handoffIcon{0%{scale:.9}38%{scale:1.18}100%{scale:1}}
+}
 .selected .station svg{color:inherit}
 .twigs{align-self:stretch;display:grid;gap:.63em;min-width:0;margin:0 .4em 0 1.32em}
 .twigs>span{
  position:relative;display:flex;align-items:center;gap:.65em;color:#d0e0ef;line-height:1.46;min-width:0;
- background:linear-gradient(105deg,#0a1b2de8,#0a1d308e);padding:.5em .75em .5em 1em;
+ background:linear-gradient(105deg,#10283ece,#0b2034ab);padding:.5em .75em .5em 1em;
+ border-radius:var(--radius-sm,6px);box-shadow:inset 0 0 0 1px #aedcff12;
  border-left:1px solid #8dbbd757;transition:color .45s,background-color .55s,box-shadow .5s,border-color .45s
 }
 .twigs>span:before{
@@ -35,8 +45,8 @@
 }
 .network .selected .twigs>span{color:#f0f7ff;background-color:#23405c}
 .selected .twigs>span:before{background:#deee80;box-shadow:0 0 9px #dfef0060}
-.network .selected .twigs .relatedTask{border-color:var(--lime);color:#f8ffb5;background:#384420e0;box-shadow:inset 2px 0 var(--lime),0 0 16px #dcff000f}
-.network .selected .twigs .relatedTask:before{background:var(--lime);box-shadow:0 0 13px var(--lime)}
+.network .selected .twigs .relatedTask{border-color:var(--hot);color:#fffbd6;background:linear-gradient(100deg,color-mix(in srgb,var(--hot) 15%,#0c1e2a),#1a2d36);box-shadow:inset 2px 0 var(--hot)}
+.network .selected .twigs .relatedTask:before{background:var(--hot);box-shadow:0 0 10px var(--hot)}
 .twigs button{display:block;position:relative;text-align:inherit;width:100%;color:#d7f3ff;padding-right:1.25em;line-height:inherit}
 .twigs button:after{content:"↗";color:var(--ice);position:absolute;right:0;top:50%;translate:0 -50%;font:1em Arial;transition:transform .25s,color .4s}
 .twigs em{font:normal .88em Consolas,monospace;color:#94b8d3;margin-right:.65em}
@@ -47,7 +57,17 @@
  .twigs button:hover:after{color:var(--lime);transform:translate(2px,-2px)}
  .twigs button:hover{color:#fff}
 }
-.network .receipt{display:flex;align-items:center;gap:2vw;border-block:1px solid #91bdd84a;padding:1.15em 1.3vw;background:linear-gradient(90deg,#32537155,#061325a6);min-height:5em}
+.network .receipt,.auBar,#swim .laneBottom{
+ border:1px solid #a4d5f13b;border-radius:var(--radius-lg,14px);
+ background:linear-gradient(100deg,#192f44e8,#0b1c2eeb 68%,#10283cea);
+ box-shadow:inset 0 1px #e6fbff09,0 8px 20px #040c173b
+}
+.network .receipt{position:relative;display:flex;align-items:center;gap:2vw;padding:1.15em 1.3vw;min-height:5em}
+.network .receipt:after{
+ content:"";position:absolute;inset:auto 1.2em 0;height:2px;border-radius:2px;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--total) - 3px),#102333 0 calc(100% / var(--total))),
+ linear-gradient(90deg,#92d3fa75 0 calc(100% * var(--step) / var(--total)),var(--hot) 0 calc(100% * (var(--step) + 1) / var(--total)),#91bdd82d 0)
+}
 .routeName{color:#dbeaf7;font-weight:600;white-space:nowrap}
 .routeName small{font:normal .92em Consolas,monospace;color:#adcae3;margin-right:1.5em}
 .routeName i{color:var(--hot);margin-inline:.6em;font-style:normal}
@@ -70,15 +90,10 @@
 .branching .unit:last-of-type .station{min-width:0}
 .branching .unit:last-of-type .twigs{display:flex;align-self:center;gap:1.9em}
 .branching .unit:not(:last-of-type) .twigs{width:86%;align-self:center}
-.branchLabel{position:absolute;translate:-50% -50%;font-size:.85em;color:#c8e0f3;padding:.3em .7em;background:#0b1a29;border:1px solid #55748b;transition:color .4s,border-color .4s;pointer-events:none}
+.branchLabel{position:absolute;translate:-50% -50%;font-size:.85em;color:#c8e0f3;padding:.3em .7em;background:#0b1a29;border-radius:var(--radius-sm,6px);border:1px solid #55748b;transition:color .4s,border-color .4s;pointer-events:none}
 .branchLabel.chosenRoute{color:var(--lime);border-color:#b5c45c}
-.network[data-manual] .routeName small{display:none}
-#auto .receipt .playAgain{margin:0 1.4em 0 0}
 @media(max-width:800px){
  .branchLabel{display:none}
- #auto .receipt .playAgain{margin:0 .4em 0 0}
- .network[data-manual] .routeName{font-size:0}
- .network[data-manual] .receipt{grid-template-columns:auto 1fr}
 }
 .decision .tree{row-gap:6vh}
 .decision .station{display:grid;grid-template-columns:auto 1fr;min-width:68%;text-align:left;padding:1em 1.4em;gap:.26em .8em}
@@ -110,7 +125,7 @@
 .stairs .tree{padding-left:2vw;row-gap:2.2vh}
 .stairs .unit .twigs>span:last-child{color:#c3eefc;border-color:#98dcff57}
 .stack .tree{row-gap:2.4vh}
-.stack .unit{padding:.95em 1em;transition:background-color .55s,box-shadow .55s}
+.stack .unit{padding:.95em 1em;border-radius:var(--radius,10px);transition:background-color .55s,box-shadow .55s}
 .stack .unit.selected{background-color:#83bee30e;box-shadow:inset 2px 0 #efff33}
 .stack .unit[data-node="4"]{margin-right:8%}
 .stack .unit[data-node="2"]{margin-right:4%}
@@ -160,12 +175,12 @@
  .network .tree .twigs>span{padding:.55em .6em;justify-content:start;text-align:left;min-height:0;font-size:13px}
  .network .tree .twigs>span:before{top:50%;left:0}
  .fork .tree .twigs,.stairs .tree .twigs,.services .tree .twigs{grid-template-columns:1fr}
- .network .tree .station{border-radius:4px;display:flex;flex-direction:row;aspect-ratio:auto;min-height:0;min-width:48%;width:auto;font-size:15px;padding:.62em 1.1em}
+ .network .tree .station{border-radius:var(--radius,10px);display:flex;flex-direction:row;aspect-ratio:auto;min-height:0;min-width:48%;width:auto;font-size:15px;padding:.62em 1.1em}
  .services .tree .station[data-demo]{padding-right:2.2em}
  .network .tree .station svg{width:1.5em;height:1.5em}
  .decision .station strong{font-size:1.17em}
  :is(.ring,.decision,.loop,.branching,.stack) .unit{order:var(--mobile-order)}
- .network .receipt{display:grid;grid-template-columns:1fr auto;gap:.55em;padding:12px;min-height:7.6em;background:#081927f7;position:sticky;bottom:0;z-index:2}
+ .network .receipt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45em;padding:9px 12px 13px;min-height:7.6em;background:#0c2033fa;position:sticky;bottom:6px;z-index:2;box-shadow:0 0 0 6px #061322b0,0 -12px 22px #06132280}
  .network{overflow:clip}
  .network .unit{scroll-margin:calc(var(--head) + 15px) 0 145px}
  .network .tree button{scroll-margin-bottom:145px;scroll-margin-top:calc(var(--head) + 15px)}
@@ -174,7 +189,7 @@
  .payload b,.journey .payload b{font-size:1em;white-space:normal;min-width:4em}
  .journey .payload{display:grid;gap:3px}
  .receipt button{font-size:12px}
- .routeName{font-size:13px}
+ .routeName{font-size:13px;white-space:normal;text-wrap:balance}
  .routeName i{margin-inline:.32em}
 }
 
@@ -189,6 +204,34 @@
 #examples #edges .complete{opacity:.46;filter:none}
 #examples #edges .complete .activeEdge{stroke:#aec379!important}
 @property --run{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --travel{syntax:"<percentage>";inherits:true;initial-value:0%}
+@property --handoff-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+@media all{
+ .network.inShot:not([data-manual]) .selected .station:after{
+  inset:-6px;padding:2px;border:0;border-radius:inherit;
+  background:conic-gradient(from var(--handoff-angle),#ccedff44,transparent 8%,transparent 22%,var(--hot) 40%,#fff 48%,transparent 50%,transparent 72%,var(--hot) 90%,#fff 98%,transparent);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:stationOrbit 2.1s linear infinite
+ }
+ .network.inShot:not([data-manual]) .selected.arrived .station{animation:acceptHandoff .78s ease-out}
+ .network.inShot:not([data-manual]) .selected .twigs>span:after{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(104deg,transparent 34%,#a1deff42 48%,#cdf5ff8a 50%,transparent 51%) 100% 0/280% 100%;
+  animation:taskRead 2.2s var(--lag) ease-out infinite
+ }
+ .network.inShot:not([data-manual]) .selected .twigs>.relatedTask:after{
+  background-image:linear-gradient(104deg,transparent 30%,#eeff5a55 47%,#faffb8aa 50%,transparent 51%)
+ }
+ .network.inShot:not([data-manual]) .receipt:before{
+  content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(100deg,transparent calc(var(--travel) - 19%),#b3deff0e calc(var(--travel) - 8%),#aadaff20 var(--travel),transparent calc(var(--travel) + 2%))
+ }
+ .network.inShot:not([data-manual]) .routeName i{display:inline-block;animation:forwardHandoff 1.24s ease-in-out infinite}
+ @keyframes stationOrbit{to{--handoff-angle:360deg}}
+ @keyframes acceptHandoff{0%{scale:.97}37%{scale:1.052}100%{scale:1}}
+ @keyframes taskRead{0%{background-position:100% 0}52%,100%{background-position:0 0}}
+ @keyframes forwardHandoff{0%,100%{translate:-.21em 0}50%{translate:.21em 0}}
+}
 .receipt .routeName small{position:relative;padding-left:2.2em}
 .receipt .routeName small:before{content:"";position:absolute;left:0;top:50%;translate:0 -50%;width:1.44em;height:1.44em;border-radius:50%;background:conic-gradient(var(--lime) var(--run),#65839b55 0);mask:radial-gradient(circle closest-side,transparent 73%,#000 78%)}
 #view .previousShot{clip-path:inset(0 0 0 var(--cut))}
@@ -199,7 +242,7 @@
 }
 #edges g,#nodes em,#parts button span,#pins button{transition:color .48s,background-color .54s,box-shadow .55s,border-color .48s,opacity .45s}
 .inspectSample{color:var(--lime)}
-@media(prefers-reduced-motion:no-preference){
+@media all{
  #sop.inShot:not([data-manual]) #steps [aria-pressed=true]:after{
  border-top:0;height:1px;background:linear-gradient(to right,transparent,#fffda2 44%,var(--lime) 50%,transparent 52%) 100% 0/210% 100%,#ffffff66;animation:stepSignal 3s ease-in-out infinite}
  @keyframes stepSignal{to{background-position:0 0}}

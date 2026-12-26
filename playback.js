@@ -1,6 +1,5 @@
 // Keep playback eligibility separate from explicit pause, seek and editing.
-const panels=$$('main>section,#mapBody>section,.scene,footer')
-const board=$('#board')
+const panels=$$('#home,#mapBody>*,footer')
 const photoSpace=$('.imageSpace')
 const tours=new Map()
 function tour(selector,delay,advance,initial=delay){
@@ -11,7 +10,6 @@ function tour(selector,delay,advance,initial=delay){
  el.addEventListener('starttour',()=>{
   el.removeAttribute('data-manual')
   state.due=performance.now()+initial
-  state.requested=true
  })
 }
 // The viewer may inspect all four SOP steps without confirming any of them.
@@ -26,14 +24,15 @@ tour('#sop',3200,()=>{
  sampleVisits=0
  renderStep()
  if(proc===0&&step===2){alignPins();return 3100}
- return step===3?5100:4200
-})
+ return step===3?4600:3900
+},1800)
 tour('#scene24',5300,()=>$('#scene24').dispatchEvent(new Event('cycle')),1750)
 for(const args of Ops.tours)tour(...args)
 const bench=$('#bench')
 let previewScene=null
 tour('#bench',4250,()=>{
- if(tool!==3||!demoImages.model||!$('#view').clientWidth)return
+ if(tool!==3)return previewTask()
+ if(!demoImages.model||!$('#view').clientWidth)return
  previewScene=((previewScene??settings.scene)+1)%places.length
  const canvas=$('#finish')
  const prior=document.createElement('canvas')
@@ -45,8 +44,8 @@ tour('#bench',4250,()=>{
  mark('#locations',previewScene)
  const fade=prior.animate([{opacity:1},{opacity:0}],{duration:780,easing:'ease-in-out'})
  fade.onfinish=()=>prior.remove()
- return [4300,5350,4550][previewScene]
-})
+ return [3350,3500,3200][previewScene]
+},2000)
 function leavePreview(){
  if(previewScene!=null){
   previewScene=null
@@ -74,21 +73,30 @@ returnButton.onclick=()=>{
  source.setAttribute('data-entering','')
  clearReturn()
  history.replaceState(null,'','#'+source.id)
- const focus=trigger.isConnected?trigger:source.querySelector('[aria-pressed=true]')
+ const restored=trigger.hash&&source.querySelector('a[href="'+trigger.hash+'"]')
+ const focus=trigger.isConnected?trigger:restored||source.querySelector('[aria-pressed=true]')
  focus?.focus({preventScroll:true})
  scrollTo({top:scrollY+source.getBoundingClientRect().top-offset,behavior:'instant'})
+ Journey.track()
  syncPlayback()
 }
 let visitOrigin
 document.addEventListener('click',e=>{
  visitOrigin=null
- if(e.target.closest('header a,.opDirectory a'))clearReturn()
- const trigger=e.target.closest('[data-demo],#swim #jobs button,#swim #advance')
- if(!trigger)return
- const source=trigger.closest('.scene,#swim,#handoffs,#systems')||
-  (trigger.closest('#searchCase')?$('#scene24'):null)
+ if(e.target.closest('header a,.opDirectory a,footer a'))clearReturn()
+ const trigger=e.target.closest('[data-demo],#swim #jobs button,#swim #advance,#mapBody a[href^="#"]')
+ if(!trigger||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||trigger.id==='finder')return
+ const source=trigger.closest('#mapBody>*')||(trigger.closest('#searchCase')?$('#scene24'):null)
  if(!source)return
  visitOrigin={source,trigger,offset:source.getBoundingClientRect().top}
+ // Plain links and interactive tools both retain the source selection.
+ if(trigger.matches('a:not([data-demo])')&&trigger.hash){
+  const dest=document.getElementById(trigger.hash.slice(1))
+  if(dest?.parentElement===$('#mapBody')){
+   e.preventDefault()
+   jump(dest.id)
+  }
+ }
 },true)
 document.addEventListener('toolvisit',e=>{
  const dest=e.target
@@ -98,38 +106,78 @@ document.addEventListener('toolvisit',e=>{
  source.setAttribute('data-inspecting','')
  excursion={...visitOrigin,dest}
  visitOrigin=null
- returnButton.textContent='返回'+source.querySelector('.folio').textContent.split('/').at(-1).trim()
+ returnButton.textContent='返回'+Journey.title(source.id)
 })
-// Only trusted activations take control. Touch scrolling and synthetic tour clicks do not.
-for(const panel of panels){
- if(panel.id==='auto'||panel.id==='examples')continue
- if(panel.matches('#scene24,#swim,#systems,#handoffs')){
-  const resume=document.createElement('button')
-  resume.dataset.tourStart=''
-  resume.className='playAgain'
-  resume.textContent='继续演示'
-  resume.onclick=()=>{
-   panel.removeAttribute('data-manual')
-   panel.dispatchEvent(new Event('starttour'))
-   // A user can trigger the control while only the chapter heading is visible.
-   if(panel.getBoundingClientRect().top>innerHeight*.35)panel.scrollIntoView()
-  }
-  panel.querySelector('.mapRefs,.opHead').append(resume)
- }
- const takeControl=e=>{
-  if(!e.isTrusted||!e.target.closest('button,a,input,select,textarea,summary'))return
-  if(e.target.closest('[data-tour-start]'))return
-  panel.setAttribute('data-manual','')
-  const state=tours.get(panel)
-  if(state){state.due=0;state.requested=false}
-  if(panel===home)stop()
-  if(panel===bench)leavePreview()
- }
- for(const type of ['click','input','change'])panel.addEventListener(type,takeControl,true)
+// Each screen has one local playback state. A click belongs to the screen
+// that received it, even if it immediately opens a dialog or another tool.
+const playButton=$('#pagePlay')
+function updateControl(){
+ const panel=Journey.current()
+ playButton.hidden=panel===home
+ if(panel===home)return
+ const needsQuote=panel===workflowPanel&&$('#run').disabled
+ const held=needsQuote||panel.hasAttribute('data-manual')
+ const title=needsQuote?'请先试算当前金额':(held?'继续':'暂停')+'演示 · '+Journey.title(panel.id)
+ if(playButton.title===title&&playButton.getAttribute('aria-controls')===panel.id)return
+ playButton.disabled=needsQuote
+ playButton.title=title
+ playButton.setAttribute('aria-label',title)
+ playButton.setAttribute('aria-controls',panel.id)
+ playButton.classList.toggle('held',held)
+ playButton.querySelector('path').setAttribute('d',held?'M7 4l12 8-12 8Z':'M8 6v12M16 6v12')
+ playButton.querySelector('span:not(.meter)').textContent=held?'继续':'暂停'
 }
-bench.addEventListener('pointerdown',e=>{
- if(e.target.matches('input[type=range]')){bench.setAttribute('data-manual','');leavePreview()}
-},true)
+function park(panel){
+ if(panel.hasAttribute('data-manual'))return
+ if(panel===home){setPaused(true);return}
+ panel.setAttribute('data-manual','')
+ const state=tours.get(panel)
+ if(state)state.due=0
+ if(panel===bench){
+  const cut=parseFloat(getComputedStyle(photoSpace).getPropertyValue('--cut'))
+  if(tool===3&&Number.isFinite(cut))$('#wipe').value=cut
+  leavePreview()
+ }
+}
+playButton.onclick=()=>{
+ const panel=Journey.current()
+ if(playButton.classList.contains('held')){
+  panel.removeAttribute('data-manual')
+  panel.dispatchEvent(new Event('starttour'))
+ }else park(panel)
+ syncPlayback()
+}
+document.addEventListener('screenchange',updateControl)
+// Pause decorative loops at the displayed frame. Finite feedback like a
+// pressed button, a tooltip or a newly selected card may still finish.
+function syncDecoration(panel){
+ const paused=panel.hasAttribute('data-manual')||!panel.classList.contains('inShot')
+ for(const animation of panel.getAnimations({subtree:true})){
+  if(!(animation instanceof CSSAnimation)||animation.animationName==='lensMove'||animation.effect.getTiming().iterations!==Infinity)continue
+  if(paused&&animation.playState==='running')animation.pause()
+  if(!paused&&animation.playState==='paused')animation.play()
+ }
+}
+const controlsChanged=new MutationObserver(entries=>{
+ updateControl()
+ for(const panel of new Set(entries.map(e=>e.target))){
+  if(panel!==$('#run'))syncDecoration(panel)
+ }
+})
+controlsChanged.observe($('#run'),{attributes:true,attributeFilter:['disabled']})
+for(const panel of panels){
+ controlsChanged.observe(panel,{attributes:true,attributeFilter:['data-manual','class']})
+ panel.addEventListener('animationstart',()=>{
+  if(panel.hasAttribute('data-manual'))syncDecoration(panel)
+ })
+ const takeControl=e=>{
+  if(!e.isTrusted||!e.target.closest('button,a,input,select,textarea,summary,[role=button]'))return
+  if(e.target.closest('#pause,[data-tour-start]'))return
+  if(e.type==='pointerdown'&&(e.pointerType==='touch'||e.button!==0))return
+  park(panel)
+ }
+ for(const type of ['pointerdown','click','input','change'])panel.addEventListener(type,takeControl,true)
+}
 function syncPlayback(){
  const now=performance.now()
  const hidden=document.hidden
@@ -142,17 +190,20 @@ function syncPlayback(){
   return Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(top,r.top))/Math.max(1,Math.min(height,r.height))
  }
  if(excursion){
-  returnButton.hidden=visible(excursion.dest)<.35
+  returnButton.hidden=visible(excursion.dest)<.35||Journey.current()!==excursion.dest
   if(location.hash!=='#'+excursion.dest.id)clearReturn()
  }
  for(const el of panels){
   const fraction=visible(el)
-  el.classList.toggle('inShot',fraction>0)
-  if(!fraction&&!hidden&&!blocked&&!el.hasAttribute('data-entering')&&!el.hasAttribute('data-inspecting'))el.removeAttribute('data-manual')
+  el.classList.toggle('inShot',fraction>0&&!blocked)
+  if(!fraction&&!hidden&&!blocked&&!el.hasAttribute('data-entering')&&!el.hasAttribute('data-inspecting')){
+   if(el===home&&paused)setPaused(false)
+   el.removeAttribute('data-manual')
+  }
   if(fraction>.25)el.removeAttribute('data-entering')
   const manual=el.hasAttribute('data-manual')
   if(el===home){
-   if(manual||blocked||fraction<.24){if(timer)stop()}
+   if(paused||manual||blocked||fraction<.24){if(timer)stop()}
    else if(!timer)schedule()
    else if(now>heroDue+1000)show(current===4?-1:current+1)
   }
@@ -162,29 +213,25 @@ function syncPlayback(){
   }
   const state=tours.get(el)
   if(!state)continue
-  if(manual||fraction<.35||blocked||(reduced.matches&&!state.requested)){state.due=0;continue}
+  if(manual||fraction<.12||blocked){state.due=0;continue}
   if(!state.due)state.due=now+state.initial
   if(now>=state.due){
    const interval=state.advance()
    state.due=now+(typeof interval==='number'?interval:state.delay)
   }
  }
- // An offscreen, cached or temporarily frozen page may miss an observer event.
- if(inspectedNode&&!blocked&&!visible($('#examples'))){
-  inspectedNode=false;loopEnabled=true
- }
- boardVisible=!blocked&&visible(board)>.08
- if(!boardVisible||!loopEnabled||$('#run').disabled){
-  if(playing){stopRun();drawProgress()}
- }else if(!playing||now-lastFrame>2600)startRun()
+ syncWorkflow(!blocked && visible(workflowPanel)>.08)
+ updateControl()
 }
 const watch=new IntersectionObserver(syncPlayback,{threshold:[0,.1,.25,.5,.8]})
-for(const el of [...panels,board])watch.observe(el)
+for(const el of panels)watch.observe(el)
 for(const event of ['pageshow','focus','resize','hashchange'])window.addEventListener(event,syncPlayback)
 for(const event of ['visibilitychange','resume','fullscreenchange'])document.addEventListener(event,syncPlayback)
-for(const d of $$('dialog'))d.addEventListener('close',syncPlayback)
+const overlays=new MutationObserver(syncPlayback)
+for(const d of $$('dialog'))overlays.observe(d,{attributes:true,attributeFilter:['open']})
+reduced.addEventListener('change',syncPlayback)
 window.addEventListener('pagehide',()=>{stop();stopRun()})
-setInterval(syncPlayback,450)
+setInterval(syncPlayback,245)
 syncPlayback()
 
 // Visual walkthrough only. A price exception returns to operations and stops
@@ -241,17 +288,17 @@ syncPlayback()
   if(!started)begin(now)
   const [,to]=sequence[index]
   const elapsed=now-started
-  const travel=(elapsed-950)/duration
+  const travel=(elapsed-410)/duration
   if(travel>=0&&legs.length){
    clear()
-   if(travel<1.5)legs.forEach(l=>drawSignal(ctx,l.points,travel,1.3,l.tone))
+   if(!reduced.matches&&travel<1.5)legs.forEach(l=>drawSignal(ctx,l.points,travel,1.3,l.tone))
    if(!arrived&&travel>=1){
     arrived=true
     showLaneJob(to)
     if(legs[1]&&legs[1].to!==to)jobEls[legs[1].to].classList.add('assisting')
    }
   }
-  if(elapsed>duration+(legs.length?1550:0)){
+  if(elapsed>duration+(legs.length?1140:0)){
    index=(index+1)%sequence.length
    started=0
   }
@@ -259,7 +306,7 @@ syncPlayback()
  }
  function start(){
   stop()
-  if(document.hidden||reduced.matches||section.hasAttribute('data-manual')||!section.classList.contains('inShot')||document.querySelector('dialog[open]'))return
+  if(document.hidden||section.hasAttribute('data-manual')||!section.classList.contains('inShot')||document.querySelector('dialog[open]'))return
   const scale=Math.min(2,devicePixelRatio)
   canvas.width=canvas.clientWidth*scale;canvas.height=canvas.clientHeight*scale
   ctx.setTransform(scale,0,0,scale,0,0)
@@ -275,21 +322,6 @@ syncPlayback()
   view.classList.add('touring')
   frame=requestAnimationFrame(play)
  }
- // A horizontal drag takes over the viewport, vertical page scrolling does not.
- let touchX=0,touchY=0
- view.addEventListener('touchstart',e=>{
-  touchX=e.touches[0].clientX;touchY=e.touches[0].clientY
- },{passive:true})
- view.addEventListener('touchmove',e=>{
-  if(!frame)return
-  if(Math.abs(e.touches[0].clientX-touchX)>Math.max(9,Math.abs(e.touches[0].clientY-touchY)))section.setAttribute('data-manual','')
- },{passive:true})
- view.addEventListener('wheel',e=>{
-  if(frame&&(e.deltaX||e.shiftKey))section.setAttribute('data-manual','')
- },{passive:true})
- view.addEventListener('keydown',e=>{
-  if(['ArrowLeft','ArrowRight','Tab'].includes(e.key))section.setAttribute('data-manual','')
- })
  new MutationObserver(start).observe(section,{attributes:true,attributeFilter:['class','data-manual']})
  new MutationObserver(start).observe(svg,{childList:true})
  section.addEventListener('starttour',()=>{

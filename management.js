@@ -47,11 +47,11 @@
  const ov=mount('overview','经营全景　·　云纹外套 YW-01','一件外套，十二个部门。',`
  <div class="ovStage">
  <svg class="ovLines" aria-hidden="true"></svg>
- <div class="ovCore"><div class="ovPerson"></div></div>
+ <div class="ovCore"><div class="ovPerson"></div><i aria-hidden="true" class="fitLine"></i><i aria-hidden="true" class="orbitBand"></i></div>
  <svg class="qWires" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas>
  ${order.map(([dep,n,g],i)=>`<button class="ovNode" style="--row:${i<6?i+1:12-i};--col:${i<6?1:3};--indent:${[0,4,6,6,4,0][i%6]}vw">${svgIcon(g)}<span>${dep}<small>${n}</small></span><b>${String(i+1).padStart(2,'0')}</b></button>`).join('')}
  </div><div class="ovFoot"><strong></strong><span></span><a class="opJump"></a></div>`)
- ov.querySelector('.opRef').outerHTML=`<div class="ovSwitch"><output></output><button data-tour-start>目标下达 ↓</button><button data-tour-start>异常回传 ↑</button></div>`
+ ov.querySelector('.opRef').outerHTML=`<div class="ovSwitch"><output></output><button>目标下达 ↓</button><button>异常回传 ↑</button></div>`
  const nodes=$$('.ovNode'),lines=$('.ovLines')
  const port=i=>i<6?'r':'l'
  const paths=stories.flatMap(story=>story.map(([from],i)=>{
@@ -94,10 +94,11 @@
   showRole(position)
  }
  new ResizeObserver(ovResize).observe(lines)
- tour('overview',3150,()=>{
+ tour('overview',2400,()=>{
   const next=(position+1)%stories[story].length
+  if(!next){startStory(1-story);return}
   relay.send(story*order.length+position,()=>showRole(next),1070)
- },850)
+ },460)
  nodes.forEach((b,i)=>b.onclick=()=>{
   relay.stop()
   showRole(stories[story].findIndex(([id])=>id===i))
@@ -108,7 +109,6 @@
   if(ov.getBoundingClientRect().top>innerHeight*.4){
    ov.scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
   }
-  ov.dispatchEvent(new Event('starttour'))
  })
  startStory(0)
  watch(()=>showRole(position))
@@ -123,7 +123,7 @@
  const planPanel=mount('planning','秋冬商品企划','第一批，做多少？',`
  <div class="planStrip">${stages.map(([n,t],i)=>`<button><small>0${i+1}　${n}</small>${t}</button>`).join('')}</div>
  <div class="planSheet">
-  <div class="planVisual"><div><b>AW</b><span>云纹外套<br>立领　/　提花　/　盘扣</span></div></div>
+  <div class="planVisual"><i class="crop tile0" aria-hidden="true"></i><i class="crop tile1" aria-hidden="true"></i><div><b>AW</b><span>云纹外套<br>立领　/　提花　/　盘扣</span></div></div>
   <div class="planMain">
    <div class="planFacts"><div>品类<b>中式外套</b></div><div>吊牌价<b id="planPrice"></b></div><div>首单数量<b>240 件</b></div></div>
    <div class="planChart"><div class="planPrimary"><div class="planLegend">云白 · 首单尺码配比<div>${seasons.map(n=>'<button>'+n+'</button>').join('')}</div></div>
@@ -192,7 +192,7 @@
  $$('.planLegend button').forEach((b,i)=>b.onclick=()=>sizePlan(i))
  $('#planCash').oninput=e=>{update({budget:+e.target.value});showWave(1)}
  sizePlan(0);showWave(0);planRead();watch(planRead)
- tour('planning',4650,()=>showWave((wave+1)%3))
+ tour('planning',3600,()=>showWave((wave+1)%3),2500)
 
 
  // Review cadence, and the disposition of the same lot. All figures are illustrative.
@@ -214,6 +214,9 @@
        <path id="execFill" d="M20 202 A180 180 0 0 1 380 202" pathLength="100"/>
        <path d="M36 202 A164 164 0 0 1 364 202" pathLength="100"/>
        <path d="M50 202 A150 150 0 0 1 350 202" pathLength="100"/>
+       <defs><mask id="execLimit"><path id="execArc" d="M20 202 A180 180 0 0 1 380 202" pathLength="100" style="stroke:white;stroke-width:12"/></mask></defs>
+       <path id="execLight" mask="url(#execLimit)" d="M20 202 A180 180 0 0 1 380 202" pathLength="100"/>
+       <circle id="execPoint" r="5"/>
      </svg>
      <div><small>首单贡献目标 ¥30,000</small><b></b><span></span></div>
     </div>
@@ -221,7 +224,7 @@
     <input id="execQty" type="range" min="0" max="236" value="210">
     <div class="execIndicators"></div>
    </div>
-   <div class="execRows"><div class="execTop">跨部门待办 <span>状态随演示更新</span></div><div id="execLinks"></div></div>
+   <div class="execRows"><div class="execTop">跨部门待办 <span id="execCount" role="status"></span></div><div id="execLinks"></div></div>
   </div>
   <div class="execClock">${meetings.map(([label,name])=>`<button>${label}<b>${name}</b></button>`).join('')}</div>
   <div class="ovFoot execEnd"><strong></strong><span></span><a class="opJump"></a></div>`)
@@ -234,10 +237,11 @@
   $('.execEnd span').textContent=decision
   $('.execEnd a').textContent='查看依据 ↗'
   $('.execEnd a').href='#'+to
+  $$('#execLinks a').forEach(a=>a.classList.toggle('meetingFocus',a.hash==='#'+to))
  }
  $$('.execClock button').forEach((b,i)=>b.onclick=()=>meetingAt(i))
  meetingAt(1)
- tour('cockpit',3720,()=>meetingAt((meeting+1)%meetings.length))
+ tour('cockpit',3100,()=>meetingAt((meeting+1)%meetings.length),1950)
  const qty=$('#execQty')
  function earnings(){
   qty.max=s.qty-s.hold
@@ -246,7 +250,10 @@
   $('.execDial b').textContent=yuan(total)
   $('.execDial span').textContent=(progress*100).toFixed(1)+'%　·　'+(total<30000?'差 '+yuan(30000-total):'超 '+yuan(total-30000))
   $('.execTrend').classList.toggle('deficit',total<0)
-  $('#execFill').style.strokeDasharray=Math.max(0,Math.min(100,100*progress))+' 101'
+  const fraction=Math.max(0,Math.min(1,progress))
+  $('#execArc').style.strokeDasharray=$('#execFill').style.strokeDasharray=100*fraction+' 101'
+  $('#execPoint').setAttribute('cx',200-180*Math.cos(Math.PI*fraction))
+  $('#execPoint').setAttribute('cy',202-180*Math.sin(Math.PI*fraction))
   $('.execIndicators').innerHTML=[['单件贡献',margin()],['模拟成交额',n*(s.price-s.discount)],['未售货值¹',(s.qty-n)*(s.cost+s.extra/s.qty)]].map(([k,v])=>'<span>'+k+'<b>'+yuan(v)+'</b></span>').join('')
  }
  function cockpit(){
@@ -256,10 +263,15 @@
    ['排程','schedule',s.day<=4?'原单可如期齐货':(s.strategy==='分批'?'分批交付，尾批':'原单延期 ')+(s.day-4)+' 天','计划 · D4',s.day<=4],
    ['质检','quality',s.hold?s.hold+' 件隔离待处理':'首单全部放行','品质 · 入库前',!s.hold],
    ['活动','profit',gap<0?'到手价低于底价 '+yuan(-gap):'符合底价要求','运营 · 开售前',gap>=0],
-   ['追单','stock',s.shortages+' 个规格有缺货风险','商品 · 本周',!s.shortages],
+   ['追单','stock',s.shortages?s.shortages+' 个规格有缺货风险':'交期内库存充足','商品 · 本周',!s.shortages],
    ['售后','trace',s.fixed?'已复核整改效果':'批次 03 袖口偏紧','版房 · 下批前',s.fixed]
   ]
+  // Unresolved issues first, preserving the delivery sequence within each group.
+  items.sort((a,b)=>Number(a[4])-Number(b[4]))
+  const pending=items.filter(item=>!item[4]).length
+  $('#execCount').textContent=pending?'待处理 '+pending+' / '+items.length:'全部已处理'
   $('#execLinks').innerHTML=items.map(([n,id,v,d,pass])=>`<a href="#${id}" class="${pass?'settled':''}"><small>${n}</small><strong>${v}</strong><span>${d}</span><b>↗</b></a>`).join('')
+  meetingAt(meeting)
  }
  qty.oninput=earnings
  $('.execTop button').onclick=()=>popup('<h2>首单贡献试算</h2><p>可售上限取本批已放行数量。每件贡献为商家成交收入扣除货品、平台、推广、物流和预计售后成本，未扣固定费用及税费。</p><p>本批模拟售出件数 × 单件贡献，与示例目标 30,000 元比较。百分比按实际比值显示，仪表盘上限为 100%。</p><p>¹ 未售货值按首单剩余件数（含待检）和分摊外协费用后的成本估算。追单和售后待办取自上市后的独立批次。</p><a class="opAction" href="#profit" onclick="this.closest(\'dialog\').close()">核对单件贡献 ↗</a>')
@@ -332,7 +344,7 @@
   explain(sysFoot,i,systems.length,code+'　'+label,note,to)
  })
  sysRoute.select(0)
- tour('systems',3300,()=>{if(!sysRoute.advance())sysRoute.select(0)},1250)
+ tour('systems',3300,()=>{if(!sysRoute.advance())sysRoute.select(0)},500)
 
  // A handover pairs the responsible team with the evidence the next team needs.
  const acts=[
@@ -370,7 +382,7 @@
    [1,'调整追单','放行条件','quality',()=> '建议追单 '+s.reorder+' 件。下单前核实工艺版本、复检结果与物料。','stock']]]
  ]
  const hand=mount('handoffs','跨部门协作','谁负责，凭什么放行？',`
-  <div class="handoffTabs">${acts.map(([name],i)=>`<button data-tour-start><small>${pad(i+1)}</small><b>${name}</b><span></span></button>`).join('')}</div>
+  <div class="handoffTabs">${acts.map(([name],i)=>`<button><small>${pad(i+1)}</small><b>${name}</b><span></span></button>`).join('')}</div>
   <div class="handoffGrid">${routeLayers}
    ${acts[0][3].map((_,i)=>`<div class="hopCell">
      <button><i></i><b></b><span><small>${pad(i+1)}</small><strong></strong></span><u class="hopIn"></u><u class="hopOut"></u></button>
@@ -406,11 +418,10 @@
  }
  actTabs.forEach((button,i)=>button.onclick=()=>{
   openAct(i)
-  hand.dispatchEvent(new Event('starttour'))
  })
  openAct(0)
  function refreshRoutes(){sysRoute.refresh();trip.refresh()}
  watch(refreshRoutes)
  document.addEventListener('batchchange',refreshRoutes)
- tour('handoffs',3250,()=>{if(!trip.advance())openAct((act+1)%acts.length)},1200)
+ tour('handoffs',3250,()=>{if(!trip.advance())openAct((act+1)%acts.length)},500)
 })()

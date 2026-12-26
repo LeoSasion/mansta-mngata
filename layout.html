@@ -2,50 +2,66 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>曼斯塔 x MNGATA｜服装企业 AI 经营管理与数字化转型</title>
 <style>
-:root{--lime:#f5ff00;--ink:#101921;--paper:#edf1f3;--pad:5vw;color:white;background:var(--ink);font:16px Arial,"Microsoft YaHei",sans-serif;scroll-behavior:smooth}
-*{box-sizing:border-box}body,h1,h2,p{margin:0}button,a,input,select,textarea{font:inherit;color:inherit}button,a,summary{cursor:pointer}button{background:none;border:0;padding:0}a{text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #61ccff}header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 3vw;height:clamp(68px,4.6vw,95px);z-index:5;background:linear-gradient(#07101985,transparent);transition:.3s}header.dense{background:#0c141df5}.logo{white-space:nowrap;font:bold clamp(19px,1.82vw,46px) Arial;letter-spacing:.01em}.logo span{font:500 .76em Arial;color:var(--lime);vertical-align:.1em}.logo b{font:700 .95em "Microsoft YaHei",sans-serif}nav{display:flex;gap:2.6vw;font-size:clamp(14px,1.02vw,26px);font-weight:bold}nav a{padding:12px 0;position:relative}nav a:after{content:"";position:absolute;bottom:0;left:0;width:0;height:4px;background:var(--lime);transition:.2s}nav a:hover:after,nav a.on:after{width:100%}#menu{display:none}
-#home{height:100svh;min-height:560px;position:relative;isolation:isolate;overflow:hidden}
-.frame,.shade{position:absolute;inset:0;z-index:-1;transition:opacity .65s;opacity:0;background:center/cover no-repeat}
-.frame.visible,.shade{opacity:1}.shade{background:linear-gradient(#06111c22,#05111f47 31%,transparent 58%,transparent 76%,#050e19a8)}.chapter .shade{background:linear-gradient(90deg,#020b15dc,transparent 62%),linear-gradient(transparent 74%,#06111cac)}
-#intro{position:absolute;top:19.6%;width:100%;text-align:center;text-shadow:0 2px 13px #07132077}
-h1{font-size:min(6.55vw,11.7vh);line-height:1.17;letter-spacing:.055em;-webkit-text-stroke:.025em;margin-left:1em}
-#intro p{font-size:clamp(17px,1.73vw,4vh);font-weight:600;letter-spacing:.07em;margin:1.4vh auto 3vh}
-#play{font-weight:bold;font-size:clamp(15px,1.18vw,30px);text-shadow:inherit}
-#play i{margin:0 auto .5em;display:grid;place-items:center;width:clamp(54px,7.7vh,100px);aspect-ratio:1;border-radius:50%;background:var(--lime);transition:.25s}#play i:before{content:"";border:solid transparent;border-width:.58em 0 .58em .92em;border-left-color:black;margin-left:.16em}#play:hover i{transform:scale(1.12)}
-#story{position:absolute;left:4.5%;top:23%;max-width:55%}.label{font-weight:bold;letter-spacing:.055em;font-size:clamp(15px,1.45vw,30px);color:var(--lime)}
-h2{font-size:clamp(36px,4.15vw,90px);line-height:1.22;letter-spacing:-.025em}#story h2{margin:3.4vh 0 1.5vh}#story p{font-size:clamp(17px,1.58vw,36px);margin-bottom:4vh}
+:root{--lime:#f5ff00;--radius:10px;--radius-sm:6px;--radius-lg:14px;--ink:#101921;--paper:#edf1f3;--pad:5vw;color:white;background:var(--ink);font:16px Arial,"Microsoft YaHei",sans-serif;scroll-behavior:smooth}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,a,input,select,textarea{font:inherit;color:inherit}button,a,summary{cursor:pointer}button{background:none;border:0;padding:0}a{text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #61ccff}
+h2{font-size:clamp(36px,4.15vw,90px);line-height:1.22;letter-spacing:-.025em}
 .cta{background:var(--lime);color:#081019;font-weight:bold;padding:.85em 1.7em;border-radius:4px;display:inline-block;font-size:clamp(16px,1.35vw,29px);transition:.2s}.cta:hover{background:white;transform:translateY(-3px)}
-#pause{margin-left:1em;font-weight:bold}
-#rail{position:absolute;left:10.6%;width:78.8%;bottom:4.4%;display:flex;justify-content:space-between;--pos:8%;font-weight:bold;font-size:clamp(15px,1.16vw,29px)}
-#rail:before{content:"";position:absolute;top:14px;width:100%;height:2px;background:linear-gradient(90deg,var(--lime) var(--pos),#fff9 var(--pos))}
-#rail button{width:15%;text-shadow:0 1px 6px #000;z-index:1}#rail button:before{content:"";display:block;width:12px;height:12px;border:2px solid;border-radius:50%;margin:7px auto 10px;background:#28323d;transition:.25s}#rail button:hover,#rail .on{color:var(--lime)}#rail .on:before{background:var(--lime);transform:scale(1.15)}
 section,details{scroll-margin-top:95px}.split{display:grid;grid-template-columns:1fr 1fr}.light{background:var(--paper);color:var(--ink)}.block{padding:7vw var(--pad)}.eyebrow{font:14px monospace;letter-spacing:.12em;display:block;margin-bottom:2em}.bodytext,details p,dialog p{line-height:1.95;font-size:clamp(16px,1.16vw,25px)}.bodytext{margin:1.8em 0;max-width:39em}.photo{background:center/cover;min-height:37vw}.under{display:inline-block;border-bottom:2px solid;padding-bottom:.55em;font-weight:bold}
 details{border-top:1px solid #ffffff55}details:first-of-type{margin-top:3vw}summary{list-style:none;padding:.9em 0;font-size:clamp(21px,1.7vw,40px);font-weight:bold}summary::-webkit-details-marker{display:none}summary:after{content:"+";float:right;color:var(--lime)}details[open] summary:after{content:"−"}details p{padding-bottom:1.5em;color:#c5cfd7}
-#about{gap:6vw}#about p{margin-top:0}footer{text-align:center;padding:10vw 5vw 2vw;background:center 68%/cover}footer .cta{margin:2em auto 6em}footer div{display:flex;justify-content:space-between;border-top:1px solid #ffffff88;padding:2em 0;align-items:center}
 dialog{background:var(--paper);color:var(--ink);border:0;padding:clamp(28px,4vw,68px);width:min(620px,94vw);max-height:90svh}dialog::backdrop{background:#030c16bc}dialog h2{font-size:32px;margin-bottom:20px}dialog p{font-size:16px;margin:1em 0}dialog .cta{font-size:16px}#close{position:absolute;right:15px;top:8px;font-size:32px}label{display:block;margin:15px 0}select,textarea{display:block;width:100%;border:1px solid #aab4bb;padding:12px;margin-top:7px;background:white}textarea{min-height:105px}#feedback{font-size:14px}body:has(dialog[open]){overflow:hidden}
-@media(max-width:800px){
-header{padding:0 5vw;height:62px}#menu{display:block;font-size:24px}nav{display:none;position:absolute;top:100%;left:0;width:100%;background:var(--ink);padding:15px 6vw 25px}nav.open{display:grid;gap:0}header:has(.open){background:var(--ink)}
-#intro{top:14%}h1{font-size:min(12vw,8vh);line-height:1.12;margin-left:.7em}h1 span,#intro p span{display:block}#intro p{max-width:22em;font-size:clamp(14px,3.65vw,18px);line-height:1.6;margin:14px auto}#play i{width:48px}#play{font-size:13px}
-#rail{left:4%;width:92%;font-size:13px;bottom:4%}#rail button{width:18%;white-space:nowrap}#rail button:before{width:9px;height:9px;margin:9px auto}
-#story{top:auto;bottom:17%;left:6%;max-width:90%}#story h2{margin:12px 0;font-size:clamp(32px,8vw,50px)}#story p{margin:0 0 18px;font-size:15px}.chapter .shade{background:linear-gradient(transparent 25%,#07121bdf 74%,#06101a)}.chapter .frame{background-position:68% center}
-.split{display:flex;flex-direction:column}.photo{min-height:67vw}.block{padding:50px 6vw}#solutions .photo{order:-1}details:first-of-type{margin-top:26px}footer{padding-top:80px}footer .cta{margin-bottom:90px}.eyebrow{font-size:12px}.shade{background:linear-gradient(#050c1433,#07142066 31%,transparent 62%,#050c1488)}
-}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .panel{overflow:hidden;container-type:size;position:relative}
 .frame.panel{position:absolute}
 .panel>div{position:absolute;width:max(102cqw,173cqh);aspect-ratio:1.72;left:50%;top:50%;transform:translate(-50%,-50%);background:url(scenes.png) center/100% auto}
 @media(max-width:800px){.panel>div{left:66%;transform:translate(-66%,-50%)}.photo.panel{height:70vw}.chapter .frame.visible:first-child>div{left:80%;transform:translate(-80%,-50%)}}
-@media(max-width:800px){.frame:nth-child(4)>div{left:54%;transform:translate(-54%,-50%)}}#pause{text-shadow:0 1px 4px black;background:#08111b80;padding:.5em} </style><link rel="stylesheet" href="practice.css">
-<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="demo.css"><link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="swim.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="signals.css"><link rel="stylesheet" href="showcase.css"><link rel="stylesheet" href="operations.css"><link rel="stylesheet" href="mill.css"><link rel="stylesheet" href="quality.css"><link rel="stylesheet" href="trade.css"><link rel="stylesheet" href="automation.css"><header><a class="logo" href="#home"><b>曼斯塔</b> <span>x</span> MNGATA</a><button id="menu" aria-label="导航菜单" aria-expanded="false">☰</button><nav><a href="#home" class="on">首页</a><a href="#overview">经营全景</a><a href="#planning">商品企划</a><a href="#cost">生产制造</a><a href="#swim">上新与 SOP</a><a href="#profit">利润与库存</a><a href="#trace">售后追溯</a><a href="#cockpit">经营决策</a><a href="#scene39">咨询培训</a><a href="#contact">联系</a></nav><button id="directory" aria-label="打开全部章节" title="全部章节"><i></i><i></i><i></i><i></i></button></header>
+@media(max-width:800px){.frame:nth-child(4)>div{left:54%;transform:translate(-54%,-50%)}} </style><link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="demo.css"><link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="swim.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="signals.css"><link rel="stylesheet" href="showcase.css"><link rel="stylesheet" href="operations.css"><link rel="stylesheet" href="mill.css"><link rel="stylesheet" href="quality.css"><link rel="stylesheet" href="trade.css"><link rel="stylesheet" href="automation.css">
+<link rel="stylesheet" href="journey.css">
+<header>
+ <a class="logo" href="#home"><b>曼斯塔</b> <span>x</span> MNGATA</a>
+ <nav aria-label="业务导航"></nav>
+ <div class="reader" role="group" aria-label="翻页与章节">
+  <button id="motionMode" hidden>轻动效</button>
+  <button id="pagePlay" hidden aria-label="暂停本页演示"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"/></svg><span>暂停</span></button>
+  <a id="previousScreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 5-7 7 7 7M6 12h14"/></svg></a>
+  <a id="nextScreen" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5 7 7-7 7M18 12H4"/></svg></a>
+  <button id="directory" aria-label="打开全部章节" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>目录</span></button>
+ </div>
+</header>
 <main>
 <section id="home">
 <div class="shade"></div>
-<div id="intro"><h1>从一件，<span>到一万件。</span></h1><p>服装企业 AI 经营管理<span>与数字化转型解决方案。</span></p></div>
-<div id="story" hidden><div id="number" class="label"></div><h2 id="title"></h2><button class="cta" id="more"></button></div>
-<div id="rail" aria-label="业务流程"></div>
+<noscript><p class="noScript">此预览未运行 JavaScript。请下载文件后用浏览器打开，观看完整演示。</p></noscript>
+<div id="intro">
+ <h1>从一件，<span>到一万件。</span></h1>
+ <p>服装企业 AI 经营管理与数字化转型</p>
+ <a href="#overview" class="heroLink">进入经营全景 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 11 7 7 7-7M12 18V4"/></svg></a>
+</div>
+<div id="story" hidden>
+ <div id="number"></div><h2 id="title"></h2><p id="storyDetail"></p>
+ <button class="cta" id="more"></button>
+</div>
+<div class="heroControls">
+ <div id="rail" role="group" aria-label="业务流程"></div>
+ <button id="pause" aria-label="暂停轮播"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="playText">自动演示</span></button>
+</div>
 </section>
 <section class="op" id="overview"></section><section class="op" id="planning"></section><section class="op" id="cost"></section><section class="op" id="schedule"></section><section class="op" id="quality"></section><section class="op" id="profit"></section><section class="op" id="stock"></section><section class="op" id="trace"></section><section class="op" id="cockpit"></section><section class="op" id="handoffs"></section><section class="op" id="systems"></section><!--swim--><!--demo--><span id="solutions"></span><section id="auto" aria-label="业务结构图集">
 <div id="mapBody"></div>
-<a href="#departments" id="finder">检索任务 ↗</a></section><dialog id="searchCase"><button id="exitSearch" aria-label="关闭">×</button><div class="dept" id="departments" style="scroll-margin-top:100px"><h3>按部门查找自动化场景</h3><select aria-label="部门" id="department"><option value="">全部部门</option><option disabled>────────</option></select><input type="search" id="query" aria-label="任务关键词" placeholder="搜索任务，如库存、退款"><div id="cases" aria-live="polite"></div></div></dialog></main><footer id="contact"><h2>从一道工序开始。</h2><button class="cta" id="brief">准备咨询需求 ↗</button><div><a href="#home" class="logo"><b>曼斯塔</b> <span>x</span> MNGATA</a><a href="#home">回到顶部 ↑</a></div><small>云纹外套 YW-01 为模拟案例 · 演示数据仅在本地运行 · 工厂场景由 AI 创作</small></footer>
+<a href="#departments" id="finder">检索任务 ↗</a></section><dialog id="searchCase"><button id="exitSearch" aria-label="关闭">×</button><div class="dept" id="departments" style="scroll-margin-top:100px"><h3>按部门查找自动化场景</h3><select aria-label="部门" id="department"><option value="">全部部门</option><option disabled>────────</option></select><input type="search" id="query" aria-label="任务关键词" placeholder="搜索任务，如库存、退款"><div id="cases" aria-live="polite"></div></div></dialog></main>
+<footer id="contact">
+ <svg class="frogKnot" viewBox="0 0 240 60" fill="none" aria-hidden="true">
+  <g id="cord">
+   <path d="M0 30H103C120 30 99 5 83 6C65 7 70 25 92 24L105 23C88 16 49 7 43 25C37 44 71 53 93 39C64 43 68 56 84 54Q105 51 109 34H55" pathLength="300"/>
+   <path d="M23 33H9M31 33H26M115 30a5 5 0 1 0 10 0a5 5 0 1 0-10 0" />
+  </g>
+ </svg>
+ <h2>从一道工序开始。</h2>
+ <p>选一个想改善的环节，整理现状和目标，生成一份试点需求简报。</p>
+ <button class="cta" id="brief">准备咨询需求 ↗</button>
+ <div><a href="#home" class="logo"><b>曼斯塔</b> <span>x</span> MNGATA</a>
+  <small>云纹外套 YW-01 为模拟案例 · 数据仅在本地运行 · 工厂场景由 AI 创作</small>
+  <a href="#home">回到顶部 ↑</a>
+ </div>
+</footer>
 <dialog><button id="close" aria-label="关闭">×</button><div id="content"></div></dialog>
-<div hidden><img id="asset-rooms" src="rooms.png"><img id="asset-sheet" src="sheet.png"><img id="asset-model" src="model.png"><img id="asset-studio" src="studio.png"></div><script src="light.js"></script><script src="app.js"></script><script src="practice-data.js"></script><script src="practice.js"></script><script src="demo.js"></script><script src="flow-demo.js"></script><script src="atlas.js"></script><script src="swim.js"></script><script src="motion.js"></script><script src="signals.js"></script><script src="operations.js"></script><script src="mill.js"></script><script src="quality.js"></script><script src="trade.js"></script><script src="management.js"></script><script src="showcase.js"></script><script src="automation.js"></script><script src="playback.js"></script></html>
+<div hidden><img id="asset-rooms" src="rooms.png"><img id="asset-sheet" src="sheet.png"><img id="asset-model" src="model.png"><img id="asset-studio" src="studio.png"></div><script src="light.js"></script><script src="app.js"></script><script src="practice-data.js"></script><script src="practice.js"></script><script src="demo.js"></script><script src="flow-demo.js"></script><script src="atlas.js"></script><script src="swim.js"></script><script src="motion.js"></script><script src="signals.js"></script><script src="journey.js"></script><script src="operations.js"></script><script src="mill.js"></script><script src="quality.js"></script><script src="trade.js"></script><script src="management.js"></script><script src="showcase.js"></script><script src="automation.js"></script><script src="playback.js"></script></html>

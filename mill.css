@@ -6,11 +6,12 @@
 .millFigure{position:absolute;top:0;height:100%;aspect-ratio:1672/941;left:50%;transform:translateX(-53%);z-index:-1;background:url(stage.png) center/100% 100%;mask-image:linear-gradient(transparent,#000 15%,#000 84%,transparent),linear-gradient(90deg,transparent 7%,#000 37%,#000 69%,transparent 91%);mask-composite:intersect}
 .millParts,.millQuote{width:24%;position:relative}
 .millParts{display:grid;gap:clamp(13px,2.2vh,3vw)}
-.millParts button{display:flex;align-items:center;color:#d1e1ef;gap:1.25em;text-align:left;padding:1.28em .8em 1.28em .6em;position:relative;background:linear-gradient(90deg,#699bce15,transparent);transition:color .52s}
-.millParts button:before{content:'';position:absolute;bottom:0;left:0;right:0;border-bottom:1px solid #96c9eb54}
-.millParts button:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#eeff0014,transparent);opacity:0;border-left:2px solid;transition:opacity .52s}
-.millParts button[aria-pressed=true]{color:var(--lime)}
-.millParts button[aria-pressed=true]:after,.millParts button:hover:after{opacity:1}
+.millParts button{display:flex;align-items:center;color:#d1e1ef;gap:1.25em;text-align:left;padding:1.28em .9em;position:relative;border-radius:var(--radius,10px);background:linear-gradient(105deg,#1c334ba6,#0a182673);box-shadow:inset 0 0 0 1px #9bd6ff2b;transition:color .45s,box-shadow .45s}
+.millParts button:before{content:'';position:absolute;bottom:.38em;left:.9em;right:.9em;height:2px;background:currentColor;opacity:.33;border-radius:2px;transform-origin:left;transform:scaleX(var(--portion));transition:transform .4s,opacity .45s}
+.millParts button:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,#f4ff0019,transparent);opacity:0;transition:opacity .45s}
+.millParts button:hover{box-shadow:inset 0 0 0 1px #9bd6ff88}
+.millParts button[aria-pressed=true]{color:var(--lime);box-shadow:inset 0 0 0 1px #f4ff0096,0 5px 22px #030b1440}
+.millParts button[aria-pressed=true]:after,.millParts button[aria-pressed=true]:before{opacity:1}
 .millParts button span{font:500 .83em Consolas,monospace;opacity:.74}
 #cost .millParts button em{margin-left:auto;font:500 1.28em/1.1 'Segoe UI',sans-serif;color:inherit}
 .millParts button i{height:6px;width:6px;position:absolute;right:-3px;top:calc(50% - 3px);background:currentColor;border-radius:50%}
@@ -20,16 +21,21 @@
 .millTraces circle:first-of-type{stroke:currentColor;fill:#05172766;transform-box:fill-box;transform-origin:center}
 .millTraces circle:last-of-type{fill:currentColor}
 .millTraces path{fill:none;stroke:currentColor;stroke-width:1.4}
-@media(prefers-reduced-motion:no-preference){
- #cost.inShot .millTraces .lit circle:first-of-type{animation:millPing 2.25s ease-out infinite}
+@media all{
+ #cost.inShot:not([data-manual]) .millTraces .lit circle:first-of-type{animation:millPing 1.6s ease-out infinite}
+ #cost.inShot:not([data-manual]) .millParts button[aria-pressed=true]:before{animation:millShare .84s cubic-bezier(.16,.75,.27,1)}
+ @keyframes millShare{from{transform:scaleX(0)}}
  @keyframes millPing{0%,8%{scale:.85}80%,100%{scale:1.94;opacity:0}}
 }
 .millQuote{min-width:215px;text-shadow:0 1px 8px #0a111c}
 .millQuote:before{content:'';position:absolute;inset:-20% -6vw -20% -5vw;z-index:-1;background:linear-gradient(90deg,transparent,#08111eed 30%,#08111e);mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);pointer-events:none}
+@media(min-width:801px){
+ .millQuote:after{content:'';position:absolute;inset:-1.35em;border-radius:var(--radius-lg,14px);border:1px solid #96d8ff26;background:linear-gradient(130deg,#34557530,#0b192163);box-shadow:0 18px 55px #02060a3d;pointer-events:none;z-index:-1}
+}
 .millPrice span,.millTotal span{color:#d5e7f5}
 .millPrice strong{display:block;font:300 clamp(58px,5.6vw,122px)/1.2 'Segoe UI',sans-serif;letter-spacing:-.045em}
 .millMix{height:6px;display:flex;gap:3px;margin:1.6vh 0 4.8vh}
-.millMix i{background:#6d97b0;transition:flex .4s,background-color .5s}
+.millMix i{border-radius:3px;background:#6d97b0;transition:flex .4s,background-color .5s}
 .millMix i.lit{background:var(--lime);box-shadow:0 0 12px #f7ff0066}
 .millChoice>div:first-child,.millTotal,.millRate{display:flex;justify-content:space-between;align-items:center}
 .millChoice b{color:var(--lime);font-size:1.25em}
@@ -52,17 +58,18 @@
 .millPlan{display:flex;flex-direction:column;flex:1;--trackLabel:14%;--warning:#ffb775}
 .millInputs,.millInputs>div,.millRead,.millDecision,.millFix,.millRush{display:flex;align-items:center;gap:1.45em}
 .millInputs,.millRead,.millDecision{justify-content:space-between}
-.millRush{gap:0;background:#0915219e;border:1px solid #cde7fe57}
-.millRush button{padding:.6em 1.12em;color:#e7f4ff}
+.millRush{gap:2px;padding:3px;background:#07121fbb;border:1px solid #cde7fe42;border-radius:var(--radius,10px)}
+.millRush button{padding:.5em 1em;color:#e7f4ff;border-radius:var(--radius-sm,6px);transition:background-color .25s,color .25s}
+.millRush button:hover{background:#a3dfff1c}
 .millRush button[aria-pressed=true]{background:var(--lime);color:#0d1519;font-weight:600}
 .millInputs span,.millRead,.millDecision span{color:var(--muted)}
-.millGantt{position:relative;margin:2.2vh 0 0;display:flex;flex:1;min-height:max(310px,21vw);padding-left:var(--trackLabel);background:linear-gradient(105deg,#0c1723dd,#102235ad 52%,#081321dd);border-block:1px solid #a2cfee45}
+.millGantt{position:relative;margin:2.2vh 0 0;display:flex;flex:1;min-height:max(310px,21vw);padding-left:var(--trackLabel);background:linear-gradient(105deg,#0c1723eb,#102235c9 52%,#081321e8);border:1px solid #a2cfee34;border-radius:var(--radius-lg,14px);overflow:hidden}
 .millTrack{flex:1;display:grid;grid-template-rows:1fr repeat(4,1.45fr) 2fr;position:relative;background:repeating-linear-gradient(90deg,#c5e7ff2a 0,#c5e7ff2a 1px,transparent 1px,transparent 20%)}
 .millDays{display:grid;grid-template-columns:repeat(5,1fr);z-index:1}
 .millDays button{display:flex;align-items:center;justify-content:center;gap:.7em;color:#d1e7f6;transition:color .7s}
 .millDays button span{font-size:.85em}
 .millDays button[aria-pressed=true],.millDays button:hover,.millStock button[aria-pressed=true]{color:var(--lime)}
-.millScan{position:absolute;inset:0 auto 0 0;width:20%;transform:translateX(calc(var(--day)*100%));transition:transform .66s cubic-bezier(.3,.7,.34,1);background:linear-gradient(#f5ff0012,transparent 95%);pointer-events:none;border-top:2px solid var(--lime)}
+.millScan{position:absolute;inset:0 auto 0 0;width:20%;transform:translateX(calc(var(--day)*100%));transition:transform .66s cubic-bezier(.3,.7,.34,1);background:linear-gradient(#f5ff001e,#f5ff0005 65%,#f5ff0014);pointer-events:none;border-top:2px solid var(--lime);box-shadow:inset 0 0 0 1px #f5ff001c}
 .millDeadline{position:absolute;top:0;bottom:0;right:20%;border-right:1px dashed #c3d8f6a8;pointer-events:none}
 .late .millDeadline{border-color:var(--warning)}
 .late .millDays button:nth-child(4) span,.late .millOutcome strong{color:var(--warning)}
@@ -73,12 +80,14 @@
 .millBar{--tone:#aae7ff;position:absolute;height:65%;left:calc(var(--start)*20% + 2px);width:max(0px, calc(var(--len)*20% - 4px));transition:left .65s,width .65s,opacity .4s;background-color:color-mix(in srgb,var(--tone) 18%,#081417);border:1px solid color-mix(in srgb,var(--tone) 62%,transparent);box-shadow:inset 3px 0 var(--tone),inset 0 0 21px color-mix(in srgb,var(--tone) 10%,transparent);display:grid;place-items:center;overflow:hidden;white-space:nowrap;color:var(--tone);font-weight:600}
 .millBar:before{content:'';position:absolute;bottom:0;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent 55%,var(--tone) 96%,white);box-shadow:0 0 5px var(--tone);opacity:0}
 .millUrgent .millBar{--tone:var(--lime)}
+.millBar{border-radius:var(--radius-sm,6px);transition-property:left,width,opacity,box-shadow,border-color}
+.millBar.inDay{border-color:var(--tone);box-shadow:inset 3px 0 var(--tone),inset 0 0 22px color-mix(in srgb,var(--tone) 20%,transparent),0 0 20px color-mix(in srgb,var(--tone) 12%,transparent)}
 .millOriginal .millBar{--tone:#b8c9d7;background:repeating-linear-gradient(-45deg,#b8c9d720,#b8c9d720 1px,transparent 1px,transparent 6px);border-style:dashed;box-shadow:none}
 .millOut .millBar{--tone:#d0bbff}
 .late .millMain .millBar:after{content:'';position:absolute;inset:0 0 0 auto;width:33.33%;background:repeating-linear-gradient(-45deg,#ffaf782e 0,#ffaf782e 3px,#ffae6608 3px,#ffae6608 8px);border-right:3px solid var(--warning)}
-@media(prefers-reduced-motion:no-preference){
- #schedule.inShot .millLane:not(.millOriginal) .millBar:before{animation:millTransfer 3.65s linear infinite}
- #schedule.inShot .millMain .millBar:before{animation-delay:-1.9s}
+@media all{
+ #schedule.inShot:not([data-manual]) .millBar.inDay:before{animation:millTransfer 2.15s linear infinite}
+ #schedule.inShot:not([data-manual]) .millStock button[aria-pressed=true]:before{content:'';position:absolute;bottom:-6px;width:12px;height:12px;left:calc(50% - 6px);border-radius:50%;box-shadow:0 0 0 1px var(--lime);animation:millPing 1.12s ease-out infinite}
  @keyframes millTransfer{0%{opacity:0;translate:-100% 0}20%,88%{opacity:1}100%{opacity:0;translate:30% 0}}
 }
 .millStock svg{position:absolute;inset:0;width:100%;height:100%}
@@ -90,7 +99,7 @@
 .millRead b{font-family:Consolas,monospace;color:var(--lime)}
 .millDecision{border-top:1px solid #b6daff38;padding-top:2.5vh}
 .millFix{gap:.6em}
-.millFix button{padding:.7em 1.4em;border:1px solid #95b4ce61;transition:color .4s,border-color .4s,background-color .4s}
+.millFix button{padding:.7em 1.4em;border:1px solid #95b4ce61;border-radius:var(--radius,10px);background:#0a182895;transition:color .4s,border-color .4s,background-color .4s}
 .millFix button[aria-pressed=true],.millFix button:enabled:hover{color:var(--lime);border-color:var(--lime);background:#eaff000a}
 .millFix button span,.millOutcome span{display:block;font-size:.85em;margin-top:.35em}
 .millOutcome{text-align:right;margin-left:auto}
@@ -109,6 +118,7 @@
  .millParts{grid-area:1/1;width:100%;height:100%;position:relative;display:block}
  .millParts button{position:absolute;display:grid;gap:0;background:#081524dc;font-size:12px;text-align:left;padding:.5em .6em;z-index:1}
  .millParts button span{display:none}
+ .millParts button:before{bottom:.28em;left:.6em;right:.6em;height:1px}
  #cost .millParts button em{margin:0;font-size:1.22em}
  .millQuote:before{display:none}
  .millParts button:nth-child(1){top:7%;left:0}
@@ -154,4 +164,40 @@
  .millInputs>div:first-child span:last-child{display:none}
  .millRestore{font-size:.8em;top:2.2em}
  .millRead{flex-wrap:wrap}
+}
+
+/* The moving spot follows the measured material coordinates of the coat. */
+@media all{
+ #cost.inShot:not([data-manual]) .millFigure:before{
+  content:"";position:absolute;left:var(--targetX);top:var(--targetY);translate:-50% -50%;
+  width:15%;aspect-ratio:1;border-radius:50%;border:1px solid #fbff7bd9;
+  background:radial-gradient(#f3ff0026 40%,transparent 61%,#ffffad5e);box-shadow:0 0 26px #efff0050;
+  transition:left .55s ease,top .55s ease;animation:millLocate 1.35s ease-out infinite
+ }
+ #cost.inShot:not([data-manual]) .millFigure:after{
+  position:absolute;content:"";inset:0 30%;background:
+   linear-gradient(90deg,transparent 3%,#c3eeff 30%,white 50%,#c3eeff 70%,transparent 97%) 0 0/100% 2px,
+   repeating-linear-gradient(90deg,#bdedff33 0 1px,transparent 1px 8px),
+   linear-gradient(#9fe9ff8c,transparent);
+  background-repeat:no-repeat;mask-image:linear-gradient(black,transparent 24%);
+  animation:millRead 3.2s linear infinite;mix-blend-mode:screen
+ }
+ #cost.inShot:not([data-manual]) .millTraces g.lit path{stroke-width:2.6}
+ #schedule.inShot:not([data-manual]) .millScan{
+  overflow:hidden;background:linear-gradient(#f5ff0033,#f5ff000d 55%,#f5ff0021)
+ }
+ #schedule.inShot:not([data-manual]) .millScan:after{
+  content:"";position:absolute;inset:0 0 auto;height:31%;border-bottom:2px solid #f5ff00be;
+  background:linear-gradient(transparent,#f5ff0030);animation:millDay 1.8s ease-in-out infinite
+ }
+ #schedule.inShot:not([data-manual]) .millBar.inDay:after{
+  content:"";position:absolute;inset:0;opacity:.38;background-image:repeating-linear-gradient(115deg,currentColor 0 2px,transparent 2px 18px);
+  mask-image:linear-gradient(90deg,black,transparent 44%,transparent 57%,black);
+  animation:millShift .95s linear infinite
+ }
+ #schedule.inShot .millArc{stroke-width:3.5;filter:drop-shadow(0 0 3px #fbff34)}
+ @keyframes millLocate{0%{scale:.16;opacity:0}26%{opacity:1}100%{scale:.95;opacity:0}}
+ @keyframes millRead{0%{translate:0 4%}100%{translate:0 96%}}
+ @keyframes millDay{0%{transform:translateY(-100%)}100%{transform:translateY(330%)}}
+ @keyframes millShift{to{background-position:19.86px 0}}
 }

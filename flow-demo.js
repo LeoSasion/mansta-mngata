@@ -37,7 +37,10 @@ function redrawLines(){
 function drawProgress(){
  $('#board').classList.toggle('held',!playing)
  $('#board').classList.toggle('rejected',isPrice()&&wrong)
- $('#seek').value=progress*100
+ const amount=Math.round(progress*100)
+ if(+$('#seek').value!==amount)$('#seek').value=amount
+ const cssProgress=amount+'%'
+ if($('#seek').style.getPropertyValue('--progress')!==cssProgress)$('#seek').style.setProperty('--progress',cssProgress)
  const phase=Math.min(3,Math.floor(progress*3+.075))
  const target=wrong?4:5
  $$('#nodes button').forEach((b,i)=>{
@@ -64,43 +67,63 @@ function drawProgress(){
  }
  }
  })
- const label=['读取输入','计算与匹配','判断分支',route[target]][phase]
+ const label=$('#run').disabled?'待重新试算':['读取输入','计算与匹配','判断分支',route[target]][phase]
  if($('#status').textContent!==label)$('#status').textContent=label
  const runText=playing?'Ⅱ 暂停':progress>0&&progress<1?'▶ 继续':'▶ 运行演示'
  if($('#run').textContent!==runText)$('#run').textContent=runText
- $('#answer').hidden=!resultReady
- $('#pending').hidden=resultReady
+ if($('#answer').hidden===resultReady)$('#answer').hidden=!resultReady
+ if($('#pending').hidden!==resultReady)$('#pending').hidden=resultReady
 }
 // Replay the visual trace only. Leave the last validated result available.
-let inspectedNode=false,loopEnabled=true,boardVisible=false,resultReady=true,holdUntil=0,lastFrame=0
+const workflowPanel=$('#examples')
+let boardVisible=false,resultReady=true,holdUntil=0,lastFrame=0
 function stopRun(){
  playing=false
  cancelAnimationFrame(raf)
  clearTimeout(holdUntil)
 }
+function pauseWorkflow(){
+ workflowPanel.setAttribute('data-manual','')
+ stopRun();drawProgress()
+}
+function canRunWorkflow(){
+ return boardVisible&&!document.hidden&&!$('#run').disabled&&!workflowPanel.hasAttribute('data-manual')
+}
+function syncWorkflow(visible){
+ boardVisible=visible
+ if(!canRunWorkflow()){
+  if(playing){stopRun();drawProgress()}
+ }else if(!playing||performance.now()-lastFrame>2600)startRun()
+}
+workflowPanel.addEventListener('starttour',()=>{
+ if($('#run').disabled){pauseWorkflow();return}
+ workflowPanel.removeAttribute('data-manual')
+ startRun()
+})
+new MutationObserver(()=>{
+ if(workflowPanel.hasAttribute('data-manual')&&playing){stopRun();drawProgress()}
+}).observe(workflowPanel,{attributes:true,attributeFilter:['data-manual']})
 function tick(t){
  lastFrame=t
  progress=Math.min(1,progress+Math.max(0,t-prev)/5200)
  prev=t
- if(progress>=1){
-  resultReady=true
-
- }
  drawProgress()
  if(!playing)return
  if(progress<1)raf=requestAnimationFrame(tick)
  else holdUntil=setTimeout(startRun,1450)
 }
 function startRun(){
- inspectedNode=false;stopRun()
- loopEnabled=true
- if(!boardVisible||document.hidden||$('#run').disabled)return
+ stopRun()
+ if(!canRunWorkflow())return
  if(progress>=1)progress=0
  playing=true;prev=lastFrame=performance.now();drawProgress()
  raf=requestAnimationFrame(tick)
 }
-function setCase(i,animate=false){
- inspectedNode=false;loopEnabled=true;resultReady=!animate;wf=i;$('#workflow').selectedIndex=i;stopRun()
+function setCase(i){
+ // The form can be visible below the diagram on phones. Never defer its
+ // result to a playback frame that cannot run outside the viewport.
+ resultReady=true
+ wf=i;$('#workflow').selectedIndex=i;stopRun()
  const [price,discount,floor]=values
  const net=+(price-discount).toFixed(2)
  route=isPrice()?['商品价格|'+currency(price),'优惠叠加|−'+currency(discount),'到手价试算|'+currency(net),'低于底价？|'+currency(floor),'暂停提交','通过复核',net<floor]:cases[i]
@@ -108,21 +131,27 @@ function setCase(i,animate=false){
  buttons('#nodes',route.slice(0,6).map((s,k)=>{
  const [name,val]=s.split('|')
  return (k===0?'<span class="mini portrait"></span>':'')+'<span>'+name+(val?'<b>'+val+'</b>':'')+'</span>'+(k>3?'<em>'+((k===4)===isPrice()?'是':'否')+'</em>':'')
- }),k=>popup('<span class="eyebrow">执行示例 / 0'+(k+1)+'</span><h2>'+route[k].replace('|','　')+'</h2><p>'+(k<2?(isPrice()?'云纹外套 · 可在右侧修改演示数据。':demos[i][0]):k===2?workflows[i][1]:k===3?(isPrice()?currency(net)+(wrong?' ＜ ':' ≥ ')+currency(floor):demos[i][1]):(k===(wrong?4:5)?'本次命中此分支。':'本次未命中此分支。')+workflows[i][2])+'</p>'))
+ }),k=>popup('<span class="eyebrow">执行示例 / 0'+(k+1)+'</span><h2>'+route[k].replace('|','　')+'</h2><p>'+(k<2?(isPrice()?'云纹外套 · 可在「复核结果」中修改演示数据。':demos[i][0]):k===2?workflows[i][1]:k===3?(isPrice()?currency(net)+(wrong?' ＜ ':' ≥ ')+currency(floor):demos[i][1]):(k===(wrong?4:5)?'本次命中此分支。':'本次未命中此分支。')+workflows[i][2])+'</p>'))
  const answer=wrong?'低于底价 '+currency(floor-net):'不低于审批底价'
  $('#result').innerHTML='<h3>'+(isPrice()?'复核结果':'执行结果')+'</h3><div class="crop tile0"></div><h4>'+(isPrice()?'云纹外套':workflows[i][0])+'</h4>'+
  (isPrice()?'<form id="prices">'+values.map((n,k)=>'<label>'+['商品价格','叠加优惠','审批底价'][k]+'<input type="number" min="0" max="999999" step="0.01" required value="'+n+'"></label>').join('')+'<button>重新试算 ↻</button></form>':'')+
- '<div id="answer">'+(isPrice()?'<p>到手价　'+currency(net)+'</p><strong>'+answer+'</strong>':'<strong>'+['达成率约 175.5% · 待核对','排除无依据的防水词','','缺少防水检测依据','胸宽与胸围需分列','小码袖口偏紧 · 待复核'][i]+'</strong>')+(isPrice()?'<a class="opJump" href="#profit">查看单件贡献 ↗</a>':'')+'<button class="cta" id="reviewRoute">'+(isPrice()?(wrong?'返回泳道 · 调价':'送交审批'):'查看处理依据')+' ↗</button></div><p id="pending">等待运行完成…</p><small>模拟数据 · 不写入店铺</small>'
- $('#reviewRoute').onclick=()=>popup('<h2>'+route[wrong?4:5]+'</h2><p>'+(isPrice()?'云纹外套　'+currency(price)+' − '+currency(discount)+' = '+currency(net)+'<br>审批底价　'+currency(floor)+'<br>'+answer+'。'+(wrong?'已暂停模拟提交，需由运营调整优惠后再复核。':'可进入负责人审批环节。'):workflows[i][1]+'</p><p>'+demos[i][1])+'</p>'+(isPrice()?'<button id="priceSop" class="cta">查看改价 SOP ↑</button>':'<p>'+workflows[i][2]+'</p>'))
+ '<div id="answer">'+(isPrice()?'<p>到手价　'+currency(net)+'</p><strong>'+answer+'</strong><div class="reviewLinks"><button class="opJump" data-demo="1">改价 SOP ↗</button><a class="opJump" href="#profit">单件贡献 ↗</a></div>':'<strong>'+['达成率约 175.5% · 待核对','排除无依据的防水词','','缺少防水检测依据','胸宽与胸围需分列','小码袖口偏紧 · 待复核'][i]+'</strong>')+'<button class="cta" id="reviewRoute">'+(isPrice()?(wrong?'返回泳道 · 调价':'送交审批'):'查看处理依据')+' ↗</button></div><p id="pending">等待运行完成…</p><small>模拟数据 · 不写入店铺</small>'
+ if(!isPrice())$('#reviewRoute').onclick=()=>popup('<h2>'+route[wrong?4:5]+'</h2><p>'+workflows[i][1]+'</p><p>'+demos[i][1]+'</p><p>'+workflows[i][2]+'</p>')
  if(isPrice()){
  $('#reviewRoute').onclick=()=>{jump('swim');if(!wrong)approve()}
- $('#prices').oninput=()=>{inspectedNode=false;loopEnabled=false;resultReady=false;stopRun();progress=0;drawProgress();$('#status').textContent='待重新试算';$('#run').disabled=$('#restart').disabled=$('#seek').disabled=true;$('#prices input').setCustomValidity('')}
+ $('#prices').oninput=()=>{
+  resultReady=false;progress=0
+  $('#pending').textContent='已修改价格，请重新试算。'
+  $('#run').disabled=$('#restart').disabled=$('#seek').disabled=true
+  $('#prices input').setCustomValidity('')
+  pauseWorkflow()
+ }
  $('#prices').onsubmit=e=>{
  e.preventDefault()
  const ns=$$('#prices input').map(x=>+x.value)
  if(ns[1]>ns[0]){const x=$('#prices input');x.setCustomValidity('商品价格不能低于优惠金额');x.reportValidity();return}
  if(ns.some((v,k)=>v!==values[k]))priceUpdated()
- values.splice(0,3,...ns);Ops.update({price:ns[0],discount:ns[1],floor:ns[2]});renderMap();setCase(2,true)
+ values.splice(0,3,...ns);Ops.update({price:ns[0],discount:ns[1],floor:ns[2]});renderMap();setCase(2)
  }
  }
  $('#run').disabled=$('#restart').disabled=$('#seek').disabled=false
@@ -132,21 +161,19 @@ function setCase(i,animate=false){
 }
 $('#nodes').addEventListener('click',e=>{
  if(!e.isTrusted||!e.target.closest('button'))return
- loopEnabled=false;stopRun();drawProgress()
- inspectedNode=true
+ pauseWorkflow()
  const picked=e.target.closest('button')
  $$('#nodes button').forEach(b=>b.classList.toggle('currentPhase',b===picked))
 },true)
-$('#workflow').onchange=e=>setCase(e.target.selectedIndex,true)
-$('#run').onclick=()=>{if(playing){loopEnabled=false;stopRun();drawProgress()}else startRun()}
-$('#restart').onclick=()=>{progress=0;startRun()}
-$('#seek').oninput=e=>{inspectedNode=false;loopEnabled=false;stopRun();progress=e.target.value/100;if(progress===1)resultReady=true;drawProgress()}
+$('#workflow').onchange=e=>setCase(e.target.selectedIndex)
+$('#run').onclick=()=>playing?pauseWorkflow():workflowPanel.dispatchEvent(new Event('starttour'))
+$('#restart').onclick=()=>{progress=0;workflowPanel.dispatchEvent(new Event('starttour'))}
+$('#seek').oninput=e=>{progress=e.target.value/100;pauseWorkflow()}
 animateRoute($("#edges"))
 setCase(2)
 new ResizeObserver(redrawLines).observe($('#board'))
 function goSop(i){$('#procedure').selectedIndex=i;$('#procedure').onchange({target:$('#procedure')});jump('sop')}
 dialog.addEventListener('click',e=>{
- if(e.target.id==='priceSop'){dialog.close();goSop(1)}
  if(e.target.id==='related'){
  dialog.close()
  if(proc===1){setCase(2);jump('examples')}else{openTool(proc===0?3:1);jump('bench')}

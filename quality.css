@@ -4,18 +4,21 @@
 .qPhoto:before{content:'';position:absolute;inset:0;background:linear-gradient(#080f1baf,transparent 36%,#07162852 48%,#061322 87%)}
 .qPhoto{mask-image:linear-gradient(#000 70%,transparent),linear-gradient(90deg,transparent,#000 52%);mask-composite:intersect}
 .qPhoto>i{position:absolute;left:79.8%;top:50%;transform:translate(-50%,-50%);width:14%;aspect-ratio:1.45;background:linear-gradient(currentColor,currentColor) 0 0/20% 1px,linear-gradient(currentColor,currentColor) 0 0/1px 26%,linear-gradient(currentColor,currentColor) 100% 0/20% 1px,linear-gradient(currentColor,currentColor) 100% 0/1px 26%,linear-gradient(currentColor,currentColor) 0 100%/20% 1px,linear-gradient(currentColor,currentColor) 0 100%/1px 26%,linear-gradient(currentColor,currentColor) 100% 100%/20% 1px,linear-gradient(currentColor,currentColor) 100% 100%/1px 26%;background-repeat:no-repeat;color:var(--lime);filter:drop-shadow(0 1px 3px #112028)}
-.qPhoto>i:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#faff6f,transparent);height:2px;animation:qSweep 3.6s cubic-bezier(.4,0,.4,1) infinite}
-@keyframes qSweep{0%{opacity:0;top:0}20%,80%{opacity:1}100%{top:100%;opacity:0}}
+.qPhoto>i{overflow:hidden;border-radius:3px}
+.qPhoto>i:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#faff6f30 95%,#faff6f 100%);height:45%;animation:qSweep 3.6s cubic-bezier(.4,0,.4,1) infinite}
+@keyframes qSweep{0%{opacity:0;transform:translateY(-100%)}20%,80%{opacity:1}100%{transform:translateY(135%);opacity:0}}
 #quality .opRef{text-shadow:0 2px 6px #000}
 #quality .opRef b{color:white}
-.qSummary{display:grid;justify-items:start;gap:.5em;margin:1vh 0 2vh}
+.qSummary{display:grid;justify-items:start;gap:.5em;margin:0 0 1.5vh}
 .qSummary>span,.qGood{color:#c3dceb}
+.qSummary>div{display:flex;gap:.7em;font-size:.93em}
+.qGood,.qHold{padding:.32em .68em;border-radius:var(--radius-sm,6px);background:color-mix(in srgb,currentColor 10%,#081725bd);border:1px solid color-mix(in srgb,currentColor 22%,transparent)}
 .qSummary strong{font:300 clamp(64px,min(6.6vw,10vh),145px)/1.04 'Segoe UI',Arial,sans-serif;letter-spacing:-.055em}
 .qSummary small{font-size:.54em;margin-left:.08em}
 .qHold{color:var(--alert)}
 .qReleased .qHold{color:var(--lime)}
 .qReleased .qWires .repair{stroke:#99cce4a6}
-.qTrack{position:relative;flex:1;min-height:max(290px,20.5vw);--pin:clamp(54px,4.85vw,118px);background:radial-gradient(#c0e9ff26 .7px,transparent .95px) center bottom/20px 20px}
+.qTrack{position:relative;flex:1;min-height:max(230px,18vw);--pin:clamp(54px,4.85vw,118px);background:radial-gradient(#c0e9ff26 .7px,transparent .95px) center bottom/20px 20px}
 .qWires,.qTrack canvas,.tMap canvas{position:absolute;pointer-events:none;inset:0;width:100%;height:100%;overflow:visible}
 .qWires path{fill:none;stroke:#99cce4a6;stroke-width:1.5}
 .qWires .repair{stroke:#ffae6585}
@@ -30,12 +33,12 @@
 .qStop:hover i{border-color:#eee;box-shadow:0 0 22px #99e6ff66}
 .qStop[aria-pressed=true]{color:var(--lime)}
 .qStop[aria-pressed=true] i{color:#0f1c24;background-color:var(--lime);border-color:var(--lime);box-shadow:0 0 40px #eaff004d}
-.qStop[aria-pressed=true] i:after{border-color:#f4ff006e;animation:qRing 2.2s ease-out infinite}
-@keyframes qRing{to{transform:scale(1.4);opacity:0}}
+.qStop[aria-pressed=true] i:after{border-color:#f4ff006e}
+#quality.inShot:not([data-manual]) .qStop[aria-pressed=true] i:before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(transparent 60%,var(--lime) 97%,white);mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));animation:tTurn 2.1s linear infinite}
 .qPlan{position:absolute;left:0;top:72%;transform:translateY(-50%);max-width:53%;color:var(--muted);line-height:1.5}
 .qPlan span{margin-left:2em}
-.qFoot{display:flex;align-items:center;gap:1.6em;border-top:1px solid #aac9de51;padding-top:2.4vh;margin-top:1.4vh;min-height:6.5em}
-.qPart{background:url(sheet.png) left top/202% 202%;height:4.9em;aspect-ratio:1;border:1px solid #fff7}
+.qFoot{display:flex;align-items:center;gap:1.6em;border:1px solid #aac9de36;border-radius:var(--radius-lg,14px);padding:.7em 1.1em;margin-top:1.4vh;min-height:6em;background:linear-gradient(94deg,#203b50a8,#091727c2);box-shadow:0 12px 30px #01071033}
+.qPart{background:url(sheet.png) left top/202% 202%;height:4.4em;aspect-ratio:1;border:1px solid #fff5;border-radius:var(--radius-sm,6px)}
 .qNote{flex:1;font-size:1.05em}
 .qNote b{font-size:1.15em}
 .qNote p{margin-top:.5em;color:#c2d6e4;font-size:.92em;line-height:1.55}
@@ -49,16 +52,21 @@
 .tMap{position:relative;display:grid;align-items:center;justify-content:space-between;grid-template-columns:27% 25% 27%;flex:1;min-height:max(320px,26vw);padding-top:2em}
 .tSeries{position:relative}
 .tHead{position:absolute;bottom:100%;font-size:.93em;letter-spacing:.05em;color:var(--muted);margin-bottom:.8em}
-.tSeries button{display:flex;align-items:baseline;width:100%;padding:1.52em 0;gap:1em;position:relative;color:#bdcfe1;transition:color .38s}
+.tSeries button{display:flex;align-items:baseline;width:100%;padding:1.52em 0;gap:1em;position:relative;color:#bdcfe1;transition:color .38s,background-color .48s,box-shadow .48s;border-radius:var(--radius,10px)}
 .tSeries button b{font-size:1.1em}
 .tSeries button span{font-size:.91em}
 .tSeries button strong{margin-left:auto;font-size:1.38em;font-weight:500}
-.tSeries button i{height:5px;position:absolute;inset:auto 0 .74em;background:#a2c1df31}
-.tSeries button i:before{content:'';display:block;background:currentColor;width:var(--ratio);height:100%;transition:box-shadow .48s}
+.tSeries button i{height:5px;position:absolute;inset:auto 0 .74em;background:#a2c1df31;border-radius:3px}
+.tSeries button i:before{content:'';display:block;background:currentColor;width:var(--ratio);height:100%;transition:box-shadow .48s;border-radius:inherit}
 .tSeries button:hover{color:white}
-.tSeries button[aria-pressed=true]{color:var(--lime)}
+.tSeries button[aria-pressed=true]{color:var(--lime);background-color:#e5ff000c;box-shadow:inset 0 0 0 1px #efff0027}
+@media(min-width:801px){
+ .tSeries:not(.tRuler) button{padding-left:1em}
+ .tRuler button{padding-right:1em}
+ .tSeries button i{inset-inline:1em}
+}
 .tSeries button[aria-pressed=true] i:before{box-shadow:0 0 12px #f5ff007a}
-.tSeries:not(.tRuler) button[aria-pressed=true] i:before{transform-origin:left;animation:qFill .78s cubic-bezier(.2,.6,.4,1)}
+#trace.inShot:not([data-manual]) .tSeries:not(.tRuler) button[aria-pressed=true] i:before{transform-origin:left;animation:qFill .78s cubic-bezier(.2,.6,.4,1)}
 @keyframes qFill{from{transform:scaleX(.05)}}
 .tSeries button:after{content:'';position:absolute;top:50%;right:0;transform:translate(50%,-50%);width:.5em;height:.5em;border-radius:50%;background:currentColor}
 .tSeries:not(.tRuler) button{padding-right:1.6em}
@@ -70,9 +78,12 @@
 .tHub svg{position:absolute;inset:0;fill:none;stroke:#a3e2ff6b;overflow:visible}
 .tHub strong{font-size:3.9em;font-weight:400;letter-spacing:-.06em;line-height:1.1}
 .tHub small{color:var(--muted);font-size:1em}
-.tHub circle:first-child{animation:tTurn 75s linear infinite;transform-origin:center}
+#trace.inShot:not([data-manual]) .tHub circle:first-child{animation:tTurn 65s linear infinite;transform-origin:center}
 @keyframes tTurn{to{transform:rotate(360deg)}}
-.tRate{stroke:var(--lime);transition:stroke-dasharray 1.15s cubic-bezier(.2,.6,.3,1);filter:drop-shadow(0 0 4px #edff002c)}
+.tRate{stroke:var(--lime);stroke-linecap:round;transition:stroke-dasharray 1.15s cubic-bezier(.2,.6,.3,1);filter:drop-shadow(0 0 4px #edff002c)}
+.tMarker{fill:white;stroke:var(--lime);transform-origin:center;transform:rotate(var(--share));transition:transform 1.15s cubic-bezier(.2,.6,.3,1);filter:drop-shadow(0 0 5px #efff00b3)}
+#trace.inShot:not([data-manual]) .tMarker{animation:tFocus 2s ease-out infinite}
+@keyframes tFocus{0%,100%{stroke-width:1.5}30%{stroke-width:6;stroke-opacity:.4}}
 .tResult{display:grid;gap:5px;font-size:.92em;color:var(--muted)}
 .tResult b{color:var(--lime);font-size:1.25em}
 #trace .qFoot{gap:3vw}
@@ -96,7 +107,7 @@
  .qStop:nth-of-type(n+6){top:70%}
  .qPlan{font-size:12px;max-width:49%}
  .qPart{display:none}
- .qFoot{flex-wrap:wrap;align-content:start;padding-top:16px}
+ .qFoot{flex-wrap:wrap;align-content:start;padding:1em}
  .qNote{flex:auto;width:100%;min-height:5.6em}
  .qNote b{font-size:1.03em}
  .qConfirm{width:100%;justify-content:space-between}
@@ -110,6 +121,8 @@
  .tHub strong{font-size:2.8em}
  .tSeries .tHead{font-size:11px;margin-bottom:0}
  .tSeries button,.tRuler button,.tSeries:not(.tRuler) button{padding:14px 0 21px;gap:5px;font-size:12px;white-space:nowrap}
+ .tSeries button[aria-pressed=true]{background-color:transparent;box-shadow:none}
+ .tSeries button[aria-pressed=true]:before{content:'';position:absolute;inset:0 -4px;background-color:#e5ff000c;box-shadow:inset 0 0 0 1px #efff0027;border-radius:inherit}
  .tSeries button b{font-size:1em}
  .tSeries button strong{font-size:1.1em}
  #trace .qNote{min-height:5.6em}
@@ -122,3 +135,41 @@
 .qTrack .qWires .qArrived{stroke:#d2db6a}
 .qTrack .qWires .repair.qArrived{stroke:#ffb46e}
 #quality[data-manual] .qStop i:after,#quality[data-manual] .qPhoto>i:before{animation:none}
+
+/* Scan the inspected area and pulse only the active production node. */
+@media all{
+ #quality.inShot:not([data-manual]) .qPhoto>i{width:23%;animation:qcAim 5.4s ease-in-out infinite}
+ #quality.inShot:not([data-manual]) .qPhoto>i:before{
+  background:repeating-linear-gradient(0deg,#eaffff4a 0 1px,transparent 1px 5px),linear-gradient(transparent,#d6ff0070);
+  border-bottom:2px solid #ffff9a;box-shadow:0 0 10px #deff00;animation:qSweep 1.7s ease-in-out infinite
+ }
+ #quality.inShot:not([data-manual]) .qPhoto:after{
+  content:"";position:absolute;inset:16% 0 23% 41%;pointer-events:none;
+  background:linear-gradient(106deg,transparent 43%,#a1e1ff2f 49%,#dfffff90 49.8%,transparent 50%) 100% 0/230% 100%;
+  animation:qcGlide 3.2s ease-in-out infinite;mix-blend-mode:screen
+ }
+ #quality.inShot:not([data-manual]) .qStop[aria-pressed=true] i:after{
+  border:2px solid #f5ff00;box-shadow:0 0 24px #efff007a,inset 0 0 26px #efff0042;
+  animation:qcEcho 1.36s ease-out infinite
+ }
+ #quality.inShot:not([data-manual]) .qStop[aria-pressed=true] i:before{animation-duration:1.25s}
+ #quality.inShot .qWires .transmitting,#trace.inShot .qWires .transmitting{
+  stroke:#b4ecff;stroke-width:2.8;filter:drop-shadow(0 0 6px #82d7ff)
+ }
+ #quality.inShot .qWires .repair.transmitting{stroke:#ffc282;filter:drop-shadow(0 0 6px #ff9f47)}
+ #trace.inShot:not([data-manual]) .tHub:before{
+  position:absolute;content:"";inset:-1.8%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(transparent 72%,#b0e8ff36 84%,#ace4ff77 96%,#e2faff 99.8%,transparent);
+  mask:radial-gradient(closest-side,transparent 60%,black 85%);animation:tTurn 3.1s linear infinite
+ }
+ #trace.inShot:not([data-manual]) .tHub circle:first-child{animation-duration:27s}
+ #trace.inShot:not([data-manual]) .tRate{animation:qcRing 1.1s cubic-bezier(.16,.8,.25,1)}
+ #trace.inShot:not([data-manual]) .tSeries button[aria-pressed=true]{
+  background-image:linear-gradient(108deg,transparent 18%,#f5ff002e 45%,transparent 60%);
+  background-size:240% 100%;animation:qcGlide 2.2s ease-in-out infinite
+ }
+ @keyframes qcRing{from{stroke-dasharray:0 100}}
+ @keyframes qcAim{0%,100%{translate:2% 0;scale:.82}48%{translate:-21% -4%;scale:1.15}}
+ @keyframes qcEcho{0%{scale:.9;opacity:0}18%{opacity:.92}100%{scale:1.62;opacity:0}}
+ @keyframes qcGlide{0%{background-position:100% 0}87%,100%{background-position:0 0}}
+}

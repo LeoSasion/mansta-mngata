@@ -18,50 +18,13 @@ const Ops=(()=>{
   }
   for(const fn of listeners)fn(s,keys)
  }
- const names=[
-  ['首页','home'],['企业经营全景','overview'],['季度商品企划','planning'],['研发协作','scene10'],
-  ['物料核价','cost'],['插单排程','schedule'],['生产质检','quality'],
-  ['渠道上新','swim','sop','bench','scene25','examples'],['贡献利润','profit'],['产销协同','scene21'],
-  ['库存与追单','stock'],['售后追溯','scene18','scene26','trace'],['经营决策','cockpit'],
-  ['部门协作','handoffs','scene24'],['业务系统','systems','scene22'],['服务交付','scene39','scene20'],
-  ['岗位实训','scene12'],['联系我们','contact']
- ]
- const order=names.flatMap(r=>r.slice(1))
- const num=id=>String(names.findIndex(r=>r.includes(id))+1).padStart(2,'0')
- // Previous links still land on the corresponding merged chapter.
- for(const [old,id] of [['training','scene12'],['about','scene39']]){
-  const anchor=document.createElement('span')
-  anchor.className='legacyAnchor';anchor.id=old
-  $('#'+id).prepend(anchor)
- }
- const pages=$('#mapBody')
- order.slice(1,-1).forEach(id=>{
-  const panel=$('#'+id)
-  if(panel.classList.contains('scene')){
-   const label=panel.querySelector('.folio')
-   label.textContent=num(id)+'　/　'+label.textContent
-  }
-  pages.append(panel)
- })
- // Keep the existing diagrams as live chapters, interleaved with the workstations.
  $('#auto').setAttribute('aria-label','云纹外套经营流程')
  function mount(id,label,title,body){
   const section=$('#'+id)
-  section.innerHTML=`<div class="opHead"><div><div class="folio">${num(id)}　/　${label}</div><h2>${title}</h2></div><div class="opRef"><div class="opShot portrait"></div><span>云纹外套<b>YW-01　·　模拟数据</b></span></div></div><div class="opBody">${body}</div>`
+  section.innerHTML=`<div class="opHead"><div><div class="folio">${Journey.number(id)}　/　${label}</div><h2>${title}</h2></div><div class="opRef"><div class="opShot portrait"></div><span>云纹外套<b>YW-01　·　模拟数据</b></span></div></div><div class="opBody">${body}</div>`
   return section
  }
  function tour(id,ms,callback,initial=ms){tours.push(['#'+id,ms,callback,initial])}
- function directory(){
-  const set=names.map(([title,id,...subs])=>{
-   const labels={scene24:'自动化全景',sop:'岗位 SOP',bench:'AI 工作台',scene25:'渠道投放',examples:'工作流',scene26:'退款流程',trace:'批次追溯',scene22:'企业架构',scene20:'试点验收'}
-   return `<div><a href="#${id}"><small>${num(id)}</small>${title}</a>${subs.map(x=>`<a href="#${x}">${labels[x]} ↗</a>`).join('')}</div>`
-  })
-  popup(`<h2>云纹外套的经营旅程</h2><div class="opDirectory">${[0,7,12].map((n,i)=>'<div>'+set.slice(n,[7,12,19][i]).join('')+'</div>').join('')}</div>`)
-  dialog.scrollTop=0
-  $$('.opDirectory a').forEach(a=>a.onclick=()=>{toggle(false);dialog.close()})
- }
- $('#directory').onclick=directory
- track()
  return {s,update,watch,mount,margin,tour,tours}
 })()
 
