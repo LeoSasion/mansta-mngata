@@ -91,6 +91,7 @@ function showLaneJob(i){
 }
 function renderMap(){
  document.dispatchEvent(new Event("batchchange"))
+ Studio.refresh()
  const s=state(),at=activeTask(s),net=charge(),under=net<values[2]
  $('#quote').textContent=currency(net)+'　'+priceReview().summary
  $('#quote').classList.toggle('priceGap',under)
@@ -168,7 +169,11 @@ function priceView(){setCase(2);jump('examples')}
 function approve(){
  if(charge()<values[2])return priceView()
  if(!state()[8])return blocked()
- confirmJob('批准价格',currency(values[0])+' − '+currency(values[1])+' = '+currency(charge())+'<br>审批底价 '+currency(values[2]),'确认价格',()=>batch.discountOK=true)
+ confirmJob('批准价格',currency(values[0])+' − '+currency(values[1])+' = '+currency(charge())+'<br>审批底价 '+currency(values[2]),'确认价格',()=>{
+  batch.discountOK=true
+  checks[1][0]=checks[1][1]=true
+  if(proc===1){step=2;renderStep()}
+ })
 }
 function blocked(){
  const at=activeTask(state())
@@ -182,18 +187,24 @@ function publish(){
 }
 function feedback(){
  if(!state()[16])return blocked()
+ if(SopRecord.order.at!==2){
+  const shipping=SopRecord.order.at===1
+  return confirmJob('履约反馈',shipping?'记录拦截与改派结果，更新客服答复。':'核对停拣回执，回查库存记录。','回传履约团队',()=>{batch.feedback=true;jump(shipping?'scene26':'stock')})
+ }
  confirmJob('改款建议','退换记录 → 尺码反馈 → 版房<br>按尺码和生产批次复核袖口尺寸。','回传商品团队',()=>{batch.feedback=true;jump('trace')})
 }
 function invalidate(){
- if(batch.listed)checks[2].fill(false)
+ if(batch.listed)SopRecord.resetReturn()
+ if(window.opsReady)SopRecord.resetPrice()
  batch.discountOK=false;batch.listed=false;batch.feedback=false;checks[0][3]=false
 }
 function priceUpdated(){
- invalidate();checks[1].fill(false);renderStep()
+ invalidate();renderStep()
 }
 function deliver(canvas){
  // Keep the selected preview. Drawing is allowed even when file:// blocks pixel reads.
  batch.photo=canvas
+ if(tool===0)Studio.mount(0)
  invalidate()
  dialog.close();renderStep();renderMap();jump('swim')
 }
@@ -209,7 +220,6 @@ function handover(p,origin){
   if(p===1)invalidate()
  }
  renderMap()
- if(p===1&&origin===0){priceView();return}
  if(p===0&&origin===2){if(!batch.photo)goDemo(6);else jump('swim')}
  else if(origin===3)jump('swim')
 }
@@ -228,7 +238,7 @@ function copyPhoto(canvas){
 }
 function refreshTicket(){
  if(isPrice()&&$('#reviewRoute')){
-  $('#reviewRoute').textContent=(wrong?'返回泳道 · 调价':batch.discountOK?'已审批 · 查看泳道':'送交审批')+' ↗'
+  $('#reviewRoute').textContent=wrong?(values[0]>=values[2]?'优惠调整为 '+currency(values[0]-values[2])+' 并重算':'商品价低于底价 · 修改'):(batch.discountOK?'已审批 · 查看泳道':'送交审批')+' ↗'
  }
  for(const tile of [$('#samplePhoto'),$('#result .crop'),$('#nodes .mini')]){
   if(!tile)continue

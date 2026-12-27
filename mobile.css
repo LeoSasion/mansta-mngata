@@ -53,7 +53,6 @@
 .frameSettings>div:first-child{margin-bottom:6px}
 #ratios button{min-height:40px}
 #inspector h3{margin-top:.8em}
-#otherTool{min-height:530px}#otherTool>div{width:100%}
 #board{height:490px;flex:none}
 #nodes button{width:39%;min-height:65px;font-size:14px}
 #nodes button:nth-child(3){width:42%}

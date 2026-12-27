@@ -33,8 +33,7 @@ function onChange(selector,fn,options={childList:true}){
  const el=$(selector)
  new MutationObserver(()=>fn(el)).observe(el,options)
 }
-for(const id of ['#title','#sTitle','#where','#status'])onChange(id,reveal)
-onChange('#lens',el=>reveal(el,'detail'),{attributes:true,attributeFilter:['class']})
+for(const id of ['#title','#where','#status'])onChange(id,reveal)
 onChange('#edges',()=>reveal($('#result'),'preview'))
 for(const id of ['#locations','#ratios','#film','#undo','#redo']){
  $(id).addEventListener('click',()=>reveal($('#finish'),'preview'))

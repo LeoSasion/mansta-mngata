@@ -51,8 +51,18 @@ const Journey=(()=>{
   link.title=label+' · '+item.title
   if(link===next)link.querySelector('span').textContent=item.title
  }
+ const readingLine=()=>header.offsetHeight+(innerHeight-header.offsetHeight)*.45
+ function restore(el,offset){
+  // A visible link may belong to the next chapter, or the viewport may
+  // have changed while the user was in a tool. Keep that chapter in control.
+  const rect=el.getBoundingClientRect(),line=readingLine()
+  if(offset>line-1)offset=header.offsetHeight
+  else if(offset+rect.height<line+1)offset=Math.min(header.offsetHeight,innerHeight-rect.height)
+  scrollTo({top:scrollY+rect.top-offset,behavior:'instant'})
+  track()
+ }
  function track(){
-  const line=header.offsetHeight+(innerHeight-header.offsetHeight)*.45
+  const line=readingLine()
   let index=items.findLastIndex(({el})=>el.getBoundingClientRect().top<=line)
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)index=items.length-1
   header.classList.toggle('dense',scrollY>28)
@@ -76,7 +86,19 @@ const Journey=(()=>{
   const entry=({id,number,title},i)=>`<a href="#${id}" ${id===here.id?'aria-current="location"':''}>${i?'':'<small>'+number+'</small>'}${title}</a>`
   const html=columns.map(([label,start,end])=>`<div><h3>${label}</h3>${chapters.slice(start,end).map(row=>
    '<div>'+row.map(entry).join('')+'</div>').join('')}</div>`).join('')
-  popup(`<div class="directoryHead"><h2>全部章节</h2><span>云纹外套　/　YW-01</span></div><div class="opDirectory">${html}</div>`)
+  const count=PracticeLab.progress().filter(row=>row[4]).length
+  popup(`<div class="directoryHead">
+    <button aria-pressed="true" data-shelf="0">全部章节</button>
+    <button aria-pressed="false" data-shelf="1">功能演示</button>
+    <button data-demo="train">实训 ${count}/4 ↗</button>
+    <span>云纹外套　/　YW-01</span>
+   </div><div class="opDirectory">${html}</div>${PracticeLab.directory()}`)
+  const choose=i=>{
+   $('.opDirectory').hidden=!!i;$('.demoShelf').hidden=!i
+   $$('[data-shelf]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+   dialog.scrollTop=0
+  }
+  $$('[data-shelf]').forEach((b,j)=>b.onclick=()=>choose(j))
   dialog.scrollTop=0
   const selected=$('.opDirectory [aria-current]')
   if(selected.getBoundingClientRect().bottom>dialog.getBoundingClientRect().bottom){
@@ -100,5 +122,5 @@ const Journey=(()=>{
  addEventListener('pageshow',track)
  new ResizeObserver(track).observe(pages)
  track()
- return {track,current:()=>items[active]?.el||home,number:id=>byId.get(id).number,title:id=>byId.get(id).title}
+ return {track,restore,current:()=>items[active]?.el||home,number:id=>byId.get(id).number,title:id=>byId.get(id).title}
 })()

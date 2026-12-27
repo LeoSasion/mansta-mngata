@@ -43,7 +43,7 @@ assets=['scenes','factory','studio','stage','sheet','model','rooms']
 # source material, test suite, and standalone download outside its web root.
 site=Path('docs')
 site.mkdir(exist_ok=True)
-web=s
+web=s.replace('<title>','<link rel="preload" as="image" href="factory.webp" fetchpriority="high">\n<title>',1)
 pictures={}
 for name in assets:
  f=name+'.png'

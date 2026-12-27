@@ -111,24 +111,57 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 // Preserve an unfinished brief only until this page is reloaded.
 const briefDraft={}
 function brief(){
- const brand=$('header .logo').textContent.trim()
- popup('<h2>准备咨询需求</h2><p>草稿保留到刷新页面为止，内容仅在本机处理，不会自动发送。</p><label>业务环节<select id="stage"><option value="">请选择业务环节</option>'+['商品企划','研发打版','采购与排产','渠道上新','品质与售后','库存与补货','成本与利润','组织协同'].map(a=>'<option>'+a+'</option>').join('')+'</select></label><label>想改善的工作<textarea id="need" placeholder="例如，每周上新 30 款，尺码表需要重复录入"></textarea></label><label>优先目标<select id="goal"><option>降低差错率</option><option>缩短交付时间</option><option>降低单款成本</option><option>提高正价售罄率</option><option>改善贡献利润</option><option>减少库存资金占用</option><option>提升准时交付率</option></select></label><button class="cta" id="copy">复制简报</button>　<button class="under" id="save">下载 TXT ↓</button><p id="feedback" role="status"></p>')
+ const brand='曼斯塔 x MNGATA'
+ const stages=[
+  ['商品企划','首单尺码分配依靠人工合表，缺少每个规格的动销依据。','分码售罄率、缺货天数'],
+  ['研发打版','版房调整过领高，运营还在使用上个版本的规格表。','样衣版本差异、打样返工次数'],
+  ['采购与排产','插入急单后，需要手动重排原有订单，交期难以确认。','按期交付率、外协成本'],
+  ['渠道上新','每周上新 30 款，规格表需要重复录入，成分和图片容易错配。','首稿通过率、每款合格成本'],
+  ['品质与售后','退换记录缺少生产批次，需要人工追查相同尺码的集中反馈。','问题定位用时、复检合格率'],
+  ['库存与补货','追单前反复对照店铺销量、交期与仓库可售库存。','分码缺货率、库存周转天数'],
+  ['成本与利润','优惠叠加后难以及时复核每款的实际贡献。','单款贡献、低于底价的规格数'],
+  ['组织协同','同一笔交接要重复登记，异常处理缺少明确的接手人。','平均交接耗时、待办逾期率']
+ ]
+ const goals=['降低差错率','缩短交付时间','降低单款成本','提高正价售罄率','改善贡献利润','减少库存资金占用','提升准时交付率']
+ const options=names=>names.map(v=>'<option>'+v+'</option>').join('')
+ popup(`<div class="exerciseDesk briefLab">
+  <div class="labHeading"><div><span>${brand}　/　咨询需求</span><h2>把一个具体问题带来。</h2></div></div>
+  <div class="briefGrid">
+   <div class="briefForm">
+    <label>业务环节<select id="stage"><option value="">请选择业务环节</option>${options(stages.map(row=>row[0]))}</select></label>
+    <label>优先目标<select id="goal">${options(goals)}</select></label>
+    <label>想改善的工作<textarea id="need" maxlength="500" rows="5"></textarea></label>
+   </div>
+   <div class="briefPage"><span>咨询简报　/　预览</span><h3></h3><p></p><span>建议先核对</span><strong></strong></div>
+  </div>
+  <div class="pilotFoot"><span id="feedback" role="status"></span><div><button class="pilotSave" id="save">下载 TXT ↓</button><button class="cta" id="copy">复制简报</button></div></div>
+ </div>`)
+ dialog.scrollTop=0
+ const feedback=$('#feedback')
+ const row=()=>stages[$('#stage').selectedIndex-1]
+ const privacy='仅在本页保留，刷新后清空。不会自动发送。'
+ const update=()=>{
+  const selected=row()
+  $('#need').placeholder='例如，'+(selected||stages[3])[1]
+  $('.briefPage h3').textContent=($('#stage').value||'待选环节')+' · '+$('#goal').value
+  $('.briefPage p').textContent=$('#need').value.trim()||'在「想改善的工作」里写下当前做法、工作量和遇到的困难。'
+  $('.briefPage strong').textContent=selected?selected[2]:'样本范围、耗时和返工原因'
+  feedback.textContent=privacy
+ }
  for(const field of ['stage','need','goal']){
   const el=$('#'+field)
   if(field in briefDraft)el.value=briefDraft[field]
-  el.oninput=()=>{
-   briefDraft[field]=el.value
-   $('#feedback').textContent=''
-  }
+  el.oninput=()=>{briefDraft[field]=el.value;update()}
  }
- const report=()=>[brand+'｜试点咨询需求','业务环节　'+($('#stage').value||'待沟通'),'工作现状　'+($('#need').value.trim()||'待沟通'),'优先目标　'+$('#goal').value,'希望共同确定样本范围、当前基线与验收标准。'].join('\n')
- const feedback=$('#feedback')
- $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());feedback.textContent='简报已复制，尚未发送。'}catch{feedback.textContent='当前浏览器无法复制，请下载 TXT。'}}
+ update()
+ const report=()=>[brand+'｜试点咨询需求','业务环节　'+($('#stage').value||'待沟通'),'工作现状　'+($('#need').value.trim()||'待沟通'),'优先目标　'+$('#goal').value,'建议先核对　'+$('.briefPage strong').textContent,'希望共同确定样本范围、当前基线与验收标准。'].join('\n')
+ $('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(report());feedback.textContent='简报已复制，尚未发送。'}
+  catch{feedback.textContent='当前浏览器无法复制，请下载 TXT。'}
+ }
  $('#save').onclick=()=>{
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob(['\ufeff',report()],{type:'text/plain;charset=utf-8'}))
-  a.download=brand+'-咨询需求.txt';a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  Studio.download(brand+'-咨询需求.txt',report())
+  feedback.textContent='已生成本地简报，尚未发送。'
  }
 }
 $('#brief').onclick=brief

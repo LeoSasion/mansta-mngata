@@ -280,12 +280,6 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 #previews button{padding:5px 5px 8px;border:1px solid transparent;border-radius:var(--radius,10px);font-variant-numeric:tabular-nums}
 #previews button:is(:hover,:focus-visible){border-color:var(--ice);background:#b1dbff10}
 #previews canvas{display:block;width:100%;max-height:25svh;object-fit:contain;margin-bottom:6px}
-#otherTool{grid-column:2/-1;background:linear-gradient(90deg,#08111c 10%,transparent),var(--photo-studio) center/cover;display:flex;align-items:center;padding:5vw}
-#otherTool>div{width:min(94%,34em)}#otherTool h2{margin:2.2vh 0}#otherTool p{line-height:1.7;margin:1.3em 0}
-#sampleResult{min-height:11em;margin-top:1.8em;padding:1.2em 1.5em}
-#sampleResult:not(:empty){background:linear-gradient(115deg,#203348ba,#09141dc9);border:1px solid #b3d8ff35;border-radius:var(--radius-lg,14px);backdrop-filter:blur(12px)}
-#sampleResult span{color:#b3c7d8;font-size:.91em}
-#sampleResult p{margin:.62em 0 1em;min-height:3.4em}
 .workspace{grid-template-columns:1fr 24%}
 #network{display:flex;flex-direction:column;background:radial-gradient(#ffffff25 1px,transparent 1px) 0 0/26px 26px,linear-gradient(#070b11db,#08101be8),var(--photo-factory) center/cover}
 #board{flex:1;position:relative}
@@ -375,6 +369,10 @@ dialog:has(.library){width:min(94vw,1040px);padding:4vw}dialog .library{padding:
 #nodes button:nth-child(4) b{font-size:1.15em}
 #network{background:radial-gradient(#ffffff25 1px,transparent 1px) 0 0/26px 26px,linear-gradient(#070b11db,#08101be8),var(--photo-factory) center/cover}
 @media(max-width:800px){#result .crop{background-position:0% 31%}}
+
+@media(min-width:801px) and (min-height:710px){
+ .screen{min-height:calc(100svh - var(--head))}
+}
 </style><style>@media(max-width:800px){
 :root{--head:62px}
 .screen{min-height:670px}
@@ -430,7 +428,6 @@ dialog:has(.library){width:min(94vw,1040px);padding:4vw}dialog .library{padding:
 .frameSettings>div:first-child{margin-bottom:6px}
 #ratios button{min-height:40px}
 #inspector h3{margin-top:.8em}
-#otherTool{min-height:530px}#otherTool>div{width:100%}
 #board{height:490px;flex:none}
 #nodes button{width:39%;min-height:65px;font-size:14px}
 #nodes button:nth-child(3){width:42%}
@@ -807,6 +804,22 @@ dialog:has(.library){padding:42px 20px}
 .services .unit:first-of-type svg{width:3em;height:3em}
 .services .unit:nth-of-type(2n+3) .station{width:100%;justify-content:start;padding-inline:1em}
 .services .station[data-demo]:before{content:"↗";position:absolute;right:.7em}
+/* 16:9 presentation displays above the laptop breakpoint need the same
+   full receipt as short screens. Keep task type at normal reading size. */
+@media(min-width:801px) and (min-height:851px) and (min-aspect-ratio:5/3){
+ .network:not(.fork){gap:1.9vh;padding-block:2.65vh}
+ .network:not(.fork) .receipt{min-height:4.3em;padding-block:.75em}
+ .ring .tree,.loop .tree{row-gap:8vh}
+ .decision .tree{row-gap:5.7vh}
+ .branching .tree{row-gap:4.4vh}
+ :is(.ring,.branching,.loop,.decision) .unit{gap:.93em}
+ :is(.ring,.branching,.loop,.decision) .twigs{row-gap:.5em}
+ :is(.ring,.branching,.loop,.decision) .station{padding-block:.65em}
+ .loop .twigs>span{min-height:2.85em}
+ .branching .twigs>span{padding-block:.4em}
+ :is(.stairs,.stack) .tree{row-gap:2vh}
+ :is(.stairs,.stack) .unit{padding-block:.75em}
+}
 @media(min-width:801px) and (max-height:850px){
  .network{gap:1.65vh;padding-block:2.4vh}
  .network .tree{row-gap:3.4vh}
@@ -865,7 +878,6 @@ dialog:has(.library){padding:42px 20px}
  .routeName i{margin-inline:.32em}
 }
 
-#sampleResult p{font-size:1.25em;color:#eeffa6;margin:1em 0}
 #result #answer strong{margin-top:1em}
 #examples #nodes button.currentPhase{background:var(--lime);border-color:var(--lime);color:#0c1721;box-shadow:0 0 24px #eaff004d}
 #examples #board.rejected #nodes button.currentPhase:nth-child(5){background:#ffb560;border-color:#ffb560;color:#22160b;box-shadow:0 0 24px #ffad4944}
@@ -918,6 +930,19 @@ dialog:has(.library){padding:42px 20px}
  #sop.inShot:not([data-manual]) #steps [aria-pressed=true]:after{
  border-top:0;height:1px;background:linear-gradient(to right,transparent,#fffda2 44%,var(--lime) 50%,transparent 52%) 100% 0/210% 100%,#ffffff66;animation:stepSignal 3s ease-in-out infinite}
  @keyframes stepSignal{to{background-position:0 0}}
+}
+
+@media(min-width:801px) and (min-aspect-ratio:19/10){
+ .network{--text:clamp(13px,1.8vh,23px);font-size:clamp(14px,1.9vh,23px)}
+ .network:not(.fork){gap:1.5vh;padding-block:2vh}
+ .network .twigs{row-gap:.4em}
+ .network .unit{gap:.68em}
+ .network .station{padding-block:.56em}
+ .network .mapTop h2{font-size:clamp(27px,4.8vh,62px)}
+}
+
+@media(min-width:801px) and (min-height:851px) and (max-aspect-ratio:5/3){
+ .branching .tree{row-gap:4.8vh}
 }
 </style><style>:root{--ice:#9adfff;--muted:#acc2d4;--alert:#ffb36e}
 .op{scroll-margin-top:var(--head);position:relative;isolation:isolate;min-height:calc(100svh - var(--head));padding:4vh 5vw;display:flex;flex-direction:column;background:linear-gradient(107deg,#050e19fa,#0c1d2cd9 56%,#07111df2),var(--photo-factory) center/cover;color:#f5faff;border-top:1px solid var(--edge);font-size:clamp(14px,1.07vw,23px);font-variant-numeric:tabular-nums}
@@ -1343,11 +1368,28 @@ dialog:has(.library){padding:42px 20px}
  .planLegend{display:grid;justify-items:start}
  .planLegend button{padding:.56em .83em}
 }
+
+/* Leave the whole department/action strip visible at widescreen aspect ratios. */
+@media(min-width:801px) and (min-aspect-ratio:5/3), (min-width:801px) and (max-height:800px){
+ #cockpit{padding-block:2.6vh}
+ #execQty{margin:.75em auto}
+ .execClock{margin-top:2.2vh}
+ .execDial{width:min(100%,46vh);margin:1.3vh auto}
+ .execTop{padding-bottom:.62em}
+ .execTrend label{margin:9px 0}
+ #execLinks a{min-height:clamp(48px,7.7vh,125px)}
+}
+
+@media(min-width:801px) and (max-height:760px){
+ #planning{padding-block:2vh}
+ .planStrip{margin-bottom:1.6vh}
+ .planVisual{min-height:355px}
+}
 </style><style>/* YW-01 / Bill of materials */
 #cost,#schedule{font-variant-numeric:tabular-nums;overflow:hidden}
 #cost{background:radial-gradient(ellipse at 50% 38%,#31526d80,transparent 60%),linear-gradient(132deg,#0c1a29,#070e18 77%)}
 .millBill,.millPlan{font-size:clamp(14px,1.12vw,23px)}
-.millBill{display:flex;position:relative;align-items:center;flex:1;min-height:max(435px,33vw);justify-content:space-between;isolation:isolate}
+.millBill{display:flex;position:relative;align-items:center;flex:1;min-height:max(410px,min(33vw,70vh));justify-content:space-between;isolation:isolate}
 .millFigure{position:absolute;top:0;height:100%;aspect-ratio:1672/941;left:50%;transform:translateX(-53%);z-index:-1;background:var(--photo-stage) center/100% 100%;mask-image:linear-gradient(transparent,#000 15%,#000 84%,transparent),linear-gradient(90deg,transparent 7%,#000 37%,#000 69%,transparent 91%);mask-composite:intersect}
 .millParts,.millQuote{width:24%;position:relative}
 .millParts{display:grid;gap:clamp(13px,2.2vh,3vw)}
@@ -1581,7 +1623,7 @@ dialog:has(.library){padding:42px 20px}
 /* Inspect each cohort from feedback to independent measurements. */
 #trace{background:linear-gradient(140deg,#07111eee 8%,#0d2536cb 47%,#071321f5),var(--photo-studio) center/cover}
 .tScope{display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--edge);color:#c3dbed;padding:.42em 0;gap:1em}
-.tMap{position:relative;display:grid;align-items:center;justify-content:space-between;grid-template-columns:27% 25% 27%;flex:1;min-height:max(320px,26vw);padding-top:2em}
+.tMap{position:relative;display:grid;align-items:center;justify-content:space-between;grid-template-columns:27% 25% 27%;flex:1;min-height:max(320px,min(26vw,54vh));padding-top:2em}
 .tSeries{position:relative}
 .tHead{position:absolute;bottom:100%;font-size:.93em;letter-spacing:.05em;color:var(--muted);margin-bottom:.8em}
 .tSeries button{display:flex;align-items:baseline;width:100%;padding:1.52em 0;gap:1em;position:relative;color:#bdcfe1;transition:color .38s,background-color .48s,box-shadow .48s;border-radius:var(--radius,10px)}
@@ -1620,6 +1662,10 @@ dialog:has(.library){padding:42px 20px}
 .tResult b{color:var(--lime);font-size:1.25em}
 #trace .qFoot{gap:3vw}
 #trace .qNote{max-width:58em}
+@media(min-aspect-ratio:2/1) and (min-width:1141px){
+ .tHub{width:min(100%,48vh);justify-self:center;font-size:min(1vw,2.1vh)}
+ .tMap{min-height:max(320px,51vh)}
+}
 @media(max-width:1140px){
  .tHead{letter-spacing:0;font-size:.84em}
  .tSeries button{gap:.5em;font-size:13px}
@@ -2198,7 +2244,6 @@ h1{font-size:min(6.4vw,11.2svh);line-height:1.2;letter-spacing:.035em;padding-le
 .heroLink:hover{background:white}
 #story{position:absolute;left:7%;top:46%;transform:translateY(-50%);max-width:55%;text-shadow:0 2px 14px #020c1c55}
 #number{font:bold clamp(15px,1.1vw,26px) Consolas,"Microsoft YaHei",sans-serif;letter-spacing:.08em;color:var(--lime)}
-#otherTool .label{color:var(--lime);font-weight:600;letter-spacing:.05em}
 #story h2{margin:3vh 0 1.6vh;font-size:clamp(38px,min(4.45vw,8vh),98px);letter-spacing:0}
 #story p{font-size:clamp(16px,1.28vw,30px);line-height:1.65;margin-bottom:4vh;color:#e0edf7}
 #more{font-size:clamp(16px,1.19vw,28px)}
@@ -2620,6 +2665,852 @@ body:has(.noScript) #home{background:radial-gradient(ellipse at 50% 28%,#224964,
  #home #pause{font-size:11px}
  header.dense:has(#motionMode:not([hidden])) #toolBack{max-width:21vw}
 }
+</style><style>/* Workbench. Content is the surface, controls share one consistent right rail. */
+#otherTool{
+ --mist:#b4cddd;--line:#aac9de38;--soft:#172b3d;--cool:#91dafa;--warn:#ffc084;
+ --unit:clamp(16px,2vw,48px);
+ grid-column:2/-1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) max(29%,305px);
+ grid-template-rows:100%;background:#08111c;color:#f3f8ff;
+ font-size:clamp(14px,1.04vw,22px);font-variant-numeric:tabular-nums
+}
+#apps{display:flex;flex-direction:column;justify-content:center;padding-block:1vh;gap:clamp(1px,.5vh,8px)}
+#apps button{line-height:1.3;padding:clamp(9px,1.45vh,22px) 0;align-content:center;min-height:0;flex:0 1 14.5%;gap:.52em;transition:background-color .25s,color .25s}
+#apps button svg{width:1.82em;height:1.82em;justify-self:center}
+#otherTool>*,#otherTool label{min-width:0}
+#otherTool h3,#otherTool h4,#otherTool label,#otherTool blockquote{margin:0}
+#otherTool h3{font-size:1.16em}
+#otherTool h4{font-size:1em;font-weight:500;color:var(--mist);margin-bottom:.75em}
+#otherTool input:not([type=checkbox],[type=range]){
+ height:2.95em;background:#060f19;border:1px solid #96bcd248;border-radius:var(--radius-sm);color:white;
+ padding:0 .8em;min-width:0;width:100%;display:block;margin-top:.65em;caret-color:var(--lime)
+}
+#otherTool input:not([type=checkbox]):focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+#otherTool input::placeholder{color:#9eb7c9}
+#otherTool svg,.studioLink svg,#content .cta svg{width:1.23em;height:1.23em;flex:none}
+#otherTool .cta,#content .cta:has(svg),.studioLink{display:inline-flex;align-items:center;justify-content:center;gap:.65em}
+#otherTool .cta{width:100%;min-height:3em;padding:.85em .7em;font-size:1em}
+.studioLink{font-weight:600;color:var(--lime);line-height:1.5;min-height:40px}
+.studioLink svg{transition:translate .2s}
+.studioLink:hover svg{translate:3px 0}
+.stPanel,.scanStage,.reviewStage,.chatRoom,.copyStage,.filmStage{position:relative;min-height:0}
+.stPanel{
+ display:flex;flex-direction:column;justify-content:space-between;gap:1.25em;overflow:auto;
+ padding:clamp(20px,3.6vh,54px) var(--unit);background:linear-gradient(135deg,#162737,#0c1621 88%);
+ border-left:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#476682 transparent
+}
+.stPanel p{line-height:1.7;font-size:.93em;color:var(--mist);text-wrap:pretty;margin:.6em 0 1.1em}
+.stPanel label,.stRow>span,.scanHeader span,.chatProduct>span,.copyFoot>span,.filmControl small{color:var(--mist)}
+.stRow,.scanHeader,.copyFoot,.chatProduct{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.stRow>span,.scanHeader span,.chatProduct>span,.copyFoot>span,.filmControl small{font-size:max(.84em,12px)}
+.stChoices{display:flex;padding:4px;gap:2px;border:1px solid #c2ddf133;background:#07121f;border-radius:9px}
+.stChoices button{flex:1;min-height:2.8em;font-size:max(.89em,13px);border-radius:6px;color:var(--mist);line-height:1.4;padding:.4em .2em}
+.stChoices button[aria-pressed=true],#otherTool .stChoices button[aria-pressed=true]:hover{background:#30465a;color:white;border:1px solid #82b7d885;font-weight:bold}
+.stChoices button:not([aria-pressed=true]):hover{background:#15212f}
+#otherTool button:disabled{cursor:default}
+#otherTool button:disabled:hover{transform:none}
+#otherTool .cta:disabled:hover{background:var(--lime)}
+/* A live editorial spread. */
+.copyStage{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.copyVisual{
+ position:relative;overflow:hidden;isolation:isolate;container-type:size;
+ background:linear-gradient(90deg,#020c19eb,#06142980 50%,#132a450d),var(--photo-rooms) center top/100% 300%
+}
+.copyModel,.copyCurrent{position:absolute;inset:0;z-index:-1}
+.copyModel{background:var(--photo-model) right 3% bottom -17cqh/auto 112cqh no-repeat;filter:drop-shadow(-12px 16px 30px #0003)}
+.hasPhoto .copyModel{display:none}
+.copyCurrent{left:36%;mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.copyCurrent canvas{width:100%;height:100%;object-fit:cover;object-position:center top}
+.copyBody{position:absolute;inset:15% auto auto 7%;width:52%;color:#fff;text-shadow:0 2px 16px #07162699}
+.copyBody h2{font:600 clamp(30px,min(6cqw,9cqh),86px)/1.22 'STSong','SimSun',serif;letter-spacing:.035em;margin:.38em 0 .5em;text-wrap:balance;overflow-wrap:anywhere}
+.copyBody p{line-height:1.85;color:#e1eef9;font-size:clamp(15px,1.86cqw,29px);max-width:18em}
+.copyBody .edition{letter-spacing:.22em;font-size:max(.88em,12px);color:#dbedfa}
+.copyLine{margin-top:1.55em;letter-spacing:.08em;font-size:1.05em;font-weight:600}
+.copyVisual[data-mode="1"] .copyBody h2{font-family:inherit;letter-spacing:.01em}
+.copyVisual[data-mode="1"] .copyModel{background-size:auto 129cqh;background-position:right -2cqw top -1cqh}
+.copyVisual[data-mode="2"] .copyBody p{font-size:clamp(18px,2.7cqw,38px);line-height:1.45;color:white}
+.copyVisual[data-mode="2"] h2{line-height:1.5;margin:1em 0;font-family:inherit;font-size:1.2em}
+.copyVisual[data-mode="2"] .edition{color:var(--lime)}
+.copySwatches{display:flex;gap:1.05em;position:absolute;bottom:6%;left:7%;width:43%;font-size:.9em}
+.copySwatches button{flex:1;text-align:left;min-width:0}
+.copySwatches span{display:block;padding-top:.55em;text-shadow:0 2px 6px black}
+.copySwatches i{display:block;aspect-ratio:1.48;border-radius:6px;border:2px solid #d3e8f922;background-size:205% auto}
+.copySwatches .tile2{background-position:0 78%}
+.copySwatches .tile0{background-position:0 17%}
+.copySwatches .tile1{background-position:100% 20%}
+.copySwatches [aria-pressed=true] i{border-color:var(--lime)}
+.copyFoot{padding:.78em var(--unit);border-top:1px solid var(--line)}
+.copyFoot>span{margin-right:auto}
+.copyFoot button{font-size:.93em}
+.copyFoot button:first-of-type{color:#deeff9}
+.copyChecks{margin-top:.55em}
+.copyChecks label{cursor:pointer;display:flex;align-items:center;gap:.75em;padding:.82em 0;border-top:1px solid var(--line)}
+.copyChecks input{width:1.12em;height:1.12em;accent-color:var(--lime);margin:0}
+.copyChecks small{margin-left:auto}
+.copyChecks b{color:white;font-weight:500}
+.copyChecks label:has(:disabled) small{color:var(--warn)}
+.copyChecks label:has(:disabled){cursor:not-allowed}
+#copyExport{min-height:40px;margin-top:.55em;width:100%;font-size:.94em;color:#dcebf5}
+.copyActions p{text-align:center}
+/* A visual chat thread and its source at the same time. */
+.chatRoom{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 3.2vw;
+ background:linear-gradient(110deg,#06121ef2,#06111ec9),var(--photo-studio) center/cover
+}
+.chatProduct{padding:1.3em 0;border-bottom:1px solid var(--line)}
+.chatProduct strong{font-size:1.15em;line-height:1.6;margin-right:auto}
+.chatProduct small{display:block;font-weight:400;font-size:.77em;color:var(--mist)}
+.chatProduct .portrait{width:3.8em;aspect-ratio:1;border:1px solid #cee2f650;border-radius:8px;background-size:110%,100%}
+.chatTurns{display:flex;flex-direction:column;justify-content:safe center;gap:clamp(14px,3.6vh,54px);padding:1em 0;overflow:auto;scrollbar-width:thin}
+.chatTurns>div{max-width:76%;font-size:clamp(15px,1.28vw,24px);line-height:1.75;overflow-wrap:anywhere}
+.chatTurns small{display:block;margin-bottom:.55em;color:#b2c6d9;font-size:max(13px,.8em)}
+.chatTurns p{padding:1em 1.25em;background:#213c54;border-radius:15px 15px 15px 2px}
+.chatTurns .visitor{align-self:flex-end;text-align:right}
+.visitor p{text-align:left;border-radius:15px 15px 2px 15px;background:#d7ebfa;color:#091829}
+.operator{align-self:flex-start}
+.operator small{color:var(--cool)}
+.operator small:before{content:"";display:inline-block;vertical-align:-.12em;width:1em;height:1em;margin-right:.5em;background:currentColor;clip-path:polygon(50% 0,64% 35%,100% 50%,64% 65%,50% 100%,36% 65%,0 50%,36% 35%)}
+.chatBottom{padding-bottom:clamp(18px,3.8vh,56px)}
+.chatQueue{display:flex;flex-wrap:wrap;gap:.55em;margin-bottom:1em}
+.chatQueue button{font-size:max(13px,.9em);border-radius:6px;padding:.6em .92em;background:#0b1928;border:1px solid var(--line);color:#d6e9fc}
+.chatQueue button[aria-pressed=true]{border-color:var(--lime);background:#2c351b}
+.askBox{display:flex;align-items:center;gap:.6em;padding:.4em;border-radius:10px;background:#0a1622;border:1px solid #91b7d084}
+.askBox:focus-within{border-color:var(--cool)}
+#otherTool .askBox input:not([type=checkbox]){margin:0;outline:none;background:none;border:none;height:2.7em}
+#otherTool .askBox button{flex:none;width:2.7em;aspect-ratio:1;border-radius:7px;background:var(--lime);color:#08141b;display:grid;place-content:center}
+.chatProofBody>span,.reviewQuote>span,.scanAction>span{font-size:max(.89em,13px);color:var(--cool)}
+.chatProofBody>b{display:block;font-size:1.4em;margin:.6em 0}
+.chatProofBody{display:flex;flex-direction:column;align-items:start}
+.evidencePhoto,.reviewCrop{position:relative;width:100%;height:clamp(104px,22vh,340px);margin-bottom:1.8em;border-radius:9px}
+.evidencePhoto.care{background:linear-gradient(#f7f3eabf,#efe6dae0),var(--photo-sheet) right top/205% auto;display:grid;place-items:center;color:#2e3841}
+#otherTool .care svg{height:46%;width:50%;stroke-width:1.1}
+.evidencePhoto.care:after{content:"仅限手洗";position:absolute;bottom:9%;font-weight:bold;font-size:.83em;letter-spacing:.16em}
+.evidencePhoto.tile1{background-position:right 17%}
+.roomProof{background:var(--photo-stage) center/cover}
+.chatProofBody p{margin-bottom:0}
+
+/* Reviews are normalized to the same number of delivered garments. */
+.reviewStage,.scanStage{background:linear-gradient(116deg,#06111dfa,#102436d9 83%,#142437bd),var(--photo-factory) 46% center/cover;padding:3.5vh 3.2vw;display:flex;flex-direction:column}
+.reviewStage{justify-content:space-around;gap:1.25em;padding-block:6vh}
+.reviewStage h2{font-size:clamp(22px,2.2vw,42px)}
+.reviewStage .stRow>span{font-size:.92em}
+.reviewFilters{max-width:36em}
+.reviewBars{display:grid;gap:.6em;min-height:0;flex:1;max-height:31em}
+.reviewBars button{display:grid;grid-template-columns:4em minmax(0,1fr) 5em;gap:2em;align-items:center;min-height:0;padding:1.1em 1.7em;border-radius:10px;text-align:left;border:1px solid var(--line);background:#06142599;transition:background-color .25s}
+.reviewBars button[aria-pressed=true]{background:#243447ab;border-color:var(--cool)}
+.reviewBars button:hover{border-color:white}
+.reviewBars button span{font-weight:600;font-size:1.15em}
+.reviewBars button strong{font-size:1.5em;font-weight:500;text-align:right}
+.reviewBars button[aria-pressed=true] strong{color:var(--lime)}
+.reviewBars button small{display:block;font-weight:400;font-size:clamp(12px,.96vw,19px);margin-top:.38em;color:var(--mist)}
+.reviewBars button>i{display:grid;grid-template-columns:repeat(20,1fr);gap:clamp(3px,.3vw,8px);height:55%;max-height:4em}
+.reviewBars i i,.reviewScale i{background:#3a5870;border-radius:3px}
+.reviewBars i.flagged,.reviewScale i{background:var(--lime);box-shadow:0 0 14px #dfff0029}
+.reviewScale{display:flex;gap:.65em;align-items:center;font-size:.9em;color:var(--mist)}
+.reviewScale i{width:1em;height:1em}
+.reviewScale span{margin-left:auto;color:white}
+.reviewCrop.tile0{background-position:0 18%}
+.reviewCrop.tile2{background-position:0 80%}
+.reviewCrop.sleeve,.evidencePhoto.sleeve{background:var(--photo-model) 12% 78%/175% auto no-repeat,linear-gradient(150deg,#93acbe,#202f3c)}
+#otherTool .reviewQuote blockquote{font-size:1.24em;line-height:1.65;margin:.6em 0}
+.reviewActions{text-align:center}
+.reviewActions .studioLink{margin-top:.6em}
+/* The source sheet is kept in view while a field is being checked. */
+.scanStage{background:linear-gradient(120deg,#081423f5,#0b1d2fbb),var(--photo-studio) center/cover;gap:1em;padding-bottom:6vh}
+.scanHeader{border-bottom:1px solid var(--line);padding-bottom:1em}
+.scanHeader strong{font-size:1.08em}
+.paper{width:min(100%,90vh);margin:auto;display:grid;grid-template-rows:auto 1fr auto;gap:1.65em;box-shadow:0 25px 56px #0005;color:#21303a;background:linear-gradient(125deg,#fcfcf7,#e0e5e7);padding:clamp(28px,4.5vh,90px);font-size:clamp(14px,1.2vw,24px)}
+.paperHead,.paperTail,.paperHead>div,.paperFields button,.scanFields button{display:flex;justify-content:space-between;align-items:center;gap:.65em}
+.paperHead{padding-bottom:1.25em;border-bottom:2px solid #202932;line-height:1.4}
+.paperHead>div{flex-direction:column;align-items:start;gap:.3em}
+.paperHead b{letter-spacing:.12em}
+.paperHead span,.paperTail{font-size:.78em;color:#405061}
+.paperHead strong{font-size:1.4em;letter-spacing:.02em}
+.paperBody{display:grid;grid-template-columns:34% 1fr;gap:1.7em}
+.paperLook{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;background:#c9d2d7}
+.paperLook div{background:var(--photo-model) center bottom/contain no-repeat}
+.paperLook span{text-align:center;font-size:.7em;padding:.56em;color:#3f5261;border-top:1px solid #adb7bd}
+.paperFields,.scanFields{display:grid}
+.paperFields button{padding:1.05em .6em;border:1px solid transparent;border-bottom-color:#a5adb5;font-size:.91em}
+.paperFields button strong{white-space:nowrap}
+.paperFields button em{display:inline-block;font-style:normal;transition:filter .3s}
+.unreadable .paperFields em{filter:blur(.18em);user-select:none}
+.paperFields button[aria-pressed=true]{color:#061627;background:#dbebfb;outline:2px solid #277dc7;outline-offset:-1px;border-color:transparent}
+.paperFields button:hover{background:#cee6ef}
+.paperTail strong{font-weight:500;letter-spacing:.13em;background:#ffffff80;color:#112b40;padding:.36em .68em;border:1px solid;border-radius:3px}
+.scanFields button{padding:1.15em .9em;border:1px solid transparent;border-bottom-color:var(--line);transition:background-color .25s;color:var(--mist)}
+.scanFields button b{font-weight:500;color:white}
+.scanFields .attention b,.scanFields .attention span{color:var(--warn)}
+.scanFields button[aria-pressed=true]{background:#1d3a52;border-color:var(--cool);border-radius:5px;color:white}
+.scanFields button:hover{background:#21384e}
+.scanAction{display:grid;gap:.65em}
+.scanAction p{min-height:3.4em;margin:0 0 .5em}
+/* Preserve the selected framing while the local assets are being decoded. */
+.mediaNotice{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;gap:.9em;flex-wrap:wrap;align-content:center;background:#071522e8;color:#dbecfa;font-size:.93em}
+.mediaNotice button{color:var(--lime);padding:.7em 1em;border:1px solid #dbf96375;border-radius:5px}
+.mediaNotice button:hover{background:#f0ff0014}
+#filmPlay:disabled{opacity:.52;cursor:wait}
+
+/* Caption preview is letterboxed at the exact export aspect ratio. */
+.filmStage{background:#030810;display:grid;grid-template-rows:minmax(0,1fr) auto;container-type:size}
+.filmMonitor{position:relative;align-self:center;justify-self:center;width:min(100%,calc((100cqh - var(--film-ui,12em)) * 16 / 9));aspect-ratio:16/9;max-height:100%;isolation:isolate;overflow:hidden;background:#192433}
+.filmMonitor.vertical{aspect-ratio:9/16;width:min(100%,calc((100cqh - var(--film-ui,12em)) * 9 / 16))}
+.filmFrames,.filmFrames>div,.filmMonitor:after{position:absolute;inset:0;z-index:-1}
+.filmMonitor:after{content:"";background:linear-gradient(#01102166,transparent 20%,transparent 68%,#000814aa)}
+.filmFrames>div{opacity:0;transition:opacity .45s}
+.filmFrames>div.on{opacity:1;z-index:0}
+.filmFrames canvas,.filmCuts canvas{display:block;width:100%;height:100%;object-fit:cover}
+.filmFrames canvas{transform:scale(var(--push,1));transform-origin:center}
+.filmTitle{display:flex;position:absolute;inset:5% 4% auto;justify-content:space-between;font-size:max(.81em,12px);text-shadow:0 1px 8px #000;color:#fafcff}
+.filmMonitor strong{position:absolute;inset:auto 4% 7%;text-align:center;text-wrap:balance;letter-spacing:.09em;font-size:clamp(17px,1.55vw,34px);line-height:1.5;text-shadow:0 1px 2px #000,0 2px 10px #000b;overflow-wrap:anywhere}
+.filmMonitor.vertical strong{font-size:clamp(15px,1.14vw,28px);line-height:1.35}
+.filmEdit{height:var(--film-ui,12em);background:#0c1927;border-top:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);padding:.6em var(--unit) 1.2em;gap:1em}
+.filmControl{display:flex;align-items:center;gap:1em}
+.filmControl output{font:500 .94em ui-monospace,Consolas,monospace;white-space:nowrap}
+#filmTime{flex:1;min-width:0;margin:0;height:1.7em;cursor:pointer;accent-color:var(--lime)}
+#filmPlay{width:2.7em;height:2.7em;border-radius:50%;background:var(--lime);display:grid;place-items:center;color:#02111f}
+#filmPlay svg{fill:currentColor;stroke-width:2.5}
+.filmCuts{display:flex;gap:4px;position:relative}
+.filmCuts button{flex:0 0 0;min-width:0;position:relative;isolation:isolate;overflow:hidden;background:#0c1321;border-radius:6px;border:1px solid #729cbe77}
+.filmCuts canvas{position:absolute;inset:0;z-index:-1;opacity:.6}
+.filmCuts button[aria-pressed=true]{border:2px solid var(--lime)}
+.filmCuts button[aria-pressed=true] canvas,.filmCuts button:hover canvas{opacity:1}
+.filmCuts button span{position:absolute;inset:auto 0 0;font-size:.86em;display:block;text-align:left;padding:.9em .8em .46em;background:linear-gradient(transparent,#021121db);white-space:nowrap}
+.filmCuts:after{content:"";position:absolute;pointer-events:none;left:var(--mark);width:2px;top:-7px;bottom:-5px;background:var(--lime);box-shadow:0 0 6px #000}
+.filmCuts:before{content:"";position:absolute;pointer-events:none;left:var(--mark);top:-9px;translate:-4px 0;border:5px solid transparent;border-top:7px solid var(--lime);z-index:1}
+@media(prefers-reduced-motion:no-preference){
+ .reviewBars .flagged{animation:countReview .42s cubic-bezier(.22,.8,.25,1) calc(var(--i)*46ms) both}
+ @keyframes countReview{from{transform:scaleY(.45);opacity:.12}}
+}
+
+@media(min-width:801px) and (max-height:780px),(min-aspect-ratio:2/1) and (min-width:801px){
+ #otherTool{font-size:clamp(14px,1.92vh,22px);--unit:clamp(16px,2.6vh,36px)}
+ .stPanel{padding-block:1.4em;gap:.8em}
+ .copyChecks label{padding-block:.55em}
+ .copyActions p{margin:.3em 0 .7em}
+ .reviewStage{padding-block:3.5vh}
+ .paper{padding:1.6em;gap:1em;font-size:clamp(14px,2.2vh,22px)}
+ .scanStage{padding-bottom:3vh}
+ .filmStage{--film-ui:10.5em}
+ .copySwatches{width:min(42%,62cqh)}
+}
+@media(min-width:801px) and (max-width:1120px){
+ #otherTool{--unit:16px;grid-template-columns:minmax(0,1fr) 266px}
+ #apps{padding-inline:4px}
+ #apps button{font-size:12px}
+ .reviewStage,.scanStage,.chatRoom{padding-inline:2vw}
+ .reviewStage .stRow{display:block}
+ .reviewStage .stRow span{display:block;margin-top:.6em}
+ .reviewBars button{gap:1.2em;padding:1em}
+ .reviewBars button>i{grid-template-columns:repeat(10,1fr);height:86%;max-height:6em}
+ .paper{font-size:13px;padding:1.2em}
+ .paperBody{gap:1em}
+ .chatTurns>div{max-width:90%}
+ .chatQueue button{padding:.55em .73em}
+ .copyModel{background-size:auto min(105cqh,100cqw);background-position:right -13cqw bottom}
+ .copyBody{width:60%}
+ .copySwatches{width:56%}
+ .filmControl small{display:none}
+ .filmCuts button span{text-align:center;padding-inline:0;font-size:12px}
+}
+@media(max-width:800px){
+ #apps{flex-direction:row;gap:2px;padding:6px 2vw;border-bottom:1px solid var(--edge);border-right:none}
+ #apps button{flex:1;gap:4px;font-size:clamp(12px,3.15vw,14px);padding:7px 0}
+ #apps button svg{width:21px;height:21px}
+ #otherTool{display:flex;flex-direction:column;font-size:14px;--unit:4.6vw}
+ .stPanel{border-left:none;border-top:1px solid var(--line);gap:1.1em;padding-block:1.25em;overflow:visible}
+ .stPanel p{font-size:14px}
+ .stChoices button{font-size:14px}
+ .copyVisual{height:clamp(300px,85vw,460px)}
+ .copyStage{grid-template-rows:auto auto}
+ .copyModel{background-position:right -8cqw bottom -8%;background-size:auto 92%}
+ .copyBody{left:5%;top:11%;width:58%}
+ .copyBody h2{font-size:clamp(22px,6.35vw,36px)}
+ .copyBody .edition{font-size:11px;letter-spacing:.04em}
+ .copyBody p,.copyLine{font-size:13px;line-height:1.7}
+ .copyLine{margin-top:.7em}
+ .copyVisual[data-mode="1"] .copyModel{background-size:auto 110%;background-position:right -10cqw bottom -6%}
+ .copyVisual[data-mode="2"] .copyBody p{font-size:16px}
+ .copyVisual[data-mode="2"] .copyBody h2{margin:.5em 0}
+ .copySwatches{width:min(56%,300px);left:5%;bottom:6%;gap:.54em}
+ .copySwatches i{aspect-ratio:1.39}
+ .copyFoot{padding-block:.28em;gap:1em;font-size:13px}
+ .copyFoot span{font-size:12px}
+ .copyPanel .copyChecks{display:grid;grid-template-columns:1fr 1fr;gap:0 .8em}
+ .copyChecks label{gap:.42em}
+ .copyChecks label small{font-size:11px}
+ .copyActions p{margin-top:0}
+ .chatRoom{padding:0 var(--unit)}
+ .chatProduct{padding:1em 0}
+ .chatProduct .portrait{width:46px}
+ .chatTurns{gap:1.1em;min-height:248px;max-height:355px}
+ .chatTurns>div{max-width:90%;font-size:14px;line-height:1.6}
+ .chatTurns small{margin-bottom:.42em}
+ .chatTurns p{padding:.75em 1em}
+ .chatBottom{padding-bottom:1em}
+ .chatQueue{gap:6px}
+ .chatQueue button{padding:.64em .87em}
+ .chatProofBody{display:block}
+ .chatProofBody b{font-size:1.1em;margin:.4em 0 .1em}
+ .chatProofBody p,.reviewQuote p,.chatProof p{margin:0}
+ .evidencePhoto,.reviewCrop{width:34%;height:95px;float:right;margin:0 0 .6em 1em}
+ .chatProof .cta{margin-top:.8em}
+ .reviewStage,.scanStage{gap:1.25em;padding:1.6em var(--unit)}
+ .reviewStage .stRow{display:block}
+ .reviewStage .stRow span{display:block;margin-top:.65em}
+ .reviewFilters button{font-size:12px}
+ .reviewBars button{grid-template-columns:3em 1fr 4.6em;gap:.6em;padding:.8em .75em}
+ .reviewBars button>i{grid-template-columns:repeat(10,1fr);height:4em;gap:3px}
+ .reviewBars button span{font-size:1em}
+ .reviewBars button strong{font-size:1.3em}
+ .reviewScale{font-size:12px;flex-wrap:wrap}
+ #otherTool .reviewQuote blockquote{font-size:1.08em}
+ .reviewActions{display:flex;align-items:center;gap:1.35em}
+ .reviewActions .studioLink{flex:none;margin:0}
+ .paper{font-size:clamp(12px,3.3vw,16px);padding:1.25em;gap:1.1em}
+ .paperBody{gap:.85em}
+ .paperHead{padding-bottom:1em}
+ .paperHead strong{font-size:1.25em}
+ .paperFields button{padding:1em .46em}
+ .paperFields button,.paperTail{gap:.35em}
+ .scanFields button{padding:.75em .9em}
+ .scanAction p{min-height:0}
+ .filmStage{height:clamp(432px,102vw,600px);--film-ui:10em}
+ .filmEdit{gap:.8em;padding:8px 12px 17px}
+ .filmControl{gap:.65em}
+ .filmCuts button span{font-size:12px;text-align:center;padding-inline:0}
+ .filmTitle{font-size:11px}
+ .filmMonitor.vertical .filmTitle span:first-child{font-size:0}
+ .filmPanel{display:grid;grid-template-columns:1fr 1fr}
+ .filmPanel .stRow,.filmPanel label,.filmOutput{grid-column:1/-1}
+ .filmPanel .stChoices button{font-size:12px}
+ .filmOutput p{margin-top:0}
+}
+@media(max-width:375px){
+ #apps{padding-inline:3px}
+ #apps button{font-size:11px}
+ .copyFoot{gap:.55em}
+ .copyPanel .copyChecks{grid-template-columns:1fr}
+ .paper{padding:1em}
+ .paperBody{grid-template-columns:29% 1fr}
+ .paperFields button{padding-inline:.3em}
+ .filmPanel{display:flex}
+ .filmControl small{display:none}
+ .reviewFilters button{font-size:11px}
+}
+
+.copyVisual:not([data-mode="2"]) .copyBody.longTitle h2{font-size:clamp(19px,min(3.55cqw,6cqh),53px);letter-spacing:0}
+@media(max-width:800px){
+ .copyVisual .copyBody.longTitle{top:6%}
+ .copyVisual .copyBody.longTitle h2{font-size:clamp(16px,4.4vw,28px)}
+ .copyVisual .copyBody.longTitle p{font-size:13px}
+ #otherTool input:not([type=checkbox],[type=range]){font-size:16px}
+}
+</style><style>/* Four stage headings correspond to the real positions on the canvas. */
+#examples{--case-line:#a7cbe037;--case-text:#c1d5e6}
+#network{min-width:0;position:relative}
+#flowChapters{position:absolute;top:5.5%;left:0;right:0;font-size:.90em;color:#aecce2;letter-spacing:.035em}
+#flowChapters span{position:absolute;transform:translateX(-50%);white-space:nowrap;transition:color .36s}
+#flowChapters span:before{content:"";display:block;height:2px;width:2.3em;margin:0 auto .75em;background:#a7d6f455;transition:background-color .45s,box-shadow .36s}
+#flowChapters .at{color:var(--lime)}
+#flowChapters .at:before{background:currentColor;box-shadow:0 0 15px #eeff4499}
+#flowChapters span:nth-child(1){left:13%}
+#flowChapters span:nth-child(2){left:39%}
+#flowChapters span:nth-child(3){left:62%}
+#flowChapters span:nth-child(4){left:87%}
+#examples #board{min-width:0}
+#examples #nodes button{
+ background:#102032;border-color:#64839d;line-height:1.45;gap:.63em;color:#cce0ee;font-size:clamp(14px,1.04vw,25px);
+ transition:color .36s,background-color .5s,border-color .45s,box-shadow .46s
+}
+#examples #nodes svg{width:1.65em;height:1.65em;flex-shrink:0;color:#99caea;transition:color .36s}
+#examples #nodes .currentPhase svg{color:inherit}
+#examples #nodes button b{margin-top:.25em;font-size:1.25em;line-height:1.35;overflow-wrap:anywhere}
+#examples #nodes button:nth-child(4){flex-direction:column;background:#172c40;border-radius:33%;gap:.36em}
+#examples #nodes button:nth-child(4) b{font-size:1.08em}
+#examples #nodes button:nth-child(4) svg{width:1.45em;height:1.45em}
+#examples #nodes button:nth-child(n+5){font-size:1.05em;min-height:5em;border-radius:12px;font-weight:600}
+#examples #nodes button.lit:not(.currentPhase){color:#f2fafc;background:#172e40;border-color:#9dba9c}
+#examples #nodes button.currentPhase{color:#081622;background-color:var(--lime);border-color:var(--lime)}
+#examples #nodes .currentPhase em{border:1px solid #a6d5f7aa}
+#examples #nodes button:hover,#examples #nodes button:focus-visible{border-color:#ecfbff}
+#examples #nodes .mini{width:33%;height:5.1em}
+#examples #edges path,#examples #edges g .activeEdge{stroke-width:2.2}
+#examples #edges .pulse{r:3.1}
+#examples #edges g .activeEdge{transition:opacity .38s}
+#examples #edges g.complete .activeEdge{opacity:.56}
+#examples #edges g.complete{filter:drop-shadow(0 0 3px #f1ff0054)}
+#examples #board.rejected #edges g:nth-child(4) .activeEdge{stroke:var(--alert)}
+#result{
+ display:flex;flex-direction:column;justify-content:space-between;gap:1.45em;
+ background:linear-gradient(135deg,#162737,#0c1621 88%);font-size:clamp(14px,1.03vw,23px);padding:clamp(22px,3.6vh,60px) 2vw
+}
+#result>*{flex-shrink:0}
+#result h3{font-size:1.35em;margin:.65em 0 0;line-height:1.35}
+#result .caseTop span{color:var(--case-text);font-size:.9em;letter-spacing:.04em}
+#caseFields{display:grid;gap:.95em;margin:0}
+#caseFields>label,.casePair,.caseEnd,.casePresets{display:flex;gap:.6em;align-items:center;justify-content:space-between;color:var(--case-text);margin:0;font-size:1em}
+#caseFields input:not([type=checkbox]),#caseFields select,#caseFields textarea{
+ color:white;background-color:#07131e;border:1px solid #9cc6e651;border-radius:7px;margin:0;
+ padding:.63em .72em;min-width:0;width:57%;font-weight:400;line-height:1.45;caret-color:var(--lime)
+}
+#caseFields input:focus-visible,#caseFields select:focus-visible,#caseFields textarea:focus-visible{outline:2px solid #9cddff;outline-offset:1px}
+#caseFields select{padding:.72em .45em}
+#caseFields label:has(select[name=item]){align-items:flex-start;flex-direction:column}
+#caseFields select[name=item]{width:100%}
+#caseFields .caseCopy{align-items:stretch;flex-direction:column}
+#caseFields textarea{width:100%;resize:vertical;min-height:7.9em;max-height:13em;line-height:1.65}
+.casePair b{color:white;font-weight:500}
+#caseFields button,#prices button{color:var(--lime);text-align:left;min-height:40px}
+#caseFields .casePresets{justify-content:flex-start;gap:.52em}
+#caseFields .casePresets button{font-size:.91em;padding:.45em .75em;border:1px solid #a6d1ef59;color:#d7f1ff;border-radius:7px}
+#caseFields .casePresets button:hover{background-color:#223e55}
+#examples #result #answer strong{border:0;margin:0;border-radius:0;background:none;padding:.8em 0 0;border-top:1px solid var(--case-line);font-size:1.26em;line-height:1.5}
+#result #answer p{font-size:.96em;margin:.7em 0 1em;color:var(--case-text);line-height:1.75}
+#examples #result #answer .caseMatches{display:flex;flex-wrap:wrap;gap:.26em .9em;padding-top:.54em}
+.caseMatches button{display:inline-flex;align-items:center;gap:.42em;font-size:.92em;min-height:2em;color:inherit;text-decoration:underline dotted;text-underline-offset:.33em}
+.caseMatches button:hover,.caseMatches button:focus-visible{color:white}
+#caseFields textarea::selection{background:#ffcd91;color:#071522}
+#result #answer .cta{font-size:1em;min-height:3em;padding:.76em .72em;margin:.75em 0 0}
+#result #pending{color:#ffd39d}
+#result.priceCase{gap:.4em;padding-block:2.2vh}
+#result.priceCase h3{font-size:1.2em;margin-top:.4em}
+#result .crop{max-height:15vh;margin:.52em 0 0;background-position:0 26%}
+#result.priceCase #answer strong{font-size:1.05em}
+#prices label{font-size:1em}
+#prices input{margin:0}
+#prices button{padding:.32em 0}
+#result .reviewLinks button,.caseEnd button{min-height:36px}
+#result button:disabled{cursor:default;opacity:.68}
+.wordPick{display:flex;flex-wrap:wrap;gap:.75em .55em}
+.wordPick label{font-size:1em;margin:0;display:flex;gap:.55em;align-items:center;border-radius:7px;border:1px solid #bdd9f047;padding:.7em .82em;cursor:pointer}
+.wordPick input{accent-color:var(--lime);width:1em;height:1em;margin:0}
+.wordPick label:has(:checked){background:#c7eaff0e;border-color:#b8e5ff8c}
+.caseGauge{display:grid;gap:.8em;margin-top:.7em}
+.caseGauge div{display:grid;grid-template-columns:1.2em minmax(0,1fr) 4.25em;gap:.45em;align-items:center}
+.caseGauge span{font-size:.9em;text-align:right}
+.caseGauge i{height:.6em;border-radius:2px;width:var(--extent);background:#9cd9ff}
+.caseGauge div:last-child i{background:var(--lime)}
+.caseGauge.splitUnit div:last-child i{background:repeating-linear-gradient(-60deg,#93b8cc 0 4px,transparent 4px 8px)}
+.caseLots{display:flex;justify-content:space-around;align-items:end;height:7.7em;padding-top:1em}
+.caseLots span{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:end;gap:.36em;height:100%;width:23%}
+.caseLots i{background:#a2cde9;width:65%;height:var(--height);min-height:1px;border-radius:3px 3px 0 0}
+.caseLots .hit{color:var(--lime)}
+.caseLots .hit i{background:var(--lime)}
+@media(min-width:801px){
+ #examples .workspace{grid-template-columns:minmax(0,1fr) max(26.5%,306px)}
+ #examples .tools select{min-width:13em}
+ #examples #nodes button:nth-child(4){min-height:7.3em}
+}
+@media(min-width:801px) and (max-width:1180px){
+ #examples #nodes button,#examples #nodes button:nth-child(n+5){flex-direction:column;gap:.4em;font-size:clamp(12px,1.18vw,14px);min-height:7.6em}
+ #examples #nodes button:nth-child(4){width:18%;min-height:7.6em}
+ #examples #nodes button b{font-size:1.08em}
+ #examples #nodes .mini{width:3.2em;height:3.2em}
+ #examples #nodes button:nth-child(n+5){min-height:6.2em}
+ #examples #nodes em{right:82%;bottom:104%}
+}
+@media(min-width:801px) and (max-height:765px),(min-width:801px) and (min-aspect-ratio:19/10){
+ #result{padding:1.3em 1.5vw;font-size:clamp(14px,1.83vh,21px);gap:1em}
+ #result.priceCase{gap:.25em}
+ #result .crop{max-height:10vh}
+ #result.priceCase #answer strong{padding-top:.44em}
+ #result.priceCase .caseTop span{display:none}
+ #result.priceCase h3{margin:0}
+ #result #answer p{line-height:1.5;margin:.4em 0}
+ #prices input{padding:.36em .7em}
+ #caseFields{gap:.66em}
+}
+@media(max-width:800px){
+ #flowChapters{display:none}
+ #examples #board{height:clamp(456px,57svh,550px)}
+ #examples #nodes button,#examples #nodes button:nth-child(n+5){font-size:14px;min-height:5.1em;gap:.54em}
+ #examples #nodes button:nth-child(4){width:114px}
+ #examples #nodes svg{width:1.45em;height:1.45em}
+ #examples #nodes .mini{height:4.1em}
+ #examples #nodes button b{font-size:1.12em}
+ #examples .tools select{max-width:50vw}
+ #result,.priceCase#result{padding:22px 5vw;gap:1.15em}
+ #result .crop{display:none}
+ .caseTop{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:.6em}
+ #result h3,#result.priceCase h3{margin:0}
+ #caseFields input:not([type=checkbox]),#caseFields select,#caseFields textarea{font-size:16px}
+ #examples #nodes em{bottom:102%;right:auto}
+ #caseFields .casePresets button{font-size:1em}
+ #prices{padding:0}
+ #result small{font-size:12px}
+}
+@media(max-width:360px){
+ #examples #nodes button,#examples #nodes button:nth-child(n+5){font-size:13px}
+ #examples #nodes svg{width:1.16em;height:1.16em}
+ #examples #nodes button b{font-size:1.08em}
+ #result .caseTop span{font-size:12px}
+}
+
+#examples #result .cta:hover{background:white;color:#051527}
+#result.priceCase .caseTop span{font-size:.86em}
+</style><style>/* The garment stays at the center while the operational record changes. */
+#sRecord{
+ --mist:#c1d6e8;--s-accent:var(--lime);
+ position:absolute;right:4.5%;top:46%;translate:0 -50%;width:min(25vw,470px);
+ padding:clamp(20px,2vw,40px);font-size:clamp(14px,1.04vw,21px);line-height:1.5;font-variant-numeric:tabular-nums;
+ color:#f6faff;border-top:1px solid #cfefffba;border-bottom:1px solid #83cff36b;
+ background:linear-gradient(110deg,#061626f5,#0a1d2fdd);
+ box-shadow:0 18px 52px #00132850
+}
+#sRecord.warning{--s-accent:#ffbe82}
+.recordHeader,.recordValue,.recordList>div,.recordEnd{display:flex;align-items:center;justify-content:space-between;gap:.64em}
+.recordHeader{font-size:.88em;color:var(--mist);letter-spacing:.05em}
+.recordValue{margin:.7em 0 1em}
+.recordValue strong{font-size:1.6em;font-weight:600}
+#sRecord[data-kind=price] .recordValue strong{font-family:"Segoe UI",Arial,sans-serif;font-size:2.3em;font-weight:500}
+.recordValue span{color:var(--s-accent)}
+.recordList{display:grid;margin:1.1em 0 .45em}
+.recordList>div{border-bottom:1px solid #83baea41;font-size:.96em;padding:1.08em .55em;position:relative}
+.recordList span,.recordEnd small{color:var(--mist)}
+.recordList b{font-weight:500}
+.recordList>div.recordNow{background:linear-gradient(90deg,#c5e6fc24,transparent)}
+.recordList>div.recordNow:before{content:"";width:2px;position:absolute;inset:0 auto 0 0;background:var(--s-accent);box-shadow:0 0 12px var(--s-accent)}
+.recordList>div.recordIssue b{color:#ffbf8a}
+.sopFlag{color:var(--lime);min-height:42px;display:inline-flex;align-items:center;text-align:left}
+.sopFlag:hover,.recordEnd button:hover{text-decoration:underline;text-underline-offset:.34em}
+.recordEnd{margin-top:.8em}
+.priceScale{height:.5em;border-radius:1em;background:#364656;position:relative;margin:2em 0;isolation:isolate}
+.priceScale i{position:absolute;inset:0 auto 0 0;width:var(--net);border-radius:inherit;background:var(--s-accent)}
+.priceScale b{position:absolute;left:var(--floor);top:-75%;width:2px;height:250%;background:white;box-shadow:0 1px 5px #0b2539}
+.sampleStrip{display:flex;gap:6px}
+.sampleStrip i{width:33%;aspect-ratio:1.45;border-radius:4px}
+.sampleStrip .tile2{background-position:0 78%}
+.sampleStrip .tile0{background-position:0 15%}
+.sampleStrip .tile1{background-position:100% 15%}
+#sRecord .stChoices button{white-space:nowrap;line-height:1.2}
+#sRecord .stChoices button[aria-pressed=true]{color:white}
+@media(prefers-reduced-motion:no-preference){
+ #sop.inShot:not([data-manual]) #sRecord .recordList>div{animation:recordEnter .5s cubic-bezier(.22,.66,.22,1) both}
+ #sop.inShot #sRecord .recordList>div:nth-child(2){animation-delay:.075s}
+ #sop.inShot #sRecord .recordList>div:nth-child(3){animation-delay:.15s}
+ #sop.inShot #sRecord .recordList>div:nth-child(4){animation-delay:.225s}
+ #sop.inShot:not([data-manual]) #sRecord .priceScale i{transform-origin:left;animation:recordCost .9s cubic-bezier(.24,.75,.24,1)}
+ @keyframes recordEnter{from{opacity:.55;translate:0 6px}}
+ @keyframes recordCost{from{transform:scaleX(.05)}}
+}
+@media(min-width:801px) and (max-width:1150px){
+ #sRecord{right:2.8%;width:28%;padding:1em;font-size:13px}
+ .recordList>div{padding-inline:.4em}
+ #sRecord .recordHeader{letter-spacing:0}
+ #sRecord[data-kind=price] .recordValue strong{font-size:1.75em}
+}
+@media(min-width:801px) and (min-aspect-ratio:19/10){
+ #sRecord{font-size:min(1vw,2.2cqh);padding:2.8cqh}
+}
+@media(max-width:800px){
+ #sop:not(.inspect) .sopCanvas{height:min(55cqh,93cqw);left:79%;top:25%}
+ #sop:not(.inspect):before{background:linear-gradient(90deg,#071321,transparent 97%),linear-gradient(transparent 28%,#08121d 47%)}
+ #sRecord{left:5%;right:auto;top:23.5%;padding:0;width:min(66%,360px);border:0;background:transparent;box-shadow:none;font-size:clamp(13px,1.88cqh,15px);text-shadow:0 1px 6px #03101d}
+ .recordHeader{font-size:12px}
+ .recordValue{margin:.36em 0 .6em}
+ .recordValue strong{font-size:1.4em}
+ #sRecord[data-kind=price] .recordValue strong{font-size:1.85em}
+ .recordList{margin:.6em 0 0}
+ .recordList>div{padding:.5em .5em;background:#0413208c}
+ .recordList>div.recordNow{background:linear-gradient(90deg,#1d3449,#102538a8)}
+ .recordEnd{margin:.2em 0 0}
+ #sRecord .stChoices{gap:1px;padding:3px;background:#061525cc}
+ #sRecord .stChoices button{font-size:13px;min-height:2.56em}
+ .sampleStrip i{width:min(33%,8.2cqh);aspect-ratio:1.68}
+ .priceScale{margin:1.3em 0}
+ #sop:not(.inspect) #sNote{min-height:3.1em}
+ #sOutput{padding:.65em 1em}
+}
+@media(max-width:800px) and (max-height:760px){
+ #sRecord{font-size:13px}
+ .recordList>div{padding-block:.43em}
+ #sop .sLeft{top:46.8%}
+ #sop:not(.inspect) #sNote{font-size:14px;min-height:2.8em}
+}
+@media(max-width:365px){
+ #sRecord{width:70%}
+ .recordHeader{letter-spacing:0}
+ #sop .sLeft #handoff{padding-inline:1em}
+}
+</style><style>/* A compact jump index, with the chapter order preserved in its own view. */
+#content .directoryHead{padding-block:1.25em}
+.directoryHead button{color:#c3d8eb;font-size:clamp(16px,1.45vw,23px);font-weight:bold;position:relative;min-height:42px}
+.directoryHead button[aria-pressed=true]{color:white}
+.directoryHead button[aria-pressed=true]:after{content:"";height:2px;position:absolute;bottom:-1.25rem;left:0;width:100%;background:var(--lime);box-shadow:0 1px 12px #f4ff0040}
+.directoryHead button[data-demo]{color:var(--lime);font-size:15px;font-weight:500}
+.directoryHead button:hover{color:var(--lime)}
+.directoryHead>span{margin-left:auto;margin-right:3em}
+.demoShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw;padding:26px var(--gutter) 36px}
+.demoShelf h3{color:#abc7dc;font-weight:500;letter-spacing:.06em;margin:0 0 1.1em;font-size:14px}
+.demoShelf button{display:flex;align-items:center;gap:.9em;min-height:clamp(54px,6.45vh,83px);width:100%;border-top:1px solid var(--edge);text-align:left;font-size:16px;transition:color .18s,background .18s}
+.demoShelf svg,.demoShelf small{color:#9bc2da;width:1.45em;height:1.45em}
+.demoShelf small{font:15px/1.45 ui-monospace,Consolas,monospace}
+.demoShelf button span{margin-left:auto;color:#91afc5;margin-right:.6em}
+.demoShelf button:hover,.demoShelf button:hover :is(svg,small,span){color:var(--lime)}
+.demoShelf button:hover{background:linear-gradient(90deg,#eaff000c,transparent)}
+#auto .mapRefs .labShortcut{color:var(--lime);border-color:#f5ff0055}
+/* Consistent review desks for the guided exercises. */
+dialog:has(.exerciseDesk){
+ width:min(1010px,94vw);padding:0;background:#0c1a29;color:#f3f9ff;border:1px solid #bbdff24d;
+ scrollbar-width:thin;scrollbar-color:#335369 #0a1927;overflow:auto;overscroll-behavior:contain
+}
+dialog:has(.exerciseDesk) #close{float:right;position:sticky;z-index:4;top:14px;margin:14px 14px -60px 0;background:#122538;color:white}
+.exerciseDesk{
+ --unit:clamp(24px,3.3vw,48px);--mist:#bcd0e0;--div:#b0d3ee35;--alert:#ffb675;
+ font-size:clamp(14px,1.01vw,18px);font-variant-numeric:tabular-nums;line-height:1.5
+}
+.labHeading{padding:1.65em 3.6em 1.55em var(--unit);border-bottom:1px solid var(--div);background:linear-gradient(100deg,#071423 20%,#0c1a29aa),var(--photo-studio) center 40%/cover}
+.labHeading span{font-size:.86em;color:#c7e0f4;letter-spacing:.095em}
+.exerciseDesk .labHeading h2{font-size:clamp(24px,2.1vw,35px);line-height:1.34;margin:.32em 0 0}
+.exerciseDesk .cta{font-weight:600;min-height:45px;padding:.85em 1.35em;border-radius:8px;font-size:1em}
+.exerciseDesk .cta:hover{transform:none}
+.exerciseDesk button:not(.cta):hover{color:var(--lime)}
+.exerciseDesk .stChoices button{font-size:.9em}
+.exerciseDesk .stChoices button[aria-pressed=true]{color:white}
+.pilotLayout,.trainingBody,.refundPreview{display:grid;grid-template-columns:1.5fr 1fr}
+.pilotLayout>*{padding:1.8em var(--unit) 1.55em}
+.pilotChart,.pilotControls,.refundForm{display:flex;flex-direction:column;gap:1.4em;justify-content:space-between}
+.pilotChart{background:radial-gradient(ellipse at 10% 0%,#162f43,#071625 95%)}
+.pilotLegend,.pilotLegend span,.kpiBars>div,.pilotVerdict,.pilotControls label>span,.pilotFoot,.pilotFoot>div{display:flex;align-items:center}
+.pilotLegend{gap:1.5em;color:var(--mist);font-size:.86em}
+.pilotLegend span:before{content:"";background:#78a5c6;width:10px;height:10px;margin-right:.55em}
+.pilotLegend span+span:before{background:var(--lime)}
+.kpiBars{position:relative}
+.kpiBars h3{font-size:1em;margin:0}
+.kpiBars>div{justify-content:space-between}
+.kpiBars>div:first-child{margin-bottom:.4em}
+.kpiBars>div:first-child span{font-size:.86em;color:var(--lime)}
+.kpiBars.miss>div:first-child span,.pilotVerdict.miss strong{color:var(--alert)}
+.kpiBars>div+div{position:relative;padding-right:7em;line-height:1.58;color:#bad0e3;min-height:1.58em;isolation:isolate}
+.kpiBars>div+div :is(span,b){position:absolute;right:0}
+.kpiBars>div+div span{font-size:.93em}
+.kpiBars>div+div:has(b){font-size:1em;color:white}
+.kpiBars>div+div i{height:.56em;max-width:100%;background:#78a5c6;border-radius:0 3px 3px 0;transition:width .42s cubic-bezier(.18,.74,.22,1)}
+.kpiBars>div:last-child i{background:var(--lime)}
+.kpiBars.miss>div:last-child i{background:var(--alert)}
+.kpiBars>div+div:before{content:"";display:block;position:absolute;z-index:-1;height:.55em;left:0;right:7em;background:#809dbc20}
+.pilotVerdict{border-top:1px solid var(--div);padding-top:1.15em;gap:1.2em}
+.pilotVerdict strong{font-size:1.24em;color:var(--lime);flex:none}
+.pilotVerdict span{font-size:.92em;color:#d7e7f6}
+.pilotControls{background:#12263a;border-left:1px solid var(--div)}
+.pilotControls label,.refundForm label{margin:0;font-weight:400;font-size:.94em;color:var(--mist)}
+.pilotControls label>span,.pilotFoot{justify-content:space-between}
+.pilotControls output{color:white;font-weight:bold}
+.pilotControls input[type=range]{
+ display:block;appearance:none;width:100%;height:30px;margin:.45em 0 0;padding:0;border:0;cursor:pointer;
+ accent-color:var(--lime);background:linear-gradient(90deg,var(--lime) var(--pct),#41627b var(--pct)) center/100% 4px no-repeat
+}
+.pilotControls input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:100%;background:var(--lime);box-shadow:0 0 0 5px #ecff0022}
+.pilotFoot{padding:1.25em var(--unit);border-top:1px solid var(--div);gap:.85em}
+.pilotFoot>div{gap:1.65em}
+.pilotFoot .explain,.pilotSave,.pilotFoot>span{color:var(--mist);font-size:.91em}
+.pilotFoot button{min-height:44px}
+.pilotFoot .explain{text-decoration:underline;text-underline-offset:.3em}
+.pilotBasis{background:#071727;padding:1.3em var(--unit) 1.85em;color:#bfd7e9;line-height:1.85;font-size:.9em}
+.pilotBasis strong{display:block;color:white;margin:.46em 0}
+.trainingBody{grid-template-columns:41% 59%}
+.trainingLook{position:relative;isolation:isolate;background:linear-gradient(90deg,#020b18b8,transparent),var(--photo-rooms) center top/auto 300%;overflow:hidden}
+.trainingLook:before{content:"";position:absolute;inset:0 -20% 0 12%;background:var(--photo-model) right bottom -60px/auto 106% no-repeat;z-index:-1}
+.trainingLook:after{content:"";position:absolute;inset:0;background:linear-gradient(80deg,#010c19df,transparent 57%);z-index:-1}
+.trainingLook>div{position:absolute;inset:auto auto 12% 11%;display:grid;gap:.5em;letter-spacing:.07em}
+.trainingLook strong{font:300 clamp(46px,5.3vw,80px)/1.15 'Segoe UI',sans-serif;color:var(--lime)}
+.trainingLook small{font-size:.39em;color:white}
+.trainingRows{padding:1em var(--unit)}
+.trainingRows button{display:flex;align-items:center;gap:1.1em;width:100%;padding:1.4em .25em;text-align:left}
+.trainingRows button+button{border-top:1px solid var(--div)}
+.trainingRows button>span:first-child{font:16px Consolas,monospace;color:#a3c9e1}
+.trainingRows button.done span:first-child{color:var(--lime)}
+.trainingRows strong{font-size:1.1em}
+.trainingRows p{font-size:.92em;margin:.4em 0 0;line-height:1.55;color:var(--mist)}
+.trainingRows button>span:last-child{margin-left:auto;font-size:1.2em}
+
+.refundPath{display:flex;justify-content:space-between;padding:1.5em var(--unit);background:#081726;gap:.7em}
+.refundPath span{display:flex;align-items:center;gap:.7em;font-size:.94em;color:var(--mist)}
+.refundPath span:not(:last-child){flex:1}
+.refundPath span:not(:last-child):after{content:"";display:block;flex:1;background:#456379;height:1px}
+.refundPath i{width:2.25em;height:2.25em;border-radius:50%;display:grid;place-content:center;font-style:normal;background:#193044;color:#a7cde2;border:1px solid #668aa2}
+.refundPath .live,.refundPath .done i{color:var(--lime)}
+.refundPath .done:after{background:var(--lime)!important;opacity:.6}
+.refundPath .live i{background:var(--lime);color:#07131c;font-weight:600;border-color:var(--lime);box-shadow:0 0 22px #edff0033}
+.refundPreview{grid-template-columns:1fr 1fr;gap:var(--unit);padding:1.8em var(--unit)}
+.orderStrip{padding:0 1.65em 1.15em;border:1px solid var(--div);background:linear-gradient(130deg,#1b344b,#102334);border-radius:12px}
+.orderStrip>div{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.83em 0}
+.orderStrip>div+div{border-top:1px solid var(--div)}
+.orderStrip .orderFace{justify-content:start;padding:1.2em 0}
+.orderFace i{width:5.65em;height:5.65em;background-size:cover;border-radius:7px}
+.orderFace strong{font-size:1.15em}
+.orderStrip span{color:var(--mist);font-size:.92em}
+.orderFace span{display:block;margin-top:.56em}
+.orderStrip b{font-weight:500}
+.orderStrip .refLimit{padding-bottom:0}
+.orderStrip .refLimit strong{font:400 2.15em 'Segoe UI',Arial,sans-serif}
+.refundForm{gap:1.12em}
+#refundAmount{display:block;width:100%;padding:.65em .8em;border:1px solid #82a9c966;color:white;background:#061320;font-size:1.12em;margin-top:.5em}
+#refundAmount:disabled{opacity:.6}
+.refundOutcome b{color:var(--lime);font-size:1.12em}
+.refundOutcome.miss b{color:var(--alert)}
+.refundOutcome p{color:var(--mist);font-size:.92em;margin:.4em 0 0;line-height:1.6;min-height:3.2em}
+.refundLab .studioLink{flex-shrink:0}
+@media(max-width:880px){
+ .pilotLayout{grid-template-columns:1.25fr 1fr}
+ .pilotControls,.pilotChart{padding:1.6em 1.25em}
+ .pilotVerdict{gap:.75em;flex-wrap:wrap}
+ .exerciseDesk .pilotVerdict strong{font-size:1.05em}
+}
+@media(max-width:720px){
+ #content .directoryHead{gap:1em;padding:12px 50px 12px 18px}
+ #content .directoryHead span{display:none}
+ .directoryHead button[aria-pressed=true]:after{bottom:-12px}
+ .directoryHead button[data-demo]{font-size:13px;font-weight:500}
+ .demoShelf{grid-template-columns:1fr;gap:1.45em}
+ .demoShelf>div{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+ .demoShelf button{font-size:14px;gap:.5em;min-height:48px}
+ .demoShelf h3{grid-column:1/-1;margin-bottom:.65em}
+ .demoShelf button span{display:none}
+ .exerciseDesk{--unit:5vw}
+ .labHeading{padding-block:1.25em}
+ .labHeading span{letter-spacing:.04em;font-size:12px}
+ .exerciseDesk .labHeading h2{font-size:clamp(19px,5.45vw,24px)}
+ .pilotLayout,.trainingBody,.refundPreview{grid-template-columns:1fr}
+ .pilotChart{display:grid;grid-template-columns:100%;gap:.82em;padding:1.25em var(--unit)}
+ .pilotLegend{justify-content:flex-end}
+ .kpiBars{font-size:13px}
+ .kpiBars>div:first-child{margin-bottom:.1em}
+ .pilotVerdict{padding-top:.85em}
+ .pilotControls{display:grid;grid-template-columns:1fr 1fr;gap:1em .95em;padding:1em var(--unit);border:0}
+ .pilotControls label>span{align-items:start;flex-direction:column;gap:.16em}
+ .pilotControls .stChoices{grid-column:1/-1}
+ .pilotControls input[type=range]{margin:0;height:33px}
+ .pilotFoot{flex-wrap:wrap;gap:.45em;padding:.92em var(--unit)}
+ .pilotFoot>div{gap:.85em}
+ .pilotFoot .cta{padding:.78em .85em}
+ .trainingRows{padding-block:0}
+ .trainingLook{height:142px;background-size:cover,100% 300%}
+ .trainingLook:before{background-position:right 14% top 6%;background-size:auto 200%;inset:0}
+ .trainingLook>div{left:7%;gap:.2em}
+ .trainingRows button{padding:1.15em 0;gap:.86em}
+ .trainingRows strong{font-size:1em}
+ .training .pilotFoot .cta{width:100%;margin-top:.55em}
+ .refundPath{padding:1.1em var(--unit)}
+ .refundPath span{flex-direction:column;font-size:12px;gap:.48em}
+ .refundPath span:not(:last-child){flex:none}
+ .refundPath span:after{display:none!important}
+ .refundPreview{padding:1em var(--unit);gap:1.1em}
+ .orderStrip{padding:0 1em .7em}
+ .orderStrip>div{padding:.42em 0}
+ .orderStrip .orderFace{padding:.7em 0}
+ .orderFace i{height:4.2em;width:4.2em}
+ .orderStrip .refLimit strong{font-size:1.7em}
+ .refundForm{gap:.82em}
+ .refundOutcome p{min-height:0}
+ #refundAmount{font-size:16px}
+}
+@media(max-width:380px){
+ #content .directoryHead{gap:.6em;padding-left:14px;padding-right:45px}
+ .directoryHead button{font-size:14px}
+ .directoryHead button[data-demo]{font-size:12px}
+ .demoShelf{padding-inline:15px}
+ .demoShelf button{font-size:13px}
+ .pilotFoot{font-size:13px}
+ .exerciseDesk .labHeading h2{font-size:18px}
+}
+@media(max-height:760px) and (min-width:721px){
+ .pilotChart,.pilotControls{padding-block:1.3em;gap:1em}
+ .labHeading{padding-block:1.2em}
+ .pilotFoot{padding-block:1em}
+}
+
+#cases li{display:flex;align-items:center}
+#cases li:before{flex:none}
+#cases li button{color:#dbeaff;display:block;text-align:left;line-height:1.6;padding:.24em 0;text-decoration:underline;text-decoration-color:#9cc5df65;text-underline-offset:.29em;font-size:inherit}
+#cases li button:hover{color:var(--lime)}
+#cases .auResult>div button{min-height:40px}
+
+@media(max-width:720px){
+ #searchCase .auResult ul{gap:0}
+ #searchCase .auResult li{min-height:36px}
+ .refundLab .pilotFoot{padding-block:.6em}
+ .refundLab .pilotFoot .studioLink{min-height:36px}
+ .refundLab .pilotFoot>span{display:none}
+}
+
+/* Flat-pattern studio: versioned changes to an illustration, never to the sample. */
+.draftLayout{display:grid;grid-template-columns:60% 40%;background:#091827}
+.sampleView{align-self:center;font-size:0}
+.sampleView svg{display:block;width:100%;max-height:64svh}
+.sampleColor{display:flex;gap:1em;justify-content:space-between}
+.sampleColor button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.6em;padding:.4em;flex:1;color:var(--mist);font-size:.94em}
+.sampleColor i{display:block;width:2.46em;height:2.46em;border-radius:50%;border:1px solid #c9dfee73;background:linear-gradient(134deg,#ffffff70,transparent 45%,#0004),var(--color)}
+.sampleColor [aria-pressed=true]{color:white}
+.sampleColor [aria-pressed=true] i{outline:2px solid var(--lime);outline-offset:4px}
+.specDelta{font-size:.92em;line-height:1.65;color:#ddf3ff;min-height:3.3em}
+.sampleRoom .pilotControls{padding:1.8em var(--unit);gap:1em}
+.sampleRoom .pilotFoot{padding-block:.8em}
+.sampleRoom .pilotFoot button:disabled{color:#99afbf;cursor:default}
+@media(max-height:800px) and (min-width:721px){
+ .sampleRoom .pilotControls{gap:.72em;padding:1.2em 2em}
+ .sampleRoom .pilotFoot{padding-block:.5em}
+}
+@media(max-width:720px){
+ .draftLayout{grid-template-columns:1fr}
+ .sampleRoom .pilotControls{padding:1em var(--unit);gap:.85em}
+ .sampleRoom .sampleColor{grid-column:1/-1}
+ .sampleRoom .sampleColor button{flex-direction:row;font-size:13px;gap:1em}
+ .sampleColor i{width:1.8em;height:1.8em}
+ .sampleRoom .specDelta{grid-column:1/-1;min-height:0}
+ .sampleRoom .pilotControls .cta{grid-column:1/-1}
+ .sampleRoom .pilotControls label>span{flex-direction:row;font-size:13px}
+ .sampleView svg{max-height:42svh}
+ .sampleRoom .pilotFoot{font-size:12px;flex-wrap:nowrap}
+ .sampleRoom .pilotFoot button{flex:none}
+}
+
+/* Shared dark review surface for confirmations, source notes and approvals. */
+dialog:not(#searchCase):not(:has(.exerciseDesk,.library,.mapGuide,.opDirectory)){
+ border:1px solid #bddbf33d;
+ color:#f3f8ff;background:linear-gradient(145deg,#182e44,#0a1827 77%);
+ padding:clamp(32px,3.2vw,56px);scrollbar-color:#4b6781 #102236;
+}
+dialog:not(#searchCase):not(:has(.exerciseDesk,.library,.mapGuide,.opDirectory)) #content>h2{font-size:clamp(23px,2.15vw,34px);line-height:1.42;letter-spacing:0;margin-right:.8em}
+dialog #content>.eyebrow{color:var(--lime);font-size:14px;margin-bottom:1.4em}
+dialog #content>p{color:#cce1f3;line-height:1.75}
+dialog #content>.cta{margin-top:.65em;border-radius:9px;font-size:16px}
+#content:has(#previews)>h2{margin-bottom:0}
+dialog:has(#previews){width:min(720px,94vw)}
+#previews button{background:#000c1857;border-color:#c3dcf336}
+#previews button:is(:focus-visible,:hover){color:var(--lime);border-color:currentColor}
+.briefGrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--unit);padding:1.65em var(--unit)}
+.briefForm{display:flex;flex-direction:column;gap:1.1em}
+.briefForm label{margin:0;color:var(--mist)}
+.briefForm textarea{resize:vertical}
+#need::placeholder{color:#9cb7cb}
+.briefPage{
+ display:flex;flex-direction:column;padding:2em 1.8em;min-width:0;border-top:2px solid #bdf3ff;
+ background:linear-gradient(115deg,#0d2439f5,#122e49b5),var(--photo-factory) center/cover
+}
+.briefPage span{font-size:.88em;letter-spacing:.075em;color:#b7d9f0}
+.briefPage h3{font-size:1.35em;margin:.85em 0 0}
+.briefPage p{overflow-wrap:anywhere;white-space:pre-wrap;min-height:5.6em;font-size:.97em;line-height:1.7;color:#d5e5f1}
+.briefPage span:nth-last-child(2){margin-top:auto;padding-top:1.3em;border-top:1px solid var(--div)}
+.briefPage strong{font-weight:500;margin-top:.45em}
+.briefLab #feedback{line-height:1.6}
+@media(max-width:720px){
+ .briefGrid{display:block;padding:1.1em var(--unit)}
+ .briefForm{display:grid;grid-template-columns:1fr 1fr;gap:1em .7em}
+ .briefForm label{min-width:0}
+ .briefForm label:last-child{grid-column:1/-1}
+ .briefForm select{padding:10px 3px}
+ #need{height:8em}
+ .briefPage{padding:1em;margin-top:1.2em}
+ .briefPage h3{font-size:1.12em;margin-top:.4em}
+ .briefPage p{min-height:0;margin:.7em 0}
+ .briefPage span:nth-last-child(2){padding-top:.75em}
+ .briefLab .pilotFoot{padding-block:.7em}
+ .briefLab .pilotFoot>div{justify-content:space-between;width:100%}
+}
+@media(max-width:385px){
+ .briefForm{grid-template-columns:100%}
+}
 </style>
 <header>
  <a class="logo" href="#home"><b>曼斯塔</b> <span>x</span> MNGATA</a>
@@ -2678,6 +3569,7 @@ body:has(.noScript) #home{background:radial-gradient(ellipse at 50% 28%,#224964,
  <div id="parts"></div><div id="sOutput"><span>交付物</span><strong></strong></div><p id="sNote"></p>
  <button class="cta" id="handoff"></button><button id="sDetails">查看标准 ↗</button>
  </div>
+ <aside id="sRecord" hidden aria-label="当前单据"></aside>
  <div id="steps" class="scrub"></div>
 </section>
 <section id="bench" class="screen">
@@ -2704,8 +3596,9 @@ body:has(.noScript) #home{background:radial-gradient(ellipse at 50% 28%,#224964,
 <section id="examples" class="screen">
 <div class="tools"><strong><a href="#swim">协作泳道</a>　/　<select id="workflow" data-tour-start aria-label="业务工作流"></select></strong><div><button id="run" data-tour-start>▶ 运行演示</button><button id="restart" data-tour-start aria-label="重播">↻</button></div></div>
 <div class="workspace"><div id="network">
+<div id="flowChapters" aria-hidden="true"><span>01　读取输入</span><span>02　计算匹配</span><span>03　条件判断</span><span>04　分支处理</span></div>
 <div id="board"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
-<div class="runFoot"><span id="status" role="status"></span><input type="range" min="0" max="100" value="100" id="seek" aria-label="运行进度"></div>
+<div class="runFoot"><span id="status" role="status"></span><input type="range" min="0" max="100" value="100" id="seek" data-tour-start aria-label="运行进度"></div>
 </div><aside id="result"></aside></div>
 </section>
 <div hidden id="resources"><div class="library"><details><summary>一日通识课</summary><h3>一日通识课《AI 开启企业新篇章》</h3><table><thead><tr><th>时间</th><th>课程内容</th></tr></thead><tbody><tr><td data-label="时间">10:00–11:00</td><td data-label="课程内容">服装品牌案例拆解与上新流程演练</td></tr><tr><td data-label="时间">11:00–12:00</td><td data-label="课程内容">AI 如何重塑企业全流程</td></tr><tr><td data-label="时间">12:00–13:00</td><td data-label="课程内容">午休</td></tr><tr><td data-label="时间">13:00–13:30</td><td data-label="课程内容">商品部门的消费者洞察、企划与商品运营</td></tr><tr><td data-label="时间">13:30–14:30</td><td data-label="课程内容">货架电商、直播电商、跨境电商与线下零售</td></tr><tr><td data-label="时间">14:30–15:00</td><td data-label="课程内容">视觉部门的模特、平面、创意与短视频应用</td></tr><tr><td data-label="时间">15:00–15:30</td><td data-label="课程内容">客服、供应链、物流、财务与人力资源应用</td></tr><tr><td data-label="时间">15:30–16:00</td><td data-label="课程内容">用脱敏订单演示 OpenClaw 查询任务，设置只读权限和人工确认步骤</td></tr><tr><td data-label="时间">16:00–16:30</td><td data-label="课程内容">用商品资料限定回答范围，练习指定输出字段、核对来源和处理缺失信息</td></tr><tr><td data-label="时间">16:30–17:30</td><td data-label="课程内容">组织保障，包括组织架构、激励体系、人才培养与文化建设</td></tr><tr><td data-label="时间">17:30–18:00</td><td data-label="课程内容">课程总结与答疑</td></tr></tbody></table></details><details><summary>三项实训 · 改款、视觉制作与客服</summary><h3>实训一 · 从畅销外套到新款设计</h3><p>1. <b>确定季度方向</b>。商品企划划分绒感、羊毛、棉服羽绒三个群组。<br>2. <b>合并三类分析</b>。智能体分析流行场景、面料与流行特征，设计团队对照本品牌畅销款和授权样本中的热门款，归纳外套的共同特征。<br>3. <b>从原爆款分两路改款</b>。<br>   - 延续畅销设计，开发长款撞色薄棉服及棉服延伸款。<br>   - 尝试新廓形，开发可拆卸毛领的 O 型短款夹克，或 H 型短款哈灵顿夹克。<br>4. <b>配齐颜色并展示搭配</b>。以 O 型毛领外套为例，保留短款廓形、毛领和牛角扣，分别制作棕色、灰色和格纹方案，再与样衣对照。</p><h3>实训二 · 从商品素材到宣传内容</h3><table><thead><tr><th>任务</th><th>输入与处理</th><th>输出示例</th></tr></thead><tbody><tr><td data-label="任务">服装展示</td><td data-label="输入与处理">用授权模特图和商品实拍图生成试穿示意，核对版型和图案</td><td data-label="输出示例">童装上身图、滑雪服换装图、不同模特的同款展示</td></tr><tr><td data-label="任务">平面设计</td><td data-label="输入与处理">将平铺商品转为立体展示，结合营销主题排版</td><td data-label="输出示例">羽绒服立体效果图、促销海报及营销素材</td></tr><tr><td data-label="任务">家居拍摄</td><td data-label="输入与处理">为单品生成场景或人物，转换角度，统一打光与背景</td><td data-label="输出示例">扶手椅、柜子和加湿器场景图，沙发多角度图，清洁电器合成图</td></tr><tr><td data-label="任务">创意拍摄</td><td data-label="输入与处理">结合使用环境设计画面</td><td data-label="输出示例">雪山滑雪视觉海报、溪流中的童鞋创意图</td></tr><tr><td data-label="任务">短视频与直播</td><td data-label="输入与处理">用产品和人物素材组织讲解与演示</td><td data-label="输出示例">模特导购视频、品牌形象宣传视频、数字人直播</td></tr></tbody></table><h3>实训三 · 客服如何跟随顾客的购买进程</h3><p>目标是让顾客获得更合适的服务，让客服掌握更多处理方法，同时提高企业服务效率。</p><table><thead><tr><th>顾客阶段</th><th>AI 辅助任务</th></tr></thead><tbody><tr><td data-label="顾客阶段">1. 用户种草</td><td data-label="AI 辅助任务">写服务话术、制作海报、写商品介绍、生成试衣图</td></tr><tr><td data-label="顾客阶段">2. 浏览咨询</td><td data-label="AI 辅助任务">个性化推荐商品、标记需要人工跟进的咨询、介绍面料、说明尺码</td></tr><tr><td data-label="顾客阶段">3. 下单付款</td><td data-label="AI 辅助任务">读取结算页试算结果，解释优惠条件，比较商品并提供翻译</td></tr><tr><td data-label="顾客阶段">4. 物流运输</td><td data-label="AI 辅助任务">校验地址、提供天气预警、给出洗护建议、撰写评价回复</td></tr><tr><td data-label="顾客阶段">5. 售后退换</td><td data-label="AI 辅助任务">安抚情绪、辅助处理投诉、按售后政策草拟方案，标注退货图片疑点并交人工核实</td></tr><tr><td data-label="顾客阶段">6. 再次复购</td><td data-label="AI 辅助任务">根据顾客授权和订阅偏好提供搭配建议，发送前检查退订状态与触达频次</td></tr></tbody></table><p>客服管理团队还可以将 AI 用于四类内部工作。</p><p>- <b>招聘与培训</b>包括客服面试、模拟顾客对话、制作课件和出试题。<br>- <b>知识管理</b>包括建立知识库、分类语料和挖掘服务案例。<br>- <b>质量管理</b>包括服务质检与数据分析。<br>- <b>团队协作</b>包括服务规划、会议记录和创新建议。</p><p>例如，顾客问“这件外套洗过还能退吗？”时，客服助手先查对应店铺和订单适用的退换条款，向客服展示条款出处和生效日期。条款冲突、订单信息不全或涉及例外赔付时，转交人工处理。</p></details></div><div class="library light"><details><summary>一款外套的跨部门交接清单</summary><table><thead><tr><th>环节</th><th>团队怎样使用 AI</th><th>交给下一岗位的成果</th></tr></thead><tbody><tr><td data-label="环节">选款</td><td data-label="团队怎样使用 AI">商品团队结合销量、退货原因与顾客评价，找出值得保留的设计和需要改进的细节</td><td data-label="交给下一岗位的成果">附数据依据的改款建议</td></tr><tr><td data-label="环节">设计</td><td data-label="团队怎样使用 AI">设计师生成不同廓形和配色的草图，打样后确认面料、尺寸和工艺</td><td data-label="交给下一岗位的成果">样衣实拍图与确认版规格表</td></tr><tr><td data-label="环节">上新</td><td data-label="团队怎样使用 AI">视觉团队制作场景图和短视频，运营核对详情页参数、活动价和库存</td><td data-label="交给下一岗位的成果">经审核的商品页面与活动配置</td></tr><tr><td data-label="环节">售后</td><td data-label="团队怎样使用 AI">客服查阅对应款号的尺码表和订单适用的退换条款，归纳顾客反复提到的问题</td><td data-label="交给下一岗位的成果">有原始咨询记录可查的问题清单</td></tr><tr><td data-label="环节">下一轮企划</td><td data-label="团队怎样使用 AI">商品团队按尺码对照销量和退货率，抽查退货原因</td><td data-label="交给下一岗位的成果">调整版型、补充尺码说明或维持现款的决定</td></tr></tbody></table></details><details><summary>合作交付物、团队与项目记录</summary><table><thead><tr><th>企业需求</th><th>服务方式</th><th>可约定的交付物</th></tr></thead><tbody><tr><td data-label="企业需求">找出值得投入的项目</td><td data-label="服务方式">管理层访谈、岗位调研与流程诊断</td><td data-label="可约定的交付物">按业务价值和实施难度排序的场景清单、试点计划</td></tr><tr><td data-label="企业需求">让员工能独立完成任务</td><td data-label="服务方式">公开课、企业内训与驻场辅导</td><td data-label="可约定的交付物">岗位练习、操作手册、验收样例</td></tr><tr><td data-label="企业需求">提高素材产量并保持商品真实</td><td data-label="服务方式">商品图、详情页与短视频制作</td><td data-label="可约定的交付物">经核对的成品、渠道尺寸版本和修改记录</td></tr><tr><td data-label="企业需求">减少跨系统录入和核对</td><td data-label="服务方式">工作台搭建、系统集成与自动化开发</td><td data-label="可约定的交付物">可运行的工作流、权限清单、异常处理和交接说明</td></tr></tbody></table><h3>团队经验</h3><p>- <b>业务团队</b>覆盖商品、运营、视觉、客服、供应链和组织管理。据公司介绍，团队有 10 余位一线专家，具备 10 年以上百亿级品牌运营经验和 3 年以上 AI 项目经验。<br>- <b>技术团队</b>包括负责跨系统流程开发与维护的自动化工程师，以及负责图片、短视频和 ComfyUI 工作流的生成式 AI 专家。<br>- <b>实施团队</b>曾协助多个行业的客户推进转型，围绕项目管理、组织建设、人才引入和技术基础设施提供方案，兼顾实施成本与业务收益。</p><h3>2025 年项目记录</h3><p>据曼加塔 2025 年项目汇总，当年陪跑 <b>10 个品牌</b>，披露的累计成果为回款增收 3 亿以上、成本降低 3,000 万以上，另报告效率提升 20% 以上。</p><p>该汇总未注明金额币种、比较基期、提效指标的计算方式及各项措施的独立贡献。新项目按双方确认的基线验收，历史数字不作为收益承诺。</p></details><details><summary>试点验收 · 成本、速度和质量</summary><p><b>先选一项任务。</b> 例如，运营团队每周要为新款制作详情页。先记录从资料齐备到审核通过的耗时、返工原因和投入成本，再选取覆盖常规款、多规格款和资料缺失款的样本。</p><p><b>再比较两种流程。</b> 用相同商品资料分别走现有流程和 AI 辅助流程，由审核人员按同一标准打分。将调试样本和最终验收样本分开，避免只在练习过的商品上表现良好。</p><table><thead><tr><th>要回答的问题</th><th>建议指标</th><th>计算方法</th></tr></thead><tbody><tr><td data-label="要回答的问题">上新是否更快</td><td data-label="建议指标">单款交付耗时中位数</td><td data-label="计算方法">每款从资料齐备到审核通过的时长，包含等待与返工</td></tr><tr><td data-label="要回答的问题">质量是否稳定</td><td data-label="建议指标">首次审核通过率</td><td data-label="计算方法">首次通过的款数 ÷ 提交审核的总款数</td></tr><tr><td data-label="要回答的问题">每款是否更省钱</td><td data-label="建议指标">每款合格详情页成本</td><td data-label="计算方法">人工制作与复核、返工、模型调用和分摊的软件费用合计 ÷ 合格款数</td></tr><tr><td data-label="要回答的问题">是否出现关键错误</td><td data-label="建议指标">错误类型与涉及款数</td><td data-label="计算方法">分别记录价格、成分、规格等错误，区分审核时拦截和发布后发现</td></tr></tbody></table><p><b>最后决定推广范围。</b> 启动前约定目标值和暂停条件。试点期间每周复盘失败样本，达标后按店铺分批上线，指定维护负责人。若要判断销售影响，可在同一时期对可比流量做分组测试，同时观察转化率、毛利和退货率。</p></details><details><summary>系统接入、权限和执行回查</summary><p>以下是建议的实施架构。企业可以先用只读数据生成草稿或异常清单，等业务人员验证结果后，再逐项开放写入权限。</p><table><thead><tr><th>环节</th><th>推荐做法</th><th>出错时怎么办</th></tr></thead><tbody><tr><td data-label="环节">接入数据</td><td data-label="推荐做法">优先用官方接口（API）接收变更通知，定期对账补漏。缺少接口且平台允许时，才用机器人流程自动化（RPA）操作页面</td><td data-label="出错时怎么办">数据过期、页面变化或授权失效时暂停相关任务并通知负责人</td></tr><tr><td data-label="环节">查询资料</td><td data-label="推荐做法">价格、库存、订单状态实时查业务系统。售后政策按店铺、适用日期和访问权限检索，保留出处</td><td data-label="出错时怎么办">查不到有效资料时标记待核实，转人工处理</td></tr><tr><td data-label="环节">分析与生成</td><td data-label="推荐做法">程序计算金额和库存，AI 提取属性、归纳反馈或生成草稿。只传入任务所需字段，隐去无关个人信息</td><td data-label="出错时怎么办">校验字段、单位和来源，缺少依据的内容不进入发布稿</td></tr><tr><td data-label="环节">审核与执行</td><td data-label="推荐做法">由业务系统校验权限、审批范围和当前数据版本，再执行改价、退款或发布</td><td data-label="出错时怎么办">审批过期、数据变化或相关对象被冻结时停止执行，交负责人复核</td></tr><tr><td data-label="环节">监控与维护</td><td data-label="推荐做法">记录业务单号、操作人、审批记录、模型和工作流版本、执行回执</td><td data-label="出错时怎么办">更新前回归测试，异常时停用新版本，核对已执行的业务操作</td></tr></tbody></table><h3>活动改价怎样避免重复提交</h3><p>运营先查看各规格的原价、拟改价、叠加优惠后的到手价和异常清单。审批绑定店铺、活动、商品规格和具体价格。提交时，优先用平台支持的版本校验防止覆盖他人的改动。平台无法保证并发安全时，保留人工确认步骤。</p><p>同一次改价的重试沿用原业务单号。平台支持幂等键时，用它避免重复执行。请求超时后先查平台回执与当前配置，结果不明时暂停并转人工核对。已生效的改价如需撤回，另行审批并核对恢复结果。</p></details><details><summary>商品图、详情页与短视频审核</summary><h3>商品图怎样保留真实细节</h3><p>优先保留实拍商品主体，只生成需要变化的区域。可用 Nano Banana 3 分离图层、导出透明背景商品图，再用设计模板排版。先用预览图确认构图，定稿后按渠道尺寸导出。</p><table><thead><tr><th>任务</th><th>制作方法</th><th>交付前检查</th></tr></thead><tbody><tr><td data-label="任务">两位模特同框</td><td data-label="制作方法">使用获授权的两张模特图，先确定庭院中两人看向团扇的构图，再局部调整视线、遮挡和光影</td><td data-label="交付前检查">对照原图逐件检查领型、纽扣、印花、颜色和手部细节</td></tr><tr><td data-label="任务">客厅更换沙发</td><td data-label="制作方法">保留原场景，遮罩原沙发区域，合成角度匹配的商品实拍图，补齐地面阴影</td><td data-label="交付前检查">按实物尺寸核对比例、扶手方向和座位数，缺少对应角度时补拍</td></tr></tbody></table><h3>详情页文案如何核实</h3><p>1. <b>按货号汇集资料</b>。读取商品主档、规格表、吊牌和适用的检测报告。图片用于识别可见设计，面料成分、产地和性能指标须有资料支持。<br>2. <b>整理商品事实</b>。按字段记录属性值、单位、来源和适用款号。资料缺失或冲突时标为待核实，交商品负责人处理。<br>3. <b>生成文案初稿</b>。让多模态模型根据已确认字段撰写标题、卖点和分屏文案，每条卖点附内部核对依据。<br>4. <b>检查并发布</b>。程序逐项比对数字、单位和规格，编辑审核图片与宣传表述。通过后导出 Markdown 或写入店铺草稿，保留审核版本，由授权人员发布。</p><p>例如，童装羽绒服的吊牌若标明“绒子含量 90%”，详情页可沿用这个字段。若只有雪地白鹅插画，就不能据此写出鹅绒产地或清洁度。缺少依据时，可先展示已核实的颜色、门襟和口袋设计。</p><h3>短视频怎样从样片走到成片</h3><p>以外套展示为例，先用实拍素材确定正面、侧面和领口特写，再用 Seedance 2.6 的参考视频、编辑和延长功能调整镜头衔接。逐镜对照样衣，检查拉链、口袋位置和面料纹理。细节失真时换回实拍镜头。发布前核对人物、音乐和素材授权，按渠道要求完成标识。</p></details><details><summary>技术选型参考</summary><p>以下为 2026 年 12 月核对的示例工具。实际选型应使用企业自己的样本，对比任务通过率、响应时间、单次合格交付成本和数据处理要求。</p><p>- <a href="https://ai.google.dev/gemini-api/docs/image-generation" target="_blank" rel="noopener">Google 图片生成文档</a>介绍 Nano Banana 3 的透明背景、对象分割和图层拆分功能。<br>- <a href="https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh" target="_blank" rel="noopener">火山方舟 Seedance 系列教程</a>介绍 Seedance 2.6 的参考生成、视频编辑、延长与 API 调用。<br>- <a href="https://platform.openai.com/docs/overview" target="_blank" rel="noopener">OpenAI 开发文档</a>提供结构化输出与工具调用的实现参考。</p></details></div></div>
@@ -2989,24 +3882,57 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 // Preserve an unfinished brief only until this page is reloaded.
 const briefDraft={}
 function brief(){
- const brand=$('header .logo').textContent.trim()
- popup('<h2>准备咨询需求</h2><p>草稿保留到刷新页面为止，内容仅在本机处理，不会自动发送。</p><label>业务环节<select id="stage"><option value="">请选择业务环节</option>'+['商品企划','研发打版','采购与排产','渠道上新','品质与售后','库存与补货','成本与利润','组织协同'].map(a=>'<option>'+a+'</option>').join('')+'</select></label><label>想改善的工作<textarea id="need" placeholder="例如，每周上新 30 款，尺码表需要重复录入"></textarea></label><label>优先目标<select id="goal"><option>降低差错率</option><option>缩短交付时间</option><option>降低单款成本</option><option>提高正价售罄率</option><option>改善贡献利润</option><option>减少库存资金占用</option><option>提升准时交付率</option></select></label><button class="cta" id="copy">复制简报</button>　<button class="under" id="save">下载 TXT ↓</button><p id="feedback" role="status"></p>')
+ const brand='曼斯塔 x MNGATA'
+ const stages=[
+  ['商品企划','首单尺码分配依靠人工合表，缺少每个规格的动销依据。','分码售罄率、缺货天数'],
+  ['研发打版','版房调整过领高，运营还在使用上个版本的规格表。','样衣版本差异、打样返工次数'],
+  ['采购与排产','插入急单后，需要手动重排原有订单，交期难以确认。','按期交付率、外协成本'],
+  ['渠道上新','每周上新 30 款，规格表需要重复录入，成分和图片容易错配。','首稿通过率、每款合格成本'],
+  ['品质与售后','退换记录缺少生产批次，需要人工追查相同尺码的集中反馈。','问题定位用时、复检合格率'],
+  ['库存与补货','追单前反复对照店铺销量、交期与仓库可售库存。','分码缺货率、库存周转天数'],
+  ['成本与利润','优惠叠加后难以及时复核每款的实际贡献。','单款贡献、低于底价的规格数'],
+  ['组织协同','同一笔交接要重复登记，异常处理缺少明确的接手人。','平均交接耗时、待办逾期率']
+ ]
+ const goals=['降低差错率','缩短交付时间','降低单款成本','提高正价售罄率','改善贡献利润','减少库存资金占用','提升准时交付率']
+ const options=names=>names.map(v=>'<option>'+v+'</option>').join('')
+ popup(`<div class="exerciseDesk briefLab">
+  <div class="labHeading"><div><span>${brand}　/　咨询需求</span><h2>把一个具体问题带来。</h2></div></div>
+  <div class="briefGrid">
+   <div class="briefForm">
+    <label>业务环节<select id="stage"><option value="">请选择业务环节</option>${options(stages.map(row=>row[0]))}</select></label>
+    <label>优先目标<select id="goal">${options(goals)}</select></label>
+    <label>想改善的工作<textarea id="need" maxlength="500" rows="5"></textarea></label>
+   </div>
+   <div class="briefPage"><span>咨询简报　/　预览</span><h3></h3><p></p><span>建议先核对</span><strong></strong></div>
+  </div>
+  <div class="pilotFoot"><span id="feedback" role="status"></span><div><button class="pilotSave" id="save">下载 TXT ↓</button><button class="cta" id="copy">复制简报</button></div></div>
+ </div>`)
+ dialog.scrollTop=0
+ const feedback=$('#feedback')
+ const row=()=>stages[$('#stage').selectedIndex-1]
+ const privacy='仅在本页保留，刷新后清空。不会自动发送。'
+ const update=()=>{
+  const selected=row()
+  $('#need').placeholder='例如，'+(selected||stages[3])[1]
+  $('.briefPage h3').textContent=($('#stage').value||'待选环节')+' · '+$('#goal').value
+  $('.briefPage p').textContent=$('#need').value.trim()||'在「想改善的工作」里写下当前做法、工作量和遇到的困难。'
+  $('.briefPage strong').textContent=selected?selected[2]:'样本范围、耗时和返工原因'
+  feedback.textContent=privacy
+ }
  for(const field of ['stage','need','goal']){
   const el=$('#'+field)
   if(field in briefDraft)el.value=briefDraft[field]
-  el.oninput=()=>{
-   briefDraft[field]=el.value
-   $('#feedback').textContent=''
-  }
+  el.oninput=()=>{briefDraft[field]=el.value;update()}
  }
- const report=()=>[brand+'｜试点咨询需求','业务环节　'+($('#stage').value||'待沟通'),'工作现状　'+($('#need').value.trim()||'待沟通'),'优先目标　'+$('#goal').value,'希望共同确定样本范围、当前基线与验收标准。'].join('\n')
- const feedback=$('#feedback')
- $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());feedback.textContent='简报已复制，尚未发送。'}catch{feedback.textContent='当前浏览器无法复制，请下载 TXT。'}}
+ update()
+ const report=()=>[brand+'｜试点咨询需求','业务环节　'+($('#stage').value||'待沟通'),'工作现状　'+($('#need').value.trim()||'待沟通'),'优先目标　'+$('#goal').value,'建议先核对　'+$('.briefPage strong').textContent,'希望共同确定样本范围、当前基线与验收标准。'].join('\n')
+ $('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(report());feedback.textContent='简报已复制，尚未发送。'}
+  catch{feedback.textContent='当前浏览器无法复制，请下载 TXT。'}
+ }
  $('#save').onclick=()=>{
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob(['\ufeff',report()],{type:'text/plain;charset=utf-8'}))
-  a.download=brand+'-咨询需求.txt';a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  Studio.download(brand+'-咨询需求.txt',report())
+  feedback.textContent='已生成本地简报，尚未发送。'
  }
 }
 $('#brief').onclick=brief
@@ -3166,7 +4092,7 @@ function paint(el,src){
  weave($('#contact'))
 })()
 </script><script>const courseColumns=[["工具 · 一线办公人员", "用 API 同步订单，缺少接口时用 RPA 补录", "用 OpenClaw 查询报表，用 Codex 编写和测试对账脚本", "多维表去重、状态更新与异常通知", "结构化输出与错误样本测试", "用 Midjourney 探索视觉风格", "用 Nano Banana 3 分离商品与背景、导出透明素材", "用 ComfyUI 批量出图并保存工作流版本", "用 Seedance 2.6 参考视频制作运镜与剪辑变体"], ["运营 · 商品、运营与客服", "从销量、毛利和退货原因筛选潜力款", "拆解渠道销售额变化", "对比不同渠道的获客成本和复购率", "活动配置核对与页面预览", "根据商品事实改写小红书笔记", "根据售罄率和库存测算订货量", "数字人直播脚本审核、异常停播与人工接管", "客服知识检索、订单查询与转人工"], ["设计 · 视觉与短视频", "从品牌样稿提取配色与构图规范", "用参考图生成多尺寸广告素材", "从商品脚本制作分镜与短视频", "从款式草图到配色提案", "实拍商品与生成背景合成", "详情页排版与商品参数核对", "跨渠道延展品牌视觉", "—"]]
-const workflows=[["每日数据播报", "按渠道、店铺、订单和明细行标识更新销售记录，按退款流水号单独核销，再汇总到经营看板", "目标差距、异常渠道与原始报表链接"], ["标题选词", "对照平台授权提供的搜索词报表与商品属性，过滤不相关词", "候选标题及后续点击率、转化率对比"], ["活动价格复核", "按商品规格试算优惠叠加后的到手价，与审批底价比较", "低于底价的商品及对应优惠组合"], ["宣传用语检查", "结合规则库与上下文检查标题、正文和图片文字", "标出疑点、原文位置和规则依据，供人工复核"], ["竞品对比", "从获准使用的资料中提取款式与尺码，统一单位并保留来源", "可按品牌、款式和尺码筛选的对照表"], ["亚马逊消费者洞察", "从卖家账号可用的反馈报表中提取商品问题，按时间和品类汇总", "高频问题、变化趋势和待验证的改款建议"]]
+const workflows=[["每日数据播报", "按渠道、店铺、订单和明细行标识更新销售记录，按退款流水号单独核销，再汇总到经营看板", "目标差距、异常渠道与原始报表链接"], ["标题选词", "对照平台授权提供的搜索词报表与商品属性，过滤不相关词", "候选标题及后续点击率、转化率对比"], ["活动价格复核", "按商品规格试算优惠叠加后的到手价，与审批底价比较", "低于底价的商品及对应优惠组合"], ["宣传用语检查", "检查标题与正文，对照商品依据标出疑点，图片文字另做识别与复核", "标出疑点、原文位置和规则依据，供人工复核"], ["竞品对比", "从获准使用的资料中提取款式与尺码，统一单位并保留来源", "可按品牌、款式和尺码筛选的对照表"], ["消费者洞察", "从电商平台授权的反馈报表中提取问题，按签收时间、款号、尺码与生产批次汇总", "高频问题、批次分布和待验证的改款建议"]]
 const tasks=[["详情页制作", "关联货号和资料版本，生成带来源的卖点草稿", "参数错误率、首稿通过率"], ["商品问答", "从真实咨询中归纳高频问题，依据有效商品资料拟答", "有依据的回答占比、转人工率"], ["评价分析", "按款号归类真实评价，提取尺码与做工问题，保留原文供复核", "分类准确率、问题处理进度"], ["批量制作商品图", "固定商品主体，按渠道更换背景和版式", "每张合格图片的总成本、返工率"], ["文档解析", "提取文档文字与表格，扫描页补做文字识别，保留页码和原文位置", "关键字段准确率、漏提率"]]
 const departments=[["店铺运营", "制定运营方向、平台官方活动报名、淘客批量报名、设置促销和优惠券、活动改价、优化广告出价、自动装修与商品陈列、批量写标题、优化标题热搜词、批量上传后台素材"], ["直播", "自动生成手卡、优化主播话术、训练数字人主播、创建与上架商品、实时评论互动、批量修改商品卖点、直播切片"], ["商品", "更新商品报表、库存到仓提醒、库存同步、爆款库存预警、追单与翻单的尺码拆分、备货与定价策略建议、每周推广品类提醒、按区域推送天气预报"], ["数据分析", "统计日报、获取竞品数据、捕捉行业趋势、采集舆情、批量分析商品评价、分析人群投放与消费者画像、确定客群定位、监控搜索词效果"], ["运营巡查", "排查页面与标题违禁词、排查商品描述不符、提醒优化主图颜色、巡查店铺与分销商价格、授权渠道价格差异提醒、检查商品异常下架和橱窗标签错误"], ["营销文案", "制定营销创意方案、批量生成营销文案与商品卖点、把爆款卖点改写成消费者易懂的文案、生成会员营销短信、小红书笔记、社媒笔记与发布文案"], ["图片与视频", "批量生成平面素材、导购模特图、静物创意图、创意海报和产品材质图，编写短视频脚本，制作导购动态视频、混剪与多版本矩阵内容，审核后按渠道排期发布短视频"], ["私域", "按订阅偏好起草社群公告与签收关怀，邀请真实反馈，审核后通过授权渠道发送"], ["客服", "订单插旗与备注、草拟评价回复、核对退款条件并提交审批、采集投诉数据、推送优惠券与活动信息、处理消费者自助工单"], ["物流", "获取订单信息并判断状态、处理超过 24 小时未发货订单、在订单系统核对退款状态，向仓库或承运商提交拦截申请并回查结果"], ["供应链", "管理供应商信息、评估供应商准入、更新产能看板、采集原材料价格、同步供应链与产品生命周期管理系统中的物料信息"], ["财务", "汇总财务报表、监测投放余额、生成充值或提现申请并交财务审批、下载支付宝账单、下载并核对银行流水、抖音团长入账"], ["人力与行政", "整理获授权的简历资料、邀约候选人面试、办理员工入离职手续、起草合同并标注待人工审核的条款、处理行政审批、开展岗位模拟训练"], ["办公与知识管理", "根据已核实的经营数据生成演示文稿初稿、自动生成会议纪要、编写 Excel 函数与 VBA、提炼长文信息、自动发起系统流程、建立与管理企业知识库"], ["设计与版房", "统一款号、版型、工艺单和尺码表的版本，标记样衣变更影响的物料、主图与商品问答"], ["生产计划与制造", "核实物料齐套、产线负荷和工单进度，模拟插单、分批交付和外协，按批次记录实际产量"], ["品质管理", "核对工艺标准，记录首检、巡检和终检结果，隔离异常件，返修复检后放行，跟踪整改效果"], ["经营管理", "核对年度预算、季度商品计划和月度经营偏差，联动库存、交付和渠道费用，落实复盘责任人"]]
 document.querySelector('#department').value='店铺运营'
@@ -3174,19 +4100,10 @@ document.querySelector('#department').value='店铺运营'
 ['商品上新','商品团队|按货号收齐资料|关联主档、吊牌、规格表、样衣图和适用的检测报告。|商品资料清单','商品负责人|确认商品事实|逐项标记属性值、单位、来源及适用款号，查清版本差异。|确认版参数表','视觉与运营|制作图文草稿|根据确认字段提炼卖点。对照实拍图核对版型、盘扣、颜色和面料纹理。|带来源的渠道草稿','编辑与发布人|核对后发布|程序比对数字、单位和规格，编辑审核宣传表述。授权人员发布并记录版本。|审核记录与发布回执','工艺单标明三副盘扣。主图数量、扣位或纹样不一致，退回视觉复核。'],
 ['活动改价','运营|试算到手价|读取店铺、活动、规格和原价，按优惠叠加规则试算，标出低于底价的组合。|逐规格价格清单','业务负责人|审批本次调整|确认影响范围和拟改价格，将批准内容与店铺、活动和规格绑定。|价格审批单','执行系统|再次校验|核对权限、冻结状态、审批有效期和当前价格版本，校验通过后按唯一业务单号提交。|提交记录','运营与系统|回查执行结果|读取平台回执与实际配置，逐项对账。确需撤回时另行审批并核对恢复结果。|对账结果与异常清单','请求超时先查原单，结果不明时暂停。确认可重试后沿用同一业务单号，平台支持时使用幂等键。价格已变则重新审批。'],
 ['售后退换','客服|核实订单|确认店铺、订单、商品和购买时间，只读取本次咨询所需的信息。|关联订单的工单','客服助手|查询适用条款|按订单日期检索有效退换政策，记录条款来源和生效日期。|带出处的答复草稿','授权客服|复核处理方案|核对顾客描述与退货图片，标注疑点。涉及退款或例外赔付时提交审批。|审核意见与处理记录','客服主管|反馈给商品团队|按款号、尺码归类咨询和退货原因，结合销量复核并抽查原文。|改款或说明修订建议','顾客问“洗过还能退吗？”时，如果适用条款冲突或订单信息不全，转人工核实，不直接承诺退款。']]
-const samples=[
-['云纹外套 YW-01 · 工艺单与主档 V3','保留“立领、三副盘扣、云纹刺绣”，暂不写面料产地。','商品负责人补齐产地证明，编辑检查参数。'],
-['咨询记录 · “这件能机洗吗？”','该款洗标注明仅限手洗。建议按洗标手洗，避免机洗。','核对款号与对应洗标，缺少洗护资料时转人工。'],
-['云纹外套 YW-01 · 退货留言与尺码表','“袖口偏紧”归入尺寸反馈，“盘扣偏位”归入做工反馈。','抽查原文，并结合各尺码销量判断是否需要改版。'],
-['款号 YW-01 · 实拍图与两套渠道模板','生成方形主图和竖版场景图的制作清单，锁定商品主体。','逐张核对领型、色差和扣位，细节失真则换回实拍。'],
-['检测报告 · 第 3 页成分表','成分字段关联原页。扫描模糊的含量数值标为待核实。','比对原表及单位，未确认的数字不得写入详情页。']]
-const demos=[
-['每日结算后读取销售明细、退款和渠道目标','历史样表中，165 万 ÷ 94 万 ≈ 175.5%。文字播报为 165.3 万，需核对截止时间及舍入方式。目标为零不算达成率，缺报不计为零。'],
-['上新前导入授权搜索词和商品属性','云纹外套没有防水资料。排除“防水外套”，保留与实物一致的“云纹立领外套”，上线后跟踪点击与成交。'],
-['活动提交前读取规格、优惠规则和审批底价','原价 499 元，店铺减 60 元，再用 50 元券，到手价 389 元，低于 399 元底价 10 元。暂停提交，请运营调整优惠。'],
-['提交商品页草稿时读取文案和图片文字','海报写有“100% 防水”，资料中未找到对应检测报告。标记海报位置，交编辑补证或删除表述。'],
-['企划选款时导入获准使用的竞品尺码表','A 款平铺胸宽 56 厘米，B 款标的是整圈胸围。两项分列，测量方法未确认前不参与排名。原表缺项与识别失败分别记录。'],
-['每周读取卖家账户可用的反馈报表','近期“袖口偏紧”反馈集中在小码。先核对各尺码销量和原始评价，再决定是否调整袖口尺寸。']]
+const cuffLots=[
+ ['02',1,40,13,'一线','抽查 5 件，袖口平量均在公差内。先核对个案与试穿说明。'],
+ ['03',6,40,12.2,'二线','抽查 5 件，4 件偏窄。核对工序记录，二线误用旧版缝份。'],
+ ['04',1,40,13.1,'三线','抽查 5 件均合格。保留原版型，继续监测同尺码反馈。']]
 </script><script>const $$=s=>Array.from(document.querySelectorAll(s))
 const mark=(parent,i)=>Array.from($(parent).children).forEach((b,n)=>b.setAttribute('aria-pressed',i===n))
 function buttons(parent,labels,click){
@@ -3303,7 +4220,7 @@ function revealSample(selector,transform){
  if(reduced.matches||!$('#sop').matches('.inShot:not([data-manual])'))return
  const el=$(selector)
  el.sampleMotion?.cancel()
- el.sampleMotion=el.animate([{opacity:.42,transform},{opacity:1,transform:'none'}],{
+ el.sampleMotion=el.animate([{opacity:.65,transform},{opacity:1,transform:'none'}],{
   duration:540,easing:'cubic-bezier(.16,.75,.3,1)'
  })
 }
@@ -3343,16 +4260,18 @@ function renderStep(){
   button.textContent=(checks[proc][i]?'✓ ':'0'+(i+1)+' ')+timeline[proc][i]
  })
  mark('#steps',step);focusPart(part,false)
+ if(window.opsReady)SopRecord.refresh()
 }
 buttons('#steps',timeline[0],i=>{step=i;renderStep()})
 buttons('#pins',features,i=>focusPart(i))
 buttons('#parts',features.map((t,i)=>'<span class="crop tile'+i+'"></span>'+t),i=>focusPart(i))
-$('#procedure').onchange=e=>{proc=e.target.selectedIndex;step=Math.max(0,checks[proc].indexOf(false));renderStep()}
+$('#procedure').onchange=e=>{park($('#sop'));proc=e.target.selectedIndex;step=Math.max(0,checks[proc].indexOf(false));renderStep()}
 $('#handoff').onclick=()=>{
+ if(SopRecord.beforeHandoff())return
  const origin=step
  const next=checks[proc].indexOf(false)
  if(proc===0&&step===3&&next===3){publish();return}
- if(next<0){checks[proc].fill(false);step=0;if(!proc)selectedParts.clear()}
+ if(next<0){checks[proc].fill(false);step=0;if(!proc)selectedParts.clear();else if(proc===1)SopRecord.resetPrice();else SopRecord.resetReturn()}
  else if(step>next){step=next}
  else if(!proc&&step===2&&!checks[0][2]&&selectedParts.size<3){
   $('#sNote').textContent='请点选并核对'+features.filter((_,i)=>!selectedParts.has(i)).join('、')+'，再交给编辑。';return
@@ -3362,10 +4281,38 @@ $('#handoff').onclick=()=>{
 }
 renderStep()
 const demoImages={}
-const ready=Promise.all(['model','sheet','rooms','studio'].map(async name=>{
- const image=new Image();image.src=document.getElementById('asset-'+name).src
- await image.decode();demoImages[name]=image
-}))
+const mediaNotice=document.createElement('div')
+mediaNotice.className='mediaNotice'
+mediaNotice.setAttribute('role','status')
+let mediaState='loading'
+// Both canvases need the same three images. The room background used on
+// other screens can still be loading when someone opens the workbench.
+async function loadMedia(){
+ const retry=mediaState==='failed'
+ mediaState='loading'
+ mediaNotice.textContent='正在载入样衣与场景…'
+ $('#review').onchange()
+ const decoded=await Promise.allSettled(['model','sheet','rooms'].map(async name=>{
+  if(demoImages[name])return
+  const image=document.getElementById('asset-'+name)
+  if(retry)image.src=image.src
+  await image.decode()
+  demoImages[name]=image
+ }))
+ if(decoded.some(r=>r.status==='rejected')){
+  mediaState='failed'
+  const retryButton=document.createElement('button')
+  retryButton.textContent='重新载入'
+  retryButton.onclick=loadMedia
+  mediaNotice.replaceChildren('样衣素材未能载入',retryButton)
+ }else{
+  mediaState='ready'
+  mediaNotice.remove()
+  if(tool===3)updateEditor()
+  if(tool===5)Studio.renderFilm()
+ }
+ $('#review').onchange()
+}
 const sizes=['1:1','3:4','9:16'],places=['银白展厅','日光长廊','暗场秀台']
 const photoSpace=$('.imageSpace')
 const outputHeight=1440
@@ -3432,11 +4379,11 @@ function drawProfile(ctx,s,w,h){
  ctx.drawImage(demoImages.sheet,0,0)
  ctx.restore()
 }
-function draw(c,s,original=false,product=false){
+function draw(c,s,original=false,product=false,aspectOverride=0){
  // Work in coordinates of the centered export. Only the editor canvas extends
  // beyond the crop, so the room, model and shadows use one continuous projection.
  const h=product?outputHeight:960,w=h*aspect(s.ratio)
- const stage=Math.max(h,Math.round(h*photoSpace.clientWidth/Math.max(1,photoSpace.clientHeight)))
+ const stage=Math.max(h,Math.round(h*(aspectOverride||photoSpace.clientWidth/Math.max(1,photoSpace.clientHeight))))
  c.height=h
  c.width=product?w:stage
  const ctx=c.getContext('2d'),left=(w-c.width)/2
@@ -3488,7 +4435,7 @@ function updateEditor(){
  $('#zoom button:first-child').disabled=settings.zoom<=minZoom(settings.look)
  $('#zoom button:last-child').disabled=settings.zoom>=180
  $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length
- if(demoImages.model&&demoImages.rooms&&demoImages.sheet){
+ if(mediaState==='ready'){
   draw($('#raw'),settings,true)
   showScene(previewScene??settings.scene)
  }
@@ -3542,8 +4489,7 @@ new ResizeObserver(()=>{
 $('#review').innerHTML=features.map(t=>'<label><input type="checkbox" checked>'+t+'</label>').join('')
 $('#review').onchange=()=>{
  const blocked=!!$('#review input:not(:checked)')
- $('#export').disabled=blocked
- $('#generate').disabled=blocked
+ $('#export').disabled=$('#generate').disabled=blocked||mediaState!=='ready'
  $('#inspector small').textContent=blocked?'请核对全部细节后再生成或导出':'本地素材合成 · 演示模式'
 }
 function photoExportError(){
@@ -3555,11 +4501,10 @@ function saveImage(c,n){
  catch(error){if(error.name==='SecurityError')return photoExportError();throw error}
  a.download='云纹外套-'+n+'.jpg';a.click()
 }
-$('#export').onclick=async()=>{await ready;const c=document.createElement('canvas');draw(c,settings,false,true);saveImage(c,Date.now())}
-$('#generate').onclick=async()=>{
- await ready
- popup('<h2>云纹系列 · '+sizes[settings.ratio]+'</h2><p>选择主图交给运营</p><div id="previews"></div>')
- const presets=s=>s.look===2?[84,92,106,98]:minZoom(s.look)===100?[108,122,140,156]:[90,108,132,158]
+$('#export').onclick=()=>{const c=document.createElement('canvas');draw(c,settings,false,true);saveImage(c,Date.now())}
+$('#generate').onclick=()=>{
+ popup('<h2>云纹外套 · '+sizes[settings.ratio]+'</h2><p>选择主图交给运营</p><div id="previews"></div>')
+ const presets=s=>s.look===2?[84,92,106,98]:s.look===1?[108,122,140,156]:[90,108,132,158]
  const variants=[settings.zoom,...presets(settings).filter(x=>x!==settings.zoom).slice(0,3)]
  variants.forEach((zoom,i)=>{
   const c=document.createElement('canvas'),b=document.createElement('button')
@@ -3569,46 +4514,695 @@ $('#generate').onclick=async()=>{
   $('#previews').append(b)
  })
 }
-const icons=['M5 3h14v18H5z M8 8h8M8 12h8M8 16h5','M3 4h18v13H9l-6 4z M7 9h10M7 13h6','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z','M2 3h20v18H2z M2 16l6-6 4 4 3-3 7 7 M16 7h2','M5 2h10l5 5v15H5z M14 2v6h6M9 12h7M9 16h7']
-// Show example output, its review checklist and acceptance criteria in turn.
-// Previewing never changes the selected tool, editor history or review state.
-function previewTask(stage){
- const output=$('#sampleResult')
- if(tool===3||!output)return
- const [name,,metric]=tasks[tool],[,result,verify]=samples[tool]
- const index=stage??(+output.dataset.stage+1)%3
- output.dataset.stage=index
- if(!output.firstChild){
-  output.innerHTML='<span></span><p></p><button class="inspectSample">复核与验收 ↗</button>'
-  output.querySelector('button').onclick=()=>popup('<h2>'+name+'</h2><p>人工复核　'+verify+'</p><p>验收　'+metric+'</p>')
+</script><script>// Five interactive stations share the same sample, approved fields and handoffs.
+// Automatic previews change the selection only. Nothing is sent to a store.
+const Studio=(()=>{
+ const el=$('#otherTool'),get=q=>el.querySelector(q)
+ const names=['详情页','商品问答','评价分析','商品图','文档解析','短片分镜']
+ const titles=['详情页制作','客服会话','评价分析','云纹外套 · YW-01','文档解析','短片分镜']
+ const paths=[
+  'M5 3h14v18H5z M8 8h8M8 12h8M8 16h5',
+  'M3 4h18v13H9l-6 4z M7 9h10M7 13h6',
+  'M3 3v18h18M7 16v-4m5 4V8m5 8V5',
+  'M2 3h20v18H2z M2 16l6-6 4 4 3-3 7 7 M16 7h2',
+  'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 8h10M7 12h10M7 16h5',
+  'M3 4h18v16H3z M10 8l6 4-6 4z M3 8h3m-3 8h3m12-8h3m-3 8h3'
+ ]
+ const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="${d}"/></svg>`
+ const arrow=icon('M4 12h16m-6-6 6 6-6 6')
+ const jumpBtn=(dest,label,cls='studioLink')=>`<button class="${cls}" data-demo="${dest}">${label}${arrow}</button>`
+ const pad=n=>String(n).padStart(2,'0')
+ const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+ const options=(label,items,selected,cls='')=>`<div role="group" aria-label="${label}" class="stChoices ${cls}">${items.map((x,i)=>`<button type="button" aria-pressed="${i===selected}">${x}</button>`).join('')}</div>`
+ function bind(group,fn){
+  const parent=get(group)
+  Array.from(parent.children).forEach((button,i)=>button.onclick=()=>fn(i))
  }
- output.querySelector('span').textContent=['样例结果','人工复核','验收指标'][index]
- output.querySelector('p').textContent=[result,verify,metric][index]
- if(!reduced.matches)output.animate([{opacity:.3,transform:'translateY(8px)'},{}],{duration:440,easing:'ease-out'})
- return index===2?3200:4800
-}
+ function choose(group,index){
+  Array.from(get(group).children).forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
+ }
+ function download(name,text,type='text/plain'){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['\ufeff',text],{type:type+';charset=utf-8'}))
+  a.download=name
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }
+ function revealPart(node){
+  if(!reduced.matches&&el.closest('.inShot'))node.animate(
+   [{opacity:.55,translate:'0 6px',filter:'blur(2px)'},{opacity:1,translate:'0 0',filter:'blur(0px)'}],
+   {duration:430,easing:'cubic-bezier(.2,.8,.3,1)'})
+ }
+
+ const channels=['商品详情','种草笔记','直播手卡']
+ const facts=[
+  ['立领','立领沿颈侧收拢，肩线向下自然展开。','规格表 V3','领型'],
+  ['三副盘扣','门襟用三副盘扣收合，扣结与衣身同色。','工艺单 V3','盘扣'],
+  ['云纹刺绣','云纹沿下摆延伸，侧光下能看清针脚的起伏。','图案单 V3','刺绣'],
+  ['面料成分','面料含 80% 羊毛、20% 聚酯纤维。','报告第 3 页','面料']
+ ]
+ const draft={channel:0,title:'云纹立领外套',include:[true,true,true,false],verified:false,message:'',approved:'',active:0}
+ function copyLines(){
+  return facts.filter((_,i)=>draft.include[i]&&(i!==3||draft.verified)).map(f=>f[1])
+ }
+ function copyText(){
+  const lines=copyLines()
+  const title=draft.title.trim()
+  if(draft.channel===2)return [title,...lines.map((line,i)=>'镜头 '+(i+1)+'　'+line),(priceReview().approved?'已审批到手价 ':'试算到手价 ')+currency(charge())+(priceReview().approved?'，以结算页为准。':'，以活动审核为准。')].join('\n')
+  if(draft.channel===1)return [title,'近看细节，也看看转身时的轮廓。',...lines,'#中式穿搭 #云纹外套'].join('\n')
+  return [title,...lines,'云白 · S / M / L / XL','标价 '+currency(values[0])].join('\n')
+ }
+ function creative(){
+  el.innerHTML=`<div class="copyStage">
+   <div class="copyVisual">
+    <div class="copyModel"></div><div class="copyCurrent"></div>
+    <div class="copyBody"><span class="edition">MNGATA　/　云白</span>
+     <h2></h2><p></p><div class="copyLine"></div>
+    </div>
+    <div class="copySwatches">${['立领','盘扣','刺绣'].map((v,i)=>`<button aria-label="查看${v}细节"><i class="crop tile${[2,0,1][i]}"></i><span>${v}</span></button>`).join('')}</div>
+   </div>
+   <div class="copyFoot"><span></span>${jumpBtn(6,'更换主图')}${jumpBtn('film','制作分镜')}</div>
+  </div>
+  <aside class="stPanel copyPanel">
+   <div>${options('内容渠道',channels,draft.channel,'copyChannels')}</div>
+   <label>商品标题 <input id="copyTitle" maxlength="24" autocomplete="off" value="${safe(draft.title)}"></label>
+   <div><div class="stRow"><h3>卖点与依据</h3>${jumpBtn(7,'查原件')}</div>
+   <div class="copyChecks">${facts.map(([name,,source],i)=>`<label><input type="checkbox" ${draft.include[i]?'checked':''} ${i===3&&!draft.verified?'disabled':''}><b>${name}</b><small>${i===3&&!draft.verified?'待核实':source}</small></label>`).join('')}</div></div>
+   <div class="copyActions"><p role="status"></p>${jumpBtn('inspectCopy','核对宣传用语','cta')}<button id="copyExport">下载文案草稿 ↓</button></div>
+  </aside>`
+  if(batch.photo){
+   const canvas=document.createElement('canvas')
+   copyPhoto(canvas)
+   get('.copyCurrent').append(canvas)
+   get('.copyVisual').classList.add('hasPhoto')
+  }
+  const title=get('#copyTitle')
+  title.oninput=()=>{draft.title=title.value;updateCopy()}
+  bind('.copyChannels',i=>{draft.channel=i;updateCopy(true)})
+  bind('.copySwatches',i=>{draft.active=i;updateCopy(true)})
+  el.querySelectorAll('.copyChecks input').forEach((input,i)=>{
+   input.onchange=()=>{
+    draft.include[i]=input.checked
+    if(input.checked)draft.active=i
+    updateCopy(true)
+   }
+  })
+  get('#copyExport').onclick=()=>download('YW-01-'+channels[draft.channel]+'-草稿.md','# '+copyText().split('\n').join('\n\n')+'\n\n模拟草稿 · 未发布\n\n'+facts.filter((_,i)=>draft.include[i]).map(f=>'- '+f[0]+' / '+f[2]).join('\n'))
+  updateCopy()
+ }
+ function updateCopy(animate=false){
+  const hasAny=draft.include.some(Boolean),title=draft.title.trim()
+  get('.copyBody').classList.toggle('longTitle',Array.from(title).length>12)
+  const selected=draft.include[draft.active]?draft.active:draft.include.findIndex(Boolean)
+  const output=copyText()
+  const message=!title?'请填写标题':!hasAny?'至少选择一个卖点':draft.approved===output?'已交给运营复核':'草稿 · 未发布'
+  get('.copyBody h2').textContent=title||'云纹外套'
+  get('.copyBody p').textContent=hasAny?facts[selected][1]:'请选择要展示的细节。'
+  get('.copyLine').textContent=[currency(values[0])+'　/　S — XL','#中式穿搭　#云纹外套',(priceReview().approved?'已批 ':'试算 ')+currency(charge())+(priceReview().approved?'':'　·　价格待审')][draft.channel]
+  get('.copyVisual').dataset.mode=draft.channel
+  get('.copyVisual .edition').textContent=['MNGATA　/　云白','近看细节，也看看转身时的轮廓。','主播提词　/　'+(selected<0?'—':facts[selected][3])][draft.channel]
+  get('.copyFoot span').textContent=batch.photo?'运营已选主图':'样衣图 · V3'
+  get('.copyActions p').textContent=message
+  get('.copyActions .cta').disabled=get('#copyExport').disabled=!title||!hasAny
+  el.querySelectorAll('.copySwatches button').forEach((b,i)=>b.disabled=!draft.include[i])
+  choose('.copySwatches',selected)
+  choose('.copyChannels',draft.channel)
+  if(animate)revealPart(get('.copyBody'))
+ }
+
+ // Reply only from the matching sample. Unknown requests stay with a person.
+ const questions=[
+  ['这件能机洗吗？','洗标 · YW-01','仅限手洗','这款外套的洗标注明仅限手洗，请按洗标手洗，避免机洗。','洗护建议','wash',/机洗|手洗|洗护|怎么洗|水洗/],
+  ['S 码的袖口多宽？','规格表 V3 · S','13 ± 0.3 cm','S 码袖口平量为 13 厘米，允许偏差 0.3 厘米。建议平铺一件合身外套，对比袖口宽度。','批次追溯','trace',/袖口|袖宽/],
+  ['这件外套防水吗？','检测报告 · 第 3 页','无防水依据','目前没有这款的防水检测依据，我先请商品同事帮您核实。','查检测报告',7,/防水|防雨|淋雨/,true],
+  ['优惠后多少钱？','活动单 · YW-01','','','活动试算',10,/优惠|便宜|价格|多少钱|到手|折扣/],
+  ['已经发货，还能改地址吗？','订单行 · SO-041','已交承运商','包裹已交给承运商。我会转物流同事核实能否拦截，收到回执后再与您确认。','物流回查','refundTransit',/地址|改址|改派|拦截/,true],
+  ['面料成分是什么？','检测报告 · 第 3 页','','','文档解析',7,/成分|材质|面料|羊毛/],
+  ['洗过了还能退吗？','售后规则 · 例外复核','需核实订单与商品状态','请提供订单号和商品情况，我会请售后同事结合下单时的条款核实处理方案。','退换工单',2,/退货|退换|退款|能退|赔偿/,true]
+ ]
+ const chat={index:0,custom:'',history:new Map(),pending:''}
+ function reply(){
+  const k=chat.index,row=questions[k]||['','资料库 · YW-01','没有匹配条目','我会把您的问题交给人工客服核实，请稍候。','查看工艺单',7,null,true]
+  let [question,source,value,body,action,url,,manual]=row
+  if(k===3){
+   manual=!priceReview().approved
+   value=manual?'价格未审批':currency(charge())
+   body=manual?'该活动的优惠尚未确认，暂时无法承诺到手价。我会请运营核实。':'本次活动审核通过的到手价为 '+currency(charge())+'，实际优惠以订单结算页为准。'
+  }
+  if(k===5){
+   manual=!draft.verified
+   value=manual?'含量待复核':'80% 羊毛 · 20% 聚酯纤维'
+   body=manual?'成分资料正在复核中，我先请同事帮您查验原件。':'已核对面料检测报告，这款面料含 80% 羊毛、20% 聚酯纤维。'
+  }
+  if(chat.custom)question=chat.custom
+  return {question,source,value,body,action,url,manual,key:question+'\n'+body}
+ }
+ function conversation(){
+  el.innerHTML=`<div class="chatRoom">
+   <div class="chatProduct"><div class="portrait"></div><strong>云纹外套<small>YW-01　/　售前与售后</small></strong><span>模拟会话</span></div>
+   <div class="chatTurns" aria-live="polite"></div>
+   <div class="chatBottom"><div class="chatQueue">${questions.map((q,i)=>`<button>${['洗护','尺码','防水','活动价','改地址','成分','退换'][i]}</button>`).join('')}</div>
+   <form class="askBox"><input aria-label="模拟顾客提问" maxlength="100" placeholder="代顾客提问，如这件能机洗吗？" autocomplete="off"><button aria-label="提交模拟问题">${arrow}</button></form></div>
+  </div>
+  <aside class="stPanel chatProof"><div class="stRow"><h3>回复依据</h3><span>款号匹配</span></div>
+   <div class="chatProofBody"></div>
+   <div><p class="chatStatus" role="status"></p><button class="cta"></button></div>
+  </aside>`
+  bind('.chatQueue',i=>{chat.index=i;chat.custom='';renderChat()})
+  const form=get('.askBox'),input=form.querySelector('input')
+  input.value=chat.pending
+  input.oninput=()=>chat.pending=input.value
+  form.onsubmit=e=>{
+   e.preventDefault()
+   const text=input.value.trim()
+   if(!text){input.focus();return}
+   const matches=questions.map((q,i)=>q[6].test(text)?i:-1).filter(i=>i>=0)
+   let i=matches.length===1?matches[0]:-1
+   if(i===1&&/(?:[mlx]|大码|中码|加大|男款|女款)/i.test(text.replace(/cm/gi,'')))i=-1
+   if(/其他款|另一款|YW[- ]?(?!01\b)\d/i.test(text))i=-1
+   chat.index=i;chat.custom=text;chat.pending=input.value=''
+   renderChat()
+  }
+  get('.chatProof .cta').onclick=()=>{
+   const {key,manual}=reply()
+   if(chat.history.has(key))chat.history.delete(key)
+   else chat.history.set(key,manual?'已转人工 · 待接手':'已采用 · 保存在本次演示')
+   renderChat()
+  }
+  renderChat()
+ }
+ function renderChat(){
+  const {question,source,value,body,action,url,manual,key}=reply()
+  const status=chat.history.get(key)
+  const answer=get('.chatTurns')
+  answer.innerHTML=`<div class="visitor"><small>顾客</small><p>${safe(question)}</p></div>
+    <div class="operator"><small>${manual?'客服接待建议':status?'客服回复':'客服助手 · 建议回复'}</small><p>${body}</p></div>`
+  answer.scrollTop=answer.scrollHeight
+  get('.chatProofBody').innerHTML=`<div class="evidencePhoto ${chat.index===0?'care':chat.index===1?'sleeve':'roomProof'}">${chat.index===0?icon('M2 7l3 13h14l3-13M4 11q2-2 4 0l2 1M11 13V6a1 1 0 0 1 2 0v4-6a1 1 0 0 1 2 0v6-5a1 1 0 0 1 2 0v6-4a1 1 0 1 1 2 0v5q0 5-5 5h-2l-4-4q-1-2 1-2z'):''}</div>
+   <span>${source}</span><b>${value}</b>
+   ${url==='wash'?'<p>洗标与本款一致。仅回答已确认的洗护方式。</p>':jumpBtn(url,action)}`
+  get('.chatStatus').textContent=status||(manual?'需人工处理 · 暂不承诺':'有资料支持 · 人工确认后采用')
+  get('.chatProof .cta').textContent=status?'重新处理':manual?'模拟转人工':'采用回复'
+  choose('.chatQueue',chat.index)
+  revealPart(answer.lastElementChild)
+ }
+
+ const topics=[
+  ['袖口偏紧',cuffLots.map(row=>row[1]),['扣起来有点紧，放下手臂还好。','S 码抬手时袖口勒，换了同款还是有点紧。','里面加针织衫，手腕这里略紧。'],'量袖口','trace'],
+  ['盘扣松动',[1,1,2],['最上面那副扣子有些松。','扣眼边缘有线头。','第二副盘扣往外翘，想看看能不能加固。'],'查缝制工序','quality'],
+  ['颜色差异',[0,2,1],['','实物比主图暖一些，是云白吗？','房间里看起来偏米色。'],'对照主图',6]
+ ]
+ const reviews={topic:0,lot:1,log:new Set()}
+ function analysis(){
+  el.innerHTML=`<div class="reviewStage">
+   <div class="stRow"><h2>哪一批反馈最集中？</h2><span>S 码　/　签收后 14 天</span></div>
+   ${options('反馈主题',topics.map(([name,counts])=>name+'　'+counts.reduce((a,b)=>a+b)),reviews.topic,'reviewFilters')}
+   <div class="reviewBars">${cuffLots.map(([lot,,n,,line])=>`<button><span>${lot} 批<small>${line}</small></span><i></i><strong></strong></button>`).join('')}</div>
+   <div class="reviewScale"><i></i>一格代表一件　·　每批 40 件<span></span></div>
+  </div>
+  <aside class="stPanel reviewPanel">
+   <div class="stRow"><h3>回看原话</h3><span>模拟评价</span></div>
+   <div class="reviewQuote"></div><div class="reviewActions"></div>
+  </aside>`
+  bind('.reviewFilters',i=>{
+   reviews.topic=i
+   const counts=topics[i][1]
+   reviews.lot=counts.indexOf(Math.max(...counts))
+   renderReview()
+  })
+  bind('.reviewBars',i=>{reviews.lot=i;renderReview()})
+  renderReview()
+ }
+ function renderReview(){
+  const {topic,lot}=reviews
+  const [label,counts,quotes,action,route]=topics[topic],k=topic+'-'+lot
+  const [id,,n,,line]=cuffLots[lot]
+  const count=counts[lot],total=counts.reduce((a,b)=>a+b,0)
+  choose('.reviewFilters',topic);choose('.reviewBars',lot)
+  el.querySelectorAll('.reviewBars button').forEach((b,i)=>{
+   b.querySelector('i').innerHTML=Array.from({length:n},(_,j)=>`<i class="${j<counts[i]?'flagged':''}" style="--i:${j}"></i>`).join('')
+   b.querySelector('strong').innerHTML=counts[i]/n*100+'%<small>'+counts[i]+' / '+n+' 件</small>'
+  })
+  get('.reviewScale span').textContent=label+' · '+total+' 件反馈'
+  get('.reviewQuote').innerHTML=`<div class="reviewCrop ${['sleeve','crop tile0','crop tile2'][topic]}"></div>
+   <span>YW-01　/　${id} 批　·　${line}</span>
+   <blockquote>${count?'“'+quotes[lot]+'”':'该批未收到同类反馈。'}</blockquote>
+   <p>${count?'该批占同类反馈的 '+Math.round(count/total*100)+'%。'+(count===Math.max(...counts)?'先复核这一批的记录。':'建议同时复核反馈最多的批次。'):'无原文样本，暂不生成复核单。'}</p>`
+  const added=reviews.log.has(k)
+  get('.reviewActions').innerHTML=`<button class="cta" ${!count?'disabled':''}>${added?'查看复核单':'生成复核单'}</button>${jumpBtn(route,action)}`
+  get('.reviewActions .cta').onclick=()=>{
+   reviews.log.add(k)
+   get('.reviewActions .cta').textContent='查看复核单'
+   const plan=['核对纸样版本，平量袖口宽度并记录公差。','复核门襟盘扣的牢度和定位，保留复检记录。','对照封样，在同一光源下重拍核色。'][topic]
+   popup(`<h2>${label} · 复核单</h2>
+    <p>YW-01　/　${id} 批　·　S 码　·　${topic===2?'视觉团队':line+'质检'}</p>
+    <p>签收 ${n} 件，收到 ${count} 件同类反馈。${plan}</p>
+    <p>模拟工单 RV-${id}-0${topic+1}　·　待复核</p>${jumpBtn(route,action,'cta')}`)
+  }
+  revealPart(get('.reviewQuote'))
+ }
+ const docs={row:1,clear:false}
+ const fields=[
+  ['款号','YW-01','商品主档','当前款号与归档样衣一致。'],
+  ['门襟','三副盘扣','工艺单 V3','对照样衣核对数量和扣位。'],
+  ['袖口平量 · S 码','13 ± 0.3 cm','规格表 V3','用 12.7 至 13.3 厘米作为本款抽检范围。'],
+  ['羊毛','80%','检测报告 P.03','扫描件首位不清晰，请与清晰原件逐字核对。'],
+  ['聚酯纤维','20%','检测报告 P.03','同一行可读。总含量需等待羊毛字段核准。']
+ ]
+ function documentDesk(){
+  el.innerHTML=`<div class="scanStage">
+   <div class="scanHeader"><strong>原件定位</strong><span>YW-01　/　模拟档案</span></div>
+   <div class="paper">
+    <div class="paperHead"><div><b>MNGATA</b><span>云纹外套　/　模拟资料</span></div><strong>工艺与检测摘要</strong></div>
+    <div class="paperBody">
+     <div class="paperLook"><div></div><span>云白　/　V3</span></div>
+     <div class="paperFields">${fields.map(([name,value],i)=>`<button><span>${name}</span><strong>${i===3?'<em>8</em>0%':value}</strong></button>`).join('')}</div>
+    </div>
+    <div class="paperTail"><span>批号　YW-01-A　　样品　面料</span><strong></strong></div>
+   </div>
+  </div>
+  <aside class="stPanel scanPanel"><div class="stRow"><h3>提取字段</h3><span></span></div>
+   <div class="scanFields">${fields.map(([name])=>`<button><span>${name.split(' · ')[0]}</span><b></b></button>`).join('')}</div>
+   <div class="scanAction"><span></span><p></p><button class="cta"></button></div>
+  </aside>`
+  for(const group of ['.scanFields','.paperFields'])bind(group,i=>{docs.row=i;renderDocument()})
+  get('.scanAction button').onclick=()=>{
+   if(draft.verified){goDemo(3);return}
+   if(docs.row!==3)docs.row=3
+   else if(!docs.clear)docs.clear=true
+   else{
+    draft.verified=true
+    draft.include[3]=true
+    draft.active=3
+   }
+   renderDocument()
+  }
+  renderDocument()
+ }
+ function renderDocument(){
+  const i=docs.row,checked=draft.verified
+  for(const group of ['.scanFields','.paperFields'])choose(group,i)
+  get('.paper').classList.toggle('unreadable',!docs.clear)
+  get('.paperTail strong').textContent=checked?'已复核':docs.clear?'清晰原件':'扫描件'
+  get('.scanPanel .stRow span').textContent=checked?'5 / 5 已核对':'1 项待核实'
+  el.querySelectorAll('.scanFields button').forEach((button,n)=>{
+   button.classList.toggle('attention',n===3&&!checked)
+   button.querySelector('b').textContent=n===3&&!checked?(docs.clear?'80% · 待确认':'?0%'):fields[n][1]
+  })
+  get('.scanAction span').textContent=fields[i][2]
+  get('.scanAction p').textContent=checked?'已同步至详情页和商品问答。':i===3&&docs.clear?'原件显示羊毛 80%，聚酯纤维 20%。请核对后确认。':fields[i][3]
+  get('.scanAction button').textContent=checked?'查看详情草稿':i!==3?'定位模糊字段':docs.clear?'确认并同步':'对照清晰原件'
+  revealPart(get('.scanAction p'))
+ }
+
+ // A silent animatic of the supplied stills. Timing and caption export share
+ // one timeline and the same visible playhead.
+ const shots=[
+  {name:'正面',caption:'云纹外套',seconds:3},
+  {name:'立领',caption:'立领收住颈侧线条',seconds:3},
+  {name:'门襟',caption:'三副盘扣，顺势而下',seconds:2},
+  {name:'下摆',caption:'云纹，在光里起伏',seconds:3},
+  {name:'背面',caption:'转身，披肩垂落',seconds:3}
+ ]
+ const clip={at:0,time:0,edited:false}
+ const duration=()=>shots.reduce((a,x)=>a+x.seconds,0)
+ const clipStart=i=>shots.slice(0,i).reduce((a,x)=>a+x.seconds,0)
+ const timecode=t=>'00:'+pad(Math.floor(t))
+ let frame=0,lastFrame=0
+ function storyboard(){
+  el.innerHTML=`<div class="filmStage">
+   <div class="filmMonitor">
+    <div class="filmFrames">${shots.map(()=>'<div><canvas></canvas></div>').join('')}</div>
+    <div class="filmTitle"><span>YW-01　/　分镜预演</span><span></span></div>
+    <strong></strong>
+   </div>
+   <div class="filmEdit">
+    <div class="filmControl"><button id="filmPlay" data-tour-start></button><output></output>
+     <input type="range" id="filmTime" aria-label="分镜时间" min="0" step=".01"><small>静帧预演</small></div>
+    <div class="filmCuts">${shots.map((shot,i)=>`<button><canvas></canvas><span>${pad(i+1)}　${shot.name}</span></button>`).join('')}</div>
+   </div>
+  </div>
+  <aside class="stPanel filmPanel">
+   <div class="stRow"><h3>镜头脚本</h3><span></span></div>
+   <label>当前字幕<input maxlength="20" id="filmCaption"></label>
+   <div><h4>镜头时长</h4>${options('镜头时长',['2 秒','3 秒','4 秒'],shots[clip.at].seconds-2,'durations')}</div>
+   <div><h4>取景</h4>${options('短片画幅',['横屏 16:9','竖屏 9:16'],clip.vertical?1:0,'format')}</div>
+   <div class="filmOutput"><p>逐镜核对字幕、实拍细节和授权。</p><button class="cta">下载字幕 SRT ↓</button></div>
+  </aside>`
+  bind('.filmCuts',i=>seek(clipStart(i),true))
+  bind('.durations',i=>{
+   shots[clip.at].seconds=i+2
+   seek(clipStart(clip.at),true)
+  })
+  bind('.format',i=>{clip.vertical=!!i;choose('.format',i);project()})
+  get('#filmCaption').oninput=e=>{
+   clip.edited=true
+   shots[clip.at].caption=e.target.value
+   get('.filmMonitor strong').textContent=e.target.value
+  }
+  get('#filmTime').oninput=e=>seek(+e.target.value)
+  get('#filmPlay').onclick=()=>{
+   if(get('#filmPlay').dataset.running==='true')park($('#bench'))
+   else $('#bench').dispatchEvent(new Event('starttour'))
+   syncFilm()
+  }
+  get('.filmOutput button').onclick=()=>{
+   const stamp=t=>'00:'+timecode(t)+',000'
+   let subtitle=0
+   const lines=shots.map((s,i)=>s.caption.trim()?`${++subtitle}\n${stamp(clipStart(i))} --> ${stamp(clipStart(i+1))}\n${s.caption.trim()}`:'').filter(Boolean)
+   if(!lines.length){get('.filmOutput p').textContent='请至少保留一句字幕。';return}
+   download('云纹外套-YW-01.srt',lines.join('\n\n')+'\n')
+   get('.filmOutput p').textContent=subtitle+' 段字幕 · '+duration()+' 秒'
+  }
+  if(!clip.edited)shots[0].caption=draft.title.trim()||'云纹外套'
+  project()
+  seek(clip.time,true)
+ }
+ function renderFilm(){project();syncFilm()}
+ function project(){
+  get('.filmMonitor').classList.toggle('vertical',!!clip.vertical)
+  if(mediaState!=='ready')return
+  const still=document.createElement('canvas')
+  for(const [i,id] of [0,1,3,4,2].entries()){
+   const c=el.querySelectorAll('.filmFrames canvas')[i],thumb=el.querySelectorAll('.filmCuts canvas')[i]
+   c.height=900;c.width=clip.vertical?506:1600
+   const ctx=c.getContext('2d')
+   if(id<3){
+    // Use the room at full width, with the subject centered in both formats.
+    draw(still,{...settings,look:id,shift:50,zoom:100,ratio:1},false,false,16/9)
+    const w=still.width,h=still.height
+    const rw=c.width/c.height,sw=Math.min(w,h*rw),sh=sw/rw
+    ctx.drawImage(still,(w-sw)/2,id===1?0:(h-sh)/2,sw,sh,0,0,c.width,c.height)
+   }else{
+    const size=620,sw=clip.vertical?size*9/16:size,sh=clip.vertical?size:size*9/16
+    ctx.drawImage(demoImages.sheet,(id===3?3:630)+(size-sw)/2,(size-sh)/2+3,sw,sh,0,0,c.width,c.height)
+   }
+   thumb.width=240;thumb.height=135
+   thumb.getContext('2d').drawImage(c,0,(c.height-c.width*9/16)/2,c.width,c.width*9/16,0,0,240,135)
+  }
+ }
+ function seek(time,refresh=false){
+  clip.time=Math.min(duration(),time)
+  const index=shots.findIndex((s,i)=>clip.time<clipStart(i+1))
+  const i=index<0?shots.length-1:index
+  if(clip.at!==i||refresh){
+   clip.at=i
+   choose('.filmCuts',i);choose('.durations',shots[i].seconds-2)
+   get('#filmCaption').value=get('.filmMonitor strong').textContent=shots[i].caption
+   get('.filmPanel .stRow span').textContent=pad(i+1)+' / '+pad(shots.length)
+   get('.filmTitle span:last-child').textContent=shots[i].name
+   el.querySelectorAll('.filmFrames > div').forEach((box,k)=>box.classList.toggle('on',k===i))
+   el.querySelectorAll('.filmCuts button').forEach((b,k)=>b.style.flexGrow=shots[k].seconds)
+   get('#filmTime').max=duration()
+  }
+  get('#filmTime').value=clip.time
+  get('.filmControl output').textContent=timecode(clip.time)+' / '+timecode(duration())
+  const pct=(clip.time-clipStart(i))/shots[i].seconds
+  get('.filmFrames .on').style.setProperty('--push',reduced.matches?1:1+.044*pct)
+  get('.filmCuts').style.setProperty('--mark',clip.time/duration()*100+'%')
+ }
+ function syncFilm(){
+  cancelAnimationFrame(frame)
+  lastFrame=0
+  if(tool!==5||!get('#filmPlay'))return
+  const run=mediaState==='ready'&&$('#bench').matches('.inShot:not([data-manual])')&&!document.hidden&&!$('dialog[open]')
+  const button=get('#filmPlay')
+  button.disabled=mediaState!=='ready'
+  button.dataset.running=String(run)
+  button.innerHTML=icon(run?'M8 5v14m8-14v14':'M7 4l13 8-13 8z')
+  button.setAttribute('aria-label',run?'暂停分镜':'播放分镜')
+  if(!run)return
+  function advance(t){
+   const dt=lastFrame?Math.min(150,t-lastFrame):0
+   lastFrame=t
+   seek((clip.time+dt/1000)%duration())
+   frame=requestAnimationFrame(advance)
+  }
+  frame=requestAnimationFrame(advance)
+ }
+ const monitor=new MutationObserver(syncFilm)
+ monitor.observe($('#bench'),{attributes:true,attributeFilter:['class','data-manual']})
+ for(const d of $$('dialog'))monitor.observe(d,{attributes:true,attributeFilter:['open']})
+ document.addEventListener('visibilitychange',syncFilm)
+ function mount(i){
+  el.replaceChildren()
+  el.dataset.station=i
+  if(i!==3)[creative,conversation,analysis,null,documentDesk,storyboard][i]()
+  syncFilm()
+ }
+ function preview(){
+  if(tool===0){
+   for(let n=1;n<=4;n++){
+    const i=(draft.active+n)%4
+    if(draft.include[i]){draft.active=i;updateCopy(true);break}
+   }
+  }else if(tool===1&&!chat.pending){
+   chat.custom='';chat.index=(chat.index+1)%questions.length;renderChat()
+  }else if(tool===2){
+   reviews.lot=(reviews.lot+1)%3
+   renderReview()
+  }else if(tool===4){
+   docs.row=(docs.row+1)%fields.length;renderDocument()
+  }
+  return [3800,5500,4100,0,3150,4000][tool]
+ }
+ function refresh(){
+  if(tool===0&&get('.copyBody'))updateCopy()
+  if(tool===1&&get('.chatTurns'))renderChat()
+ }
+ return {names,titles,icon,paths,topics,mount,preview,renderFilm,refresh,draft,chat,reviews,docs,copyText,safe,download}
+})()
+
 function openTool(i){
  tool=i;mark('#apps',i)
- const photo=i===3
- $('#toolName').textContent=i===3?'云纹外套 · YW-01':tasks[i][0]
- for(const sel of ['#photoDesk','#inspector','#bench .tools>div'])$(sel).hidden=!photo
- $('#otherTool').hidden=photo
- if(photo){updateEditor();return}
- const [name]=tasks[i],[src]=samples[i]
- $('#otherTool').innerHTML='<div><div class="label">0'+(i+1)+'　/　样例任务</div><h2>'+name+'</h2><p>'+src+'</p><button class="cta">运行样例 →</button><div id="sampleResult" data-stage="-1"></div></div>'
- $('#otherTool button').onclick=()=>previewTask(0)
- if(!$('#bench').hasAttribute('data-manual')&&!reduced.matches)previewTask(0)
+ $('#toolName').textContent=Studio.titles[i]
+ for(const sel of ['#photoDesk','#inspector','#bench .tools>div'])$(sel).hidden=i!==3
+ $('#otherTool').hidden=i===3
+ Studio.mount(i)
+ if(mediaState!=='ready'&&(i===3||i===5))$(i===3?'.imageSpace':'.filmMonitor').append(mediaNotice)
+ if(i===3)updateEditor()
 }
-buttons('#apps',['详情页','商品问答','评价分析','商品图','文档解析'].map((v,i)=>'<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+v),openTool)
+buttons('#apps',Studio.names.map((v,i)=>Studio.icon(Studio.paths[i])+v),openTool)
 openTool(3)
-ready.then(updateEditor)
-</script><script>const cases=[
- ['订单明细|165 万','净销目标|94 万','计算达成率|175.5%','播报一致？|165.3 万','回查原表','推送日报',true],
- ['商品资料|云纹立领','搜索词|防水外套','属性匹配|未找到防水依据','有依据？|待核实','移除该词','保留候选',true],
- [],
- ['商品海报|100% 防水','检测报告|无对应记录','提取文案|防水','有证据？|缺失','编辑复核','通过检查',true],
- ['款式 A|胸宽 56 cm','款式 B|胸围 112 cm','统一单位|cm','同一量法？|胸宽 ≠ 胸围','分列展示','参与比较',true],
- ['顾客反馈|袖口偏紧','规格信息|小码','按款归类|袖口','有集中反馈？|小码','继续观察','抽查原文',false]]
+loadMedia()
+</script><script>// The graph, the evidence shown by each node, and the output all come
+// from a single evaluation. These samples run entirely in the browser.
+const CaseLab=(()=>{
+ const {safe,download}=Studio
+ const daily={units:null}
+ const title={words:new Set([0,1,3])}
+ const copy={text:'云纹立领外套，100% 防水。',fromDraft:false}
+ const compare={item:0}
+ const survey={topic:0,threshold:4}
+ const words=['云纹','立领','盘扣','防水','羊毛']
+ const reports=Studio.topics
+ const row=(label,control)=>`<label>${label}${control}</label>`
+ const num=(name,n,min=0,max=999)=>`<input type="number" inputmode="numeric" step="1" required name="${name}" min="${min}" max="${max}" value="${n}">`
+ const select=(name,labels,i)=>`<select name="${name}">${labels.map((label,k)=>`<option value="${k}" ${k===i?'selected':''}>${label}</option>`).join('')}</select>`
+ const pair=(label,value)=>`<div class="casePair"><span>${label}</span><b>${value}</b></div>`
+ const example=(id,text)=>`<button type="button" data-preset="${id}">${text}</button>`
+ const rmb=n=>Number(n.toFixed(2)).toLocaleString('zh-CN',{maximumFractionDigits:2})
+ const ref=(to,label)=>`<button class="opJump" data-demo="${to}">${label} ↗</button>`
+ function report(){
+  const sold=+$('#execQty').value
+  const n=daily.units??sold+1
+  const delta=n-sold,bad=delta!==0
+  const total=+(charge()*sold).toFixed(2),contrib=+(Ops.margin()*sold).toFixed(2)
+  const progress=(contrib/30000*100).toFixed(1)+'%'
+  const money='¥'+rmb(total)
+  const info=`${sold} 件 × ${currency(charge())}，模拟成交额 ${money}。`
+  const msg=bad?`渠道多报 ${delta} 件，检查重复订单行。`:`目标 ¥30,000，贡献 ¥${rmb(contrib)}，达成率 ${progress}。`
+  return {
+   title:'核对经营日报',tag:'订单对账',
+   route:['订单明细|'+sold+' 件','渠道日报|'+n+' 件','成交额|'+money,'件数一致？|'+(bad?'差 '+Math.abs(delta)+' 件':'已对齐'),'退回核对','生成日报',bad],
+   notes:['首单模拟售出件数取自经营复盘，按款号与订单行去重。','渠道报送的 YW-01 成交件数，可在右侧调整。',info,
+    '同一统计周期、同一款号，两份记录的件数应当相等。','检查重复同步和未入账的订单行。','汇总销售与贡献，保留两者不同的计算口径。'],
+   fields:pair('首单售出',sold+' 件')+row('渠道报送件数',num('units',n,0,9999))+pair('试算成交单价',currency(charge())),
+   apply:f=>daily.units=+f.get('units'),
+   headline:bad?'差异 '+Math.abs(delta)+' 件':'贡献达成 '+progress,
+   detail:delta<0?'渠道少报 '+(-delta)+' 件，请回查漏传的订单行。':msg,
+   link:ref('cockpit','调整售出件数'),
+   action:bad?'对齐订单并重算':'下载模拟日报',
+   deliver:()=>{if(bad){daily.units=sold;return true}
+    download('YW-01-经营日报.txt','云纹外套 YW-01　/　经营日报（模拟）\n'+info+'\n'+msg+'\n贡献未扣固定费用及税费。')
+   }
+  }
+ }
+ function phrase(){
+  const picked=words.filter((w,i)=>title.words.has(i))
+  const denied=picked.filter(w=>w==='防水'||(w==='羊毛'&&!Studio.draft.verified))
+  const ok=picked.filter(w=>!denied.includes(w))
+  const bad=!!denied.length||!ok.length
+  const result=ok.join('')+'外套'
+  const absent=denied.join('、')
+  return {
+   title:'筛选标题用词',tag:'标题选词',
+   route:['商品档案|样衣 V3','搜索词表|'+picked.length+' 个词','属性匹配|'+ok.length+' 项有据','都有依据？|'+(bad?'待处理':'已匹配'),'剔除疑点','使用标题',bad],
+   notes:['工艺单确认立领和盘扣，图案单确认云纹。面料以复核后的检测报告为准。','从演示搜索词表手动选取候选词，搜索热度不能代替事实依据。',
+    '将用词与当前款的资料匹配，未核实词不进入候选标题。','防水性能没有对应报告。羊毛成分需在文档解析中核实。','仅保留有样衣或检测依据的词。','生成标题草稿，交给编辑核对。'],
+   fields:`<div class="wordPick">${words.map((word,i)=>`<label><input type="checkbox" name="term" value="${i}" ${title.words.has(i)?'checked':''}>${word}</label>`).join('')}</div>`,
+   auto:true,apply:f=>title.words=new Set(f.getAll('term').map(Number)),
+   headline:ok.length?result:'还没有可用词',
+   detail:!picked.length?'请选择至少一个有依据的词。':bad?'待移除 · '+absent+'。'+(denied.includes('羊毛')?'先复核面料成分。':'未找到检测依据。'):'已逐词匹配本款资料，可写入商品标题。',
+   link:ref(7,'看原件'),
+   action:bad?ok.length?'移除无依据词':'选择样衣特征':'写入详情页',
+   deliver:()=>{
+    if(bad){title.words=new Set(ok.length?ok.map(w=>words.indexOf(w)):[0,1,2]);return true}
+    Studio.draft.title=result
+    goDemo(3)
+   }
+  }
+ }
+ const unsafe='云纹立领外套，100% 防水。'
+ function loadDraft(){copy.fromDraft=true;copy.text=Studio.copyText()}
+ function wording(){
+  const exact=copy.fromDraft&&copy.text===Studio.copyText()
+  const source=copy.text,hits=[]
+  function flag(label,match,note){
+   if(match)hits.push({label,at:match.index,length:match[0].length,note})
+  }
+  flag('防水',source.match(/防水|防雨|不透水/),'缺少防水性能报告。')
+  flag('绝对表述',source.match(/第一|百分之百|100\s*[%％]|绝对|最[佳好强高]|零风险|永久/),'请核对限定条件与上下文。')
+  const wool=source.match(/纯羊毛|纯毛|羊毛/)
+  if(wool){
+   const fractions=source.matchAll(/(\d+(?:\.\d+)?)\s*[%％]\s*羊毛|羊毛(?:含量)?\s*[为占：:]?\s*(\d+(?:\.\d+)?)\s*[%％]/g)
+   const mismatch=[...fractions].find(m=>Number(m[1]??m[2])!==80)
+   flag('羊毛含量',!Studio.draft.verified?wool:source.match(/纯羊毛|纯毛/)||mismatch,
+    Studio.draft.verified?'本款报告为 80% 羊毛，请核对含量。':'先从文档解析核对面料成分。')
+  }
+  flag('材质或功效',source.match(/羊绒|真丝|羽绒|纯棉|抗菌|防晒/),'当前资料没有对应的材质或功效依据。')
+  const terms=hits.map(h=>h.label),bad=hits.length>0
+  const pending=exact&&Studio.draft.approved===source
+  const reason=hits[0]?.note
+  const sample=terms[0]||'未见疑点'
+  const resolved=Studio.draft.verified?'工艺与成分':'工艺单 V3'
+  return {
+   title:'核对宣传用语',tag:'宣传检查',
+   route:[(exact?'详情草稿':'待审文案')+'|'+source.length+' 字','资料索引|'+resolved,'识别表述|'+sample,'有依据？|'+(bad?'待核实':'待人审'),'退回修改','交给编辑',bad],
+   notes:['读取当前输入框全文，含标题和正文。本演示检查文字，不读取图片。','查找本款的工艺单与已复核的成分。',bad?terms.join('、')+'。'+reason:'未命中示例词库，仍需人工核对。','模拟规则检查防水、绝对表述及部分面料词，不作合规判断。','确认缺少对应记录后，可移除疑点或修改草稿。','编辑核对材料、价格和宣传措辞后另行审批发布。'],
+   fields:`<div class="casePresets">${example('sample','问题样例')+example('draft','读取详情草稿')}</div>
+    <label class="caseCopy">文案原文<textarea name="copy" rows="4" maxlength="500" required>${safe(source)}</textarea></label>`,
+   preset:key=>{if(key==='draft')loadDraft();else{copy.fromDraft=false;copy.text=unsafe}},
+   apply:f=>{copy.text=f.get('copy').trim();copy.fromDraft=copy.text===Studio.copyText()},
+   hits,headline:bad?'定位疑点':pending?'已交运营复核':'未命中示例规则',
+   detail:bad?reason+' 点选疑点查看原文。':'仅检查示例词库。发布前需人工核对事实和上下文。',
+   link:ref(7,'核实依据'),
+   action:bad?(exact?'返回详情修改':'改用已核实卖点'):exact?(pending?'查看详情草稿':'交给运营复核'):'下载待审文案',
+   deliver:()=>{
+    if(exact){if(!bad)Studio.draft.approved=source;goDemo(3);return}
+    if(bad){copy.text='云纹立领外套，门襟用三副盘扣收合。';copy.fromDraft=false;return true}
+    download('YW-01-待审文案.txt',source+'\n\n模拟检查 · 待编辑复核')
+   }
+  }
+ }
+
+ const measures=[['S','胸围','112 cm',112],['S','胸宽','540 mm',54],['M','胸宽','56 cm',56]]
+ function comparison(){
+  const [size,field,value,cm]=measures[compare.item]
+  const bad=size!=='S'||field!=='胸宽'
+  const label=size!=='S'?'尺码不同':bad?'量法不同':'同尺同量'
+  const detail=bad?(size!=='S'?'S 与 M 码分列，避免把尺码差当成款式差。':'胸围是周长，胸宽是平量。缺少量法说明时不能直接折半。'):'样本 B 的 540 mm 折算为 54 cm，比本款窄 2 cm。'
+  return {
+   title:'比较同码规格',tag:'竞品对比',
+   route:['本款 · S|胸宽 56 cm','对照款 · '+size+'|'+field+' '+value,'统一单位|'+cm+' cm','可以比较？|'+label,'分列展示','计算差值',bad],
+   notes:['YW-01 · 规格表 V3 · S，平铺后取两侧腋下的水平距离。','演示对照款 B · 样衣测量记录，保留原始单位和尺码。','只统一长度单位，不改变测量定义。',detail,'分别保留原始值和量法，不计算差值。','同码、同量法时，计算胸宽差与后续试穿建议。'],
+   fields:pair('本款 S · 胸宽','56 cm')+row('对照款 B',select('item',measures.map(([size,name,n])=>[size,name,n].join(' · ')),compare.item))+
+    `<div class="caseGauge ${bad?'splitUnit':''}">${['A','B'].map((x,i)=>`<div><b>${x}</b><i style="--extent:${bad?100:100*(i?cm:56)/56}%"></i><span>${i?cm:56} cm</span></div>`).join('')}</div>`,
+   apply:f=>compare.item=+f.get('item'),auto:true,
+   headline:bad?label+' · 暂不比较':'本款宽 2 cm',
+   detail,link:ref('planning','首单企划'),
+   action:bad?'切换同码同量法':'下载规格对照表',
+   deliver:()=>{if(bad){compare.item=1;return true}
+    download('YW-01-规格对照.csv','来源,尺码,量法,原始值,换算厘米\nYW-01 规格表 V3,S,胸宽,56 cm,56\n样本 B 量体表,S,胸宽,540 mm,54\n')
+   }
+  }
+ }
+ function insight(){
+  const {topic,threshold}=survey
+  const [key,counts]=reports[topic]
+  const total=counts.reduce((a,b)=>a+b,0)
+  const most=Math.max(...counts),index=counts.indexOf(most)
+  const bad=most<threshold
+  const lot=cuffLots[index][0]
+  return {
+   title:'找出集中反馈',tag:'消费者洞察',
+   route:['签收样本|120 件','反馈主题|'+key,'分批统计|共 '+total+' 件','达到阈值？|'+threshold+' 件 / 批','继续观察','核对原文',bad],
+   notes:['云纹外套 S 码，同一渠道三个批次各 40 件，观察签收后 14 天。','按订单行去重，同一件同一问题只计一次。','02 / 03 / 04 批分别有 '+counts.join('、')+' 件反馈。',
+    '若某一批的反馈件数达到设定值，进入原文复核。阈值为演示设定。','未到预警线时继续记录，不能据此断定没有问题。','优先抽查最集中的批次，复核顾客原文再定位原因。'],
+   fields:row('反馈主题',select('topic',reports.map(r=>r[0]),topic))+row('每批预警线',select('threshold',['2 件','4 件','6 件','8 件'],threshold/2-1))+
+    `<div class="caseLots">${counts.map((n,i)=>`<span class="${n>=threshold?'hit':''}"><b>${n}</b><i style="--height:${100*n/8}%"></i><small>${cuffLots[i][0]} 批</small></span>`).join('')}</div>`,
+   apply:f=>{survey.topic=+f.get('topic');survey.threshold=(+f.get('threshold')+1)*2},auto:true,
+   headline:bad?'暂无批次达到预警线':lot+' 批 · '+most+' 件待核实',
+   detail:'该主题共 '+total+' 件，'+lot+' 批占 '+Math.round(most/total*100)+'%。'+(bad?'继续观察下一批。':'先核对原文和工序记录。'),
+   link:ref('scene18','客服旅程'),
+   action:'回看 '+lot+' 批原话',
+   deliver:()=>{Studio.reviews.topic=topic;Studio.reviews.lot=index;openTool(2);jump('bench',{task:true})}
+  }
+ }
+ // A side trip can change the source of a completed check. Locally edited
+ // text stays independent until the operator explicitly reloads the draft.
+ function inputs(i){
+  if(i===0)return [$('#execQty').value,charge(),Ops.margin()].join('/')
+  if(i===1)return Studio.draft.verified
+  if(i===3)return JSON.stringify([Studio.draft.verified,copy.fromDraft&&Studio.copyText(),Studio.draft.approved])
+  return null
+ }
+ function evaluate(i){
+  if(i===3&&copy.fromDraft)loadDraft()
+  return [report,phrase,null,wording,comparison,insight][i]()
+ }
+ function render(c){
+  const result=$('#result')
+  result.innerHTML=`<div class="caseTop"><span>YW-01　/　模拟数据</span><h3>${c.title}</h3></div>
+   <form id="caseFields">${c.fields}${c.auto?'':'<button type="submit">重新核对 ↻</button>'}</form>
+   <div id="answer"><strong>${c.headline}</strong><p>${c.detail}</p><button id="reviewRoute" class="cta">${c.action} →</button></div>
+   <p id="pending" role="status" hidden>数据已修改，请重新核对。</p>
+   <div class="caseEnd">${c.link}<small>本地演示</small></div>`
+  const form=$('#caseFields')
+  if(c.hits?.length){
+   const labels=$('#answer strong')
+   labels.className='caseMatches'
+   labels.replaceChildren()
+   for(const hit of c.hits){
+    const button=document.createElement('button')
+    button.textContent=hit.label
+    button.title='定位原文 · '+hit.label
+    button.onclick=()=>{
+     const text=form.elements.namedItem('copy')
+     text.focus()
+     text.setSelectionRange(hit.at,hit.at+hit.length)
+     $('#answer p').textContent=hit.note
+    }
+    labels.append(button)
+   }
+  }
+  const refresh=()=>{
+   const recent=result.scrollTop
+   setCase(wf)
+   result.scrollTop=recent
+   runChangedCase()
+  }
+  form.oninput=e=>{
+   if(e.target.tagName==='TEXTAREA')e.target.setCustomValidity(e.target.value.trim()?'':'请输入待检查的文案。')
+   if(!c.auto)pendingResult('已修改，请重新核对。')
+  }
+  form.onsubmit=e=>{
+   e.preventDefault()
+   c.apply(new FormData(form))
+   refresh()
+   $('#caseFields button[type=submit]')?.focus({preventScroll:true})
+  }
+  if(c.auto)form.onchange=e=>{
+   const idx=Array.from(form.elements).indexOf(e.target)
+   c.apply(new FormData(form));refresh()
+   $('#caseFields').elements[idx]?.focus({preventScroll:true})
+  }
+  form.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{c.preset(b.dataset.preset);refresh()})
+  $('#reviewRoute').onclick=()=>{if(c.deliver()===true)refresh()}
+ }
+ return {inputs,evaluate,render,loadDraft,copy,report,compare,survey}
+})()
+</script><script>let onePass=false
 let wf=2,progress=1,playing=false,prev=0,raf,route,wrong=false
 const pos=[[13,34],[13,68],[39,51],[62,51],[87,34],[87,68]]
 const links=[[0,2],[1,2],[2,3],[3,4],[3,5]]
@@ -3640,12 +5234,17 @@ function redrawLines(){
 }
 function drawProgress(){
  $('#board').classList.toggle('held',!playing)
- $('#board').classList.toggle('rejected',isPrice()&&wrong)
+ $('#board').classList.toggle('rejected',wrong)
  const amount=Math.round(progress*100)
  if(+$('#seek').value!==amount)$('#seek').value=amount
  const cssProgress=amount+'%'
  if($('#seek').style.getPropertyValue('--progress')!==cssProgress)$('#seek').style.setProperty('--progress',cssProgress)
- const phase=Math.min(3,Math.floor(progress*3+.075))
+ const phase=Math.min(3,Math.floor(progress*3+.001))
+ const group=$('#flowChapters')
+ if(+group.dataset.at!==phase){
+  group.dataset.at=phase
+  Array.from(group.children).forEach((child,i)=>child.classList.toggle('at',i===phase))
+ }
  const target=wrong?4:5
  $$('#nodes button').forEach((b,i)=>{
   const stage=i<2?0:i===2?1:i===3?2:i===target?3:4
@@ -3671,7 +5270,7 @@ function drawProgress(){
  }
  }
  })
- const label=$('#run').disabled?'待重新试算':['读取输入','计算与匹配','判断分支',route[target]][phase]
+ const label=$('#run').disabled?'待重新核对':['读取输入','计算与匹配','判断分支',route[target]][phase]
  if($('#status').textContent!==label)$('#status').textContent=label
  const runText=playing?'Ⅱ 暂停':progress>0&&progress<1?'▶ 继续':'▶ 运行演示'
  if($('#run').textContent!==runText)$('#run').textContent=runText
@@ -3680,8 +5279,9 @@ function drawProgress(){
 }
 // Replay the visual trace only. Leave the last validated result available.
 const workflowPanel=$('#examples')
-let boardVisible=false,resultReady=true,holdUntil=0,lastFrame=0
+let boardVisible=false,resultReady=true,holdUntil=0,lastFrame=0,checkedInputs
 function stopRun(){
+ onePass=false
  playing=false
  cancelAnimationFrame(raf)
  clearTimeout(holdUntil)
@@ -3695,6 +5295,13 @@ function canRunWorkflow(){
 }
 function syncWorkflow(visible){
  boardVisible=visible
+ if(visible&&resultReady&&checkedInputs!==CaseLab.inputs(wf)){
+  const panel=$('#result'),offset=panel.scrollTop
+  const restore=panel.querySelector('.caseEnd button:focus')
+  setCase(wf)
+  panel.scrollTop=offset
+  if(restore)panel.querySelector('.caseEnd button')?.focus({preventScroll:true})
+ }
  if(!canRunWorkflow()){
   if(playing){stopRun();drawProgress()}
  }else if(!playing||performance.now()-lastFrame>2600)startRun()
@@ -3709,11 +5316,12 @@ new MutationObserver(()=>{
 }).observe(workflowPanel,{attributes:true,attributeFilter:['data-manual']})
 function tick(t){
  lastFrame=t
- progress=Math.min(1,progress+Math.max(0,t-prev)/5200)
+ progress=Math.min(1,progress+Math.max(0,t-prev)/(onePass?2450:5200))
  prev=t
  drawProgress()
  if(!playing)return
  if(progress<1)raf=requestAnimationFrame(tick)
+ else if(onePass)pauseWorkflow()
  else holdUntil=setTimeout(startRun,1450)
 }
 function startRun(){
@@ -3723,44 +5331,90 @@ function startRun(){
  playing=true;prev=lastFrame=performance.now();drawProgress()
  raf=requestAnimationFrame(tick)
 }
-function setCase(i){
- // The form can be visible below the diagram on phones. Never defer its
- // result to a playback frame that cannot run outside the viewport.
- resultReady=true
- wf=i;$('#workflow').selectedIndex=i;stopRun()
- const [price,discount,floor]=values
- const net=+(price-discount).toFixed(2)
- route=isPrice()?['商品价格|'+currency(price),'优惠叠加|−'+currency(discount),'到手价试算|'+currency(net),'低于底价？|'+currency(floor),'暂停提交','通过复核',net<floor]:cases[i]
- wrong=route[6];progress=1
- buttons('#nodes',route.slice(0,6).map((s,k)=>{
- const [name,val]=s.split('|')
- return (k===0?'<span class="mini portrait"></span>':'')+'<span>'+name+(val?'<b>'+val+'</b>':'')+'</span>'+(k>3?'<em>'+((k===4)===isPrice()?'是':'否')+'</em>':'')
- }),k=>popup('<span class="eyebrow">执行示例 / 0'+(k+1)+'</span><h2>'+route[k].replace('|','　')+'</h2><p>'+(k<2?(isPrice()?'云纹外套 · 可在「复核结果」中修改演示数据。':demos[i][0]):k===2?workflows[i][1]:k===3?(isPrice()?currency(net)+(wrong?' ＜ ':' ≥ ')+currency(floor):demos[i][1]):(k===(wrong?4:5)?'本次命中此分支。':'本次未命中此分支。')+workflows[i][2])+'</p>'))
- const answer=wrong?'低于底价 '+currency(floor-net):'不低于审批底价'
- $('#result').innerHTML='<h3>'+(isPrice()?'复核结果':'执行结果')+'</h3><div class="crop tile0"></div><h4>'+(isPrice()?'云纹外套':workflows[i][0])+'</h4>'+
- (isPrice()?'<form id="prices">'+values.map((n,k)=>'<label>'+['商品价格','叠加优惠','审批底价'][k]+'<input type="number" min="0" max="999999" step="0.01" required value="'+n+'"></label>').join('')+'<button>重新试算 ↻</button></form>':'')+
- '<div id="answer">'+(isPrice()?'<p>到手价　'+currency(net)+'</p><strong>'+answer+'</strong><div class="reviewLinks"><button class="opJump" data-demo="1">改价 SOP ↗</button><a class="opJump" href="#profit">单件贡献 ↗</a></div>':'<strong>'+['达成率约 175.5% · 待核对','排除无依据的防水词','','缺少防水检测依据','胸宽与胸围需分列','小码袖口偏紧 · 待复核'][i]+'</strong>')+'<button class="cta" id="reviewRoute">'+(isPrice()?(wrong?'返回泳道 · 调价':'送交审批'):'查看处理依据')+' ↗</button></div><p id="pending">等待运行完成…</p><small>模拟数据 · 不写入店铺</small>'
- if(!isPrice())$('#reviewRoute').onclick=()=>popup('<h2>'+route[wrong?4:5]+'</h2><p>'+workflows[i][1]+'</p><p>'+demos[i][1]+'</p><p>'+workflows[i][2]+'</p>')
- if(isPrice()){
- $('#reviewRoute').onclick=()=>{jump('swim');if(!wrong&&!batch.discountOK)approve()}
+function pendingResult(text){
+ resultReady=false;progress=0
+ $('#pending').textContent=text
+ $('#run').disabled=$('#restart').disabled=$('#seek').disabled=true
+ pauseWorkflow()
+}
+function runChangedCase(){
+ // Edits replay precisely one trace, then hold the outcome for inspection.
+ if(!boardVisible||document.hidden||reduced.matches||!$('#edges').clientWidth)return
+ workflowPanel.removeAttribute('data-manual')
+ progress=0
+ startRun()
+ onePass=true
+}
+function pricePanel(price,discount,floor,net){
+ const canAlign=price>=floor
+ const answer=wrong?'低于底价 '+currency(floor-net):'达到审批底价'
+ $('#result').innerHTML=`<div class="caseTop"><span>云纹外套 · YW-01</span><h3>活动价格复核</h3></div>
+  <div class="crop tile0"></div>
+  <form id="prices">${values.map((n,k)=>`<label>${['商品价格','叠加优惠','审批底价'][k]}<input type="number" inputmode="decimal" min="0" max="999999" step="0.01" required value="${n}"></label>`).join('')}<button>重新试算 ↻</button></form>
+  <div id="answer"><strong>到手价 ${currency(net)}　/　${answer}</strong>
+  <button class="cta" id="reviewRoute"></button></div><p id="pending" role="status"></p>
+  <div class="reviewLinks"><button class="opJump" data-demo="1">改价 SOP ↗</button><a class="opJump" href="#profit">单件贡献 ↗</a></div>
+  <small>模拟数据 · 不写入店铺</small>`
+ $('#reviewRoute').onclick=()=>{
+  if(wrong){
+   const inputs=$$('#prices input')
+   if(!canAlign){inputs[0].focus();inputs[0].select();return}
+   inputs[1].value=+(price-floor).toFixed(2)
+   $('#prices').requestSubmit()
+   return
+  }
+  jump('swim')
+  if(!batch.discountOK)approve()
+ }
  $('#prices').oninput=()=>{
-  resultReady=false;progress=0
-  $('#pending').textContent='已修改价格，请重新试算。'
-  $('#run').disabled=$('#restart').disabled=$('#seek').disabled=true
   $('#prices input').setCustomValidity('')
-  pauseWorkflow()
+  pendingResult('已修改价格，请重新试算。')
  }
  $('#prices').onsubmit=e=>{
- e.preventDefault()
- const ns=$$('#prices input').map(x=>+x.value)
- if(ns[1]>ns[0]){const x=$('#prices input');x.setCustomValidity('商品价格不能低于优惠金额');x.reportValidity();return}
- if(ns.some((v,k)=>v!==values[k]))priceUpdated()
- values.splice(0,3,...ns);Ops.update({price:ns[0],discount:ns[1],floor:ns[2]});renderMap();setCase(2)
+  e.preventDefault()
+  const ns=$$('#prices input').map(x=>+x.value)
+  if(ns[1]>ns[0]){const x=$('#prices input');x.setCustomValidity('商品价格不能低于优惠金额');x.reportValidity();return}
+  if(ns.some((v,k)=>v!==values[k]))priceUpdated()
+  values.splice(0,3,...ns)
+  Ops.update({price:ns[0],discount:ns[1],floor:ns[2]})
+  renderMap();setCase(2);runChangedCase()
  }
- }
+}
+function setCase(i){
+ resultReady=true;onePass=false
+ wf=i;$('#workflow').selectedIndex=i;stopRun()
+ checkedInputs=CaseLab.inputs(i)
+ const [price,discount,floor]=values
+ const net=+(price-discount).toFixed(2)
+ const model=isPrice()?{
+  route:['商品价格|'+currency(price),'优惠叠加|−'+currency(discount),'到手价试算|'+currency(net),'低于底价？|'+currency(floor),'暂停提交','通过复核',net<floor],
+  notes:['读取云纹外套 YW-01 商品价格，可在复核区试算。','当前活动优惠总额，修改后原审批失效。',currency(price)+' − '+currency(discount)+' = '+currency(net),
+   currency(net)+(net<floor?' ＜ ':' ≥ ')+currency(floor),'先调整优惠或核对价格，不会自动改写审批底价。','通过试算仍需授权人审批，成交记录由上架流程确认。']
+ }:CaseLab.evaluate(i)
+ route=model.route
+ wrong=route[6];progress=1
+ const glyphs=[
+  'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',
+  'M4 6h16M4 12h16M4 18h16M9 3v6m6 0v6m-5 0v6',
+  'M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10',
+  'M12 2l10 10-10 10L2 12 12 2ZM12 8v4m0 4v.3',
+  'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0ZM8 12h8',
+  'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0ZM8 12l3 3 5-6'
+ ]
+ $('#result').classList.toggle('priceCase',isPrice())
+ buttons('#nodes',route.slice(0,6).map((s,k)=>{
+  const [name,val]=s.split('|')
+  const image=k===0&&isPrice()?'<span class="mini portrait"></span>':Studio.icon(glyphs[k])
+  return image+'<span>'+name+(val?'<b>'+val+'</b>':'')+'</span>'+(k>3?'<em>'+((k===4)===isPrice()?'是':'否')+'</em>':'')
+ }),k=>popup(`<span class="eyebrow">${workflows[i][0]}　/　0${k+1}</span><h2>${route[k].replace('|','　')}</h2>
+  <p>${model.notes[k]}</p>${k>=4?'<p>'+(k===(wrong?4:5)?'此次选中这条分支。':'此次未走这条分支。')+'</p>':''}`))
+ $('#nodes').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-label',route[k].replace('|','，')+'，查看依据'))
+ if(isPrice())pricePanel(price,discount,floor,net)
+ else CaseLab.render(model)
+ $('#result').scrollTop=0
  $('#run').disabled=$('#restart').disabled=$('#seek').disabled=false
  redrawLines()
- if(typeof refreshTicket==="function")refreshTicket()
+ if(typeof refreshTicket==='function')refreshTicket()
  startRun()
 }
 $('#nodes').addEventListener('click',e=>{
@@ -3775,6 +5429,11 @@ $('#workflow').onchange=e=>{
 }
 $('#run').onclick=()=>playing?pauseWorkflow():workflowPanel.dispatchEvent(new Event('starttour'))
 $('#restart').onclick=()=>{progress=0;workflowPanel.dispatchEvent(new Event('starttour'))}
+// Stop the timeline before the native slider delivers its new value.
+$('#seek').onpointerdown=pauseWorkflow
+$('#seek').onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))pauseWorkflow()
+}
 $('#seek').oninput=e=>{progress=e.target.value/100;pauseWorkflow()}
 animateRoute($("#edges"))
 setCase(2)
@@ -3786,22 +5445,56 @@ dialog.addEventListener('click',e=>{
  if(proc===1){setCase(2);jump('examples')}else{openTool(proc===0?3:1);jump('bench',{task:proc===0})}
  }
 })
+
+const specificTools={
+ qaAddress:[1,4,'改址咨询'],qaCare:[1,0,'洗标问答'],qaFabric:[1,5,'成分问答'],qaSize:[1,1,'尺码问答'],qaOffer:[1,3,'优惠问答'],qaReturn:[1,6,'售后问答'],qaWater:[1,2,'防水问答'],
+ film:[5,0,'分镜预演'],live:[0,2,'直播手卡'],note:[0,1,'种草笔记'],detail:[0,0,'制作详情'],reviewColor:[2,2,'核对色差'],reviewCuff:[2,0,'袖口反馈']
+}
+function openSpecial(i){
+ const [id,mode]=specificTools[i]
+ if(id===0)Studio.draft.channel=mode
+ if(id===1){Studio.chat.index=mode;Studio.chat.custom='';Studio.chat.pending=''}
+ if(id===2){
+  const nums=Studio.topics[mode][1]
+  Studio.reviews.topic=mode;Studio.reviews.lot=nums.indexOf(Math.max(...nums))
+ }
+ openTool(id)
+ jump('bench',{task:id!==5})
+ if(id===5)$('#bench').dispatchEvent(new Event('starttour'))
+}
 function goDemo(i){
+ if(Object.hasOwn(specificTools,i)){openSpecial(i);return}
+ if(i==='pilot'){PracticeLab.openPilot();return}
+ if(i==='train'){PracticeLab.train();return}
+ if(i==='style'){SampleRoom.open();return}
+ if(i==='brief'){brief();return}
+ if(i==='settle'){RefundLab.open();return}
+ if(i==='inspectCopy'){CaseLab.loadDraft();setCase(3);jump('examples');return}
+ const status=['refundNew','refundTransit','refundReceived'].indexOf(i)
+ if(status>=0){SopRecord.switchOrder(status);goSop(2);return}
+ if(i==='trace'&&tool===2&&Journey.current().id==='bench'){
+  jump('trace',{task:true})
+  $('#trace').dispatchEvent(new CustomEvent('focuslot',{detail:Studio.reviews.lot}))
+  return
+ }
  if(typeof i==='string'){jump(i);return}
  if(i<3)goSop(i)
  else if(i<8){openTool(i-3);jump('bench',{task:i===6})}
- else{setCase(i-8);jump('examples');startRun()}
+ else{
+  workflowPanel.removeAttribute('data-manual')
+  setCase(i-8);jump('examples')
+ }
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-demo]')
- if(b){e.preventDefault();if(dialog.open)dialog.close();goDemo(isNaN(+b.dataset.demo)?b.dataset.demo:+b.dataset.demo)}
+ if(b){e.preventDefault();if(dialog.open&&!['train','pilot','settle','style','brief'].includes(b.dataset.demo))dialog.close();goDemo(isNaN(+b.dataset.demo)?b.dataset.demo:+b.dataset.demo)}
 })
 </script><script>// Each leaf can name a shared workbench, SOP or workflow after @.
 // Keep the binding explicit: similar words often describe different tools.
 const lessonTargets=[
- ['systems',8,null,7,null,6,6,null],
- ['planning',8,'profit',10,3,'stock',null,4],
- [null,6,null,0,6,3,null]
+ ['systems',8,null,7,null,6,6,'film'],
+ ['planning',8,'profit',10,'note','stock','live',4],
+ [null,6,'film','style',6,'detail',null]
 ]
 const lessonGroups=courseColumns.map(([, ...lessons],k)=>lessons.filter(t=>t!=='—').map((t,i)=>{
  const target=lessonTargets[k][i]
@@ -3810,8 +5503,8 @@ const lessonGroups=courseColumns.map(([, ...lessons],k)=>lessons.filter(t=>t!=='
 const diagrams={
  10:['研发协作','从草图到首单，要过几关？',[
  '趋势洞察|评价分析@5|价格带与波段@planning',
- '图案设计|款式设计|3D 制版',
- '领型与盘扣@0|袖口公差@trace|规格表 V3',
+ '图案设计|款式设计@style|3D 制版',
+ '领型与盘扣@0|袖口公差@trace|规格表 V3@7',
  '物料单耗@cost|加工工价|目标成本',
  '面辅料齐套|物料批号|供应商交期@schedule',
  '需求预测|以销定产|交期反馈@schedule',
@@ -3824,18 +5517,18 @@ const diagrams={
  ],[[0,'一日通识课'],[1,'实训项目']]],
  18:['客服旅程','从试穿咨询，到再次购买。',[
  '服务话术|制作海报|商品介绍@3|试穿示意图@6',
- '个性化推荐|情绪识别与转人工|面料说明@4|尺码建议',
- '优惠试算@10|商品比较|方言与外语翻译|付款与分期说明',
- '地址校验|天气预警|签收提醒|洗护建议@4',
- '退货图片核验|投诉分流|补偿送审|退换处理@scene26',
+ '个性化推荐|情绪识别与转人工|面料说明@qaFabric|尺码建议@qaSize',
+ '优惠试算@10|商品比较@12|方言与外语翻译|付款与分期说明',
+ '地址校验@qaAddress|天气预警|签收提醒|洗护建议@qaCare',
+ '退货图片核验|投诉分流|退款送审@settle|退换处理@scene26',
  '衣橱搭配建议|专属优惠草稿|关怀时机|授权偏好分析'
  ],[['support','服务管理工具']]],
  20:['试点验收','试点达标，再交给团队。',[
  '访谈经营与业务负责人|盘点岗位任务和交接断点|记录耗时、返工与差错|交付 · 试点清单',
  '按价值与难度排序|确定负责人和验收标准|从只读查询开始配置权限|交付 · 项目计划',
  '启动小范围试用|业务与技术共同排查异常|按周复盘岗位操作|交付 · 改进记录',
- '对比交付时间|核算合格成本|复核差错率|未达标 · 调整后复测',
- '管理层定目标，中层定责任|撤掉重复录入和旧报表|培训内部骨干，交接异常样本|交付 · 手册与权限清单'
+ '对比交付时间|核算合格成本@pilot|复核通过率|未达标 · 调整后复测',
+ '管理层定目标，中层定责任|撤掉重复录入和旧报表|培训骨干与交接样本@train|交付 · 手册与权限清单'
  ],[[4,'验收方法'],[2,'交接清单']]],
  21:['产销协同','产销会上，这款还要追多少？',[
  '按款色码看销量@stock|核对退货与促销影响|预测日销',
@@ -3854,27 +5547,27 @@ const diagrams={
  ],[[5,'接入与权限']]],
  24:['自动化全景','十八类工作，如何自动化？',[]],
  25:['渠道运营','从一张主图，到下一次投放。',[
- '短视频审核与排期|小红书笔记草稿|平面素材批量生成@6|会员短信草稿|营销文案生成@3|提炼商品卖点',
- '生成直播手卡|优化主播话术|数字人直播与人工接管|创建直播商品|辅助回复评论@4|更新商品卖点',
+ '短视频分镜与排期@film|小红书笔记草稿@note|平面素材批量生成@6|会员短信草稿|营销文案生成@3|提炼商品卖点',
+ '生成直播手卡@live|优化主播话术|数字人直播与人工接管|创建直播商品|辅助回复评论@4|更新商品卖点',
  '平台活动报名|优惠券配置@10|标题搜索词优化@9|广告出价建议|淘客报名|店铺装修与陈列',
- '商品报表更新|到仓提醒|库存同步与对账|畅销款库存预警@stock|追单尺码拆分|备货与定价@profit',
- '日报与异常提示@8|授权竞品数据|市场趋势|舆情汇总|商品评价分析@5|人群投放效果',
- '宣传用语检查@11|商品描述核对|主图色差提醒|分销渠道价格巡查@10|异常下架提醒|橱窗标识检查'
+ '商品报表更新@8|到仓提醒|库存同步与对账|畅销款库存预警@stock|追单尺码拆分|备货与定价@profit',
+ '日报与异常提示@8|授权竞品数据@12|市场趋势|舆情汇总|商品评价分析@5|人群投放效果',
+ '宣传用语检查@11|商品描述核对@inspectCopy|主图色差提醒@reviewColor|分销渠道价格巡查@10|异常下架提醒|橱窗标识检查'
  ],[[6,'视觉审核标准']]],
  26:['退款履约','一笔退款，要核对哪些凭证？',[
  '关联售后单与订单行|核对款号和规格|确认申请与授权',
  '查下单日退换条款@2|核对申请金额|判断发货状态',
- '未发货 · 暂停出库|在途 · 等待拦截回执|已签收 · 跟踪退件',
+ '未发货 · 暂停出库@refundNew|在途 · 等待拦截回执@refundTransit|已签收 · 跟踪退件@refundReceived',
  '核对退货单和包裹|检查扣位与穿着痕迹|合格入库或隔离@quality',
- '核对实付与已退金额|复核仓库或未发货凭证|提交授权审批',
- '沿原单查询结果|核对到账与账单|结果不明暂停执行',
+ '核对实付与已退金额@settle|复核仓库或未发货凭证|提交授权审批',
+ '沿原单查询结果@settle|核对到账与账单|结果不明暂停执行',
  '通知顾客|归类退货原因@5|异常批次追溯@trace'
  ]],
  39:['服务交付','从企业需求，到可用成果。',[
- '', '管理与供应链实训|研发、视觉、运营与客服',
- '线上按需咨询|线下驻场指导与项目复盘',
+ '', '管理与供应链实训@train|研发、视觉、运营与客服',
+ '线上按需咨询|驻场指导与试点验收@pilot',
  '智能体应用|数字人直播|AI 工具评测|工作台搭建@6',
- 'AI 与 RPA 工作流|ComfyUI 视觉流程|智能体与 API 集成'
+ 'AI 与 RPA 工作流@scene24|ComfyUI 视觉流程|智能体与 API 集成'
  ],[[3,'团队与项目']]]
 }
 const mapResources={
@@ -4003,6 +5696,7 @@ function showLaneJob(i){
 }
 function renderMap(){
  document.dispatchEvent(new Event("batchchange"))
+ Studio.refresh()
  const s=state(),at=activeTask(s),net=charge(),under=net<values[2]
  $('#quote').textContent=currency(net)+'　'+priceReview().summary
  $('#quote').classList.toggle('priceGap',under)
@@ -4080,7 +5774,11 @@ function priceView(){setCase(2);jump('examples')}
 function approve(){
  if(charge()<values[2])return priceView()
  if(!state()[8])return blocked()
- confirmJob('批准价格',currency(values[0])+' − '+currency(values[1])+' = '+currency(charge())+'<br>审批底价 '+currency(values[2]),'确认价格',()=>batch.discountOK=true)
+ confirmJob('批准价格',currency(values[0])+' − '+currency(values[1])+' = '+currency(charge())+'<br>审批底价 '+currency(values[2]),'确认价格',()=>{
+  batch.discountOK=true
+  checks[1][0]=checks[1][1]=true
+  if(proc===1){step=2;renderStep()}
+ })
 }
 function blocked(){
  const at=activeTask(state())
@@ -4094,18 +5792,24 @@ function publish(){
 }
 function feedback(){
  if(!state()[16])return blocked()
+ if(SopRecord.order.at!==2){
+  const shipping=SopRecord.order.at===1
+  return confirmJob('履约反馈',shipping?'记录拦截与改派结果，更新客服答复。':'核对停拣回执，回查库存记录。','回传履约团队',()=>{batch.feedback=true;jump(shipping?'scene26':'stock')})
+ }
  confirmJob('改款建议','退换记录 → 尺码反馈 → 版房<br>按尺码和生产批次复核袖口尺寸。','回传商品团队',()=>{batch.feedback=true;jump('trace')})
 }
 function invalidate(){
- if(batch.listed)checks[2].fill(false)
+ if(batch.listed)SopRecord.resetReturn()
+ if(window.opsReady)SopRecord.resetPrice()
  batch.discountOK=false;batch.listed=false;batch.feedback=false;checks[0][3]=false
 }
 function priceUpdated(){
- invalidate();checks[1].fill(false);renderStep()
+ invalidate();renderStep()
 }
 function deliver(canvas){
  // Keep the selected preview. Drawing is allowed even when file:// blocks pixel reads.
  batch.photo=canvas
+ if(tool===0)Studio.mount(0)
  invalidate()
  dialog.close();renderStep();renderMap();jump('swim')
 }
@@ -4121,7 +5825,6 @@ function handover(p,origin){
   if(p===1)invalidate()
  }
  renderMap()
- if(p===1&&origin===0){priceView();return}
  if(p===0&&origin===2){if(!batch.photo)goDemo(6);else jump('swim')}
  else if(origin===3)jump('swim')
 }
@@ -4140,7 +5843,7 @@ function copyPhoto(canvas){
 }
 function refreshTicket(){
  if(isPrice()&&$('#reviewRoute')){
-  $('#reviewRoute').textContent=(wrong?'返回泳道 · 调价':batch.discountOK?'已审批 · 查看泳道':'送交审批')+' ↗'
+  $('#reviewRoute').textContent=wrong?(values[0]>=values[2]?'优惠调整为 '+currency(values[0]-values[2])+' 并重算':'商品价低于底价 · 修改'):(batch.discountOK?'已审批 · 查看泳道':'送交审批')+' ↗'
  }
  for(const tile of [$('#samplePhoto'),$('#result .crop'),$('#nodes .mini')]){
   if(!tile)continue
@@ -4190,8 +5893,7 @@ function onChange(selector,fn,options={childList:true}){
  const el=$(selector)
  new MutationObserver(()=>fn(el)).observe(el,options)
 }
-for(const id of ['#title','#sTitle','#where','#status'])onChange(id,reveal)
-onChange('#lens',el=>reveal(el,'detail'),{attributes:true,attributeFilter:['class']})
+for(const id of ['#title','#where','#status'])onChange(id,reveal)
 onChange('#edges',()=>reveal($('#result'),'preview'))
 for(const id of ['#locations','#ratios','#film','#undo','#redo']){
  $(id).addEventListener('click',()=>reveal($('#finish'),'preview'))
@@ -4297,8 +5999,18 @@ const Journey=(()=>{
   link.title=label+' · '+item.title
   if(link===next)link.querySelector('span').textContent=item.title
  }
+ const readingLine=()=>header.offsetHeight+(innerHeight-header.offsetHeight)*.45
+ function restore(el,offset){
+  // A visible link may belong to the next chapter, or the viewport may
+  // have changed while the user was in a tool. Keep that chapter in control.
+  const rect=el.getBoundingClientRect(),line=readingLine()
+  if(offset>line-1)offset=header.offsetHeight
+  else if(offset+rect.height<line+1)offset=Math.min(header.offsetHeight,innerHeight-rect.height)
+  scrollTo({top:scrollY+rect.top-offset,behavior:'instant'})
+  track()
+ }
  function track(){
-  const line=header.offsetHeight+(innerHeight-header.offsetHeight)*.45
+  const line=readingLine()
   let index=items.findLastIndex(({el})=>el.getBoundingClientRect().top<=line)
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)index=items.length-1
   header.classList.toggle('dense',scrollY>28)
@@ -4322,7 +6034,19 @@ const Journey=(()=>{
   const entry=({id,number,title},i)=>`<a href="#${id}" ${id===here.id?'aria-current="location"':''}>${i?'':'<small>'+number+'</small>'}${title}</a>`
   const html=columns.map(([label,start,end])=>`<div><h3>${label}</h3>${chapters.slice(start,end).map(row=>
    '<div>'+row.map(entry).join('')+'</div>').join('')}</div>`).join('')
-  popup(`<div class="directoryHead"><h2>全部章节</h2><span>云纹外套　/　YW-01</span></div><div class="opDirectory">${html}</div>`)
+  const count=PracticeLab.progress().filter(row=>row[4]).length
+  popup(`<div class="directoryHead">
+    <button aria-pressed="true" data-shelf="0">全部章节</button>
+    <button aria-pressed="false" data-shelf="1">功能演示</button>
+    <button data-demo="train">实训 ${count}/4 ↗</button>
+    <span>云纹外套　/　YW-01</span>
+   </div><div class="opDirectory">${html}</div>${PracticeLab.directory()}`)
+  const choose=i=>{
+   $('.opDirectory').hidden=!!i;$('.demoShelf').hidden=!i
+   $$('[data-shelf]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+   dialog.scrollTop=0
+  }
+  $$('[data-shelf]').forEach((b,j)=>b.onclick=()=>choose(j))
   dialog.scrollTop=0
   const selected=$('.opDirectory [aria-current]')
   if(selected.getBoundingClientRect().bottom>dialog.getBoundingClientRect().bottom){
@@ -4346,7 +6070,7 @@ const Journey=(()=>{
  addEventListener('pageshow',track)
  new ResizeObserver(track).observe(pages)
  track()
- return {track,current:()=>items[active]?.el||home,number:id=>byId.get(id).number,title:id=>byId.get(id).title}
+ return {track,restore,current:()=>items[active]?.el||home,number:id=>byId.get(id).number,title:id=>byId.get(id).title}
 })()
 </script><script>// One in-memory scenario, read by every management workstation.
 const Ops=(()=>{
@@ -4367,6 +6091,7 @@ const Ops=(()=>{
    priceUpdated();renderMap();setCase(2)
   }
   for(const fn of listeners)fn(s,keys)
+  if(keys.some(k=>['price','discount','floor'].includes(k)))Studio.refresh()
  }
  $('#auto').setAttribute('aria-label','云纹外套经营流程')
  function mount(id,label,title,body){
@@ -4384,6 +6109,169 @@ function confirmPlan(){
  const late=s.day>4
  confirmJob('云纹外套 · 确认排程',`首单 ${s.qty} 件，含已备 60 件。同款加急 ${s.rush} 件。<br>${s.strategy==='分批'?'第 4 天交 180 件，第 5 天补齐余下 60 件，需先协商。':late?'原单完工推迟至第 '+s.day+' 天，需先协商交期。':'原单预计第 '+s.day+' 天完成。'}<br>新增加工费 ${currency(s.extra)}，分摊后单件贡献 ${currency(Ops.margin())}。`,late?'模拟协商通过并交接':'确认并交接',()=>{batch.planned=true;jump('swim')})
 }
+</script><script>// A read-only preview follows the SOP clock. Only a click can resolve an
+// exception, confirm an approval, or hand a record to the next role.
+const SopRecord=(()=>{
+ const panel=$('#sRecord')
+ const shipment=[
+  {name:'待发货',id:'SO-036',line:'取消订单',status:'仓库未出库',proof:'撤销拣货',gate:'仓库已撤单',missing:'等待仓库回执',close:'取消原因',next:'同步可售库存',route:'stock'},
+  {name:'运输中',id:'SO-041',line:'改收件地址',status:'已交承运商',proof:'查询拦截',gate:'承运商已拦截',missing:'拦截结果未知',close:'改派原因',next:'回看顾客咨询',route:'qaAddress'},
+  {name:'已签收',id:'SO-063',line:'S 码袖口偏紧',status:'签收后第 3 天',proof:'核对退件',gate:'验收记录齐全',missing:'缺少验收记录',close:'03 批 · 二线',next:'追溯批次',route:'trace'}
+ ]
+ const order={at:2,issue:false}
+ const price={discrepancy:false,timeout:false}
+ const prompt=(label,action)=>`<button class="sopFlag" data-resolve="${action}">${label}</button>`
+ const link=(route,label)=>`<button class="studioLink" data-demo="${route}">${label} ↗</button>`
+ const list=(lines,active)=>`<div class="recordList">${lines.map(([label,value,warning],i)=>`<div class="${i===active?'recordNow':''} ${warning?'recordIssue':''}"><span>${label}</span><b>${value}</b></div>`).join('')}</div>`
+ function resetReturn(){
+  checks[2].fill(false);order.issue=false
+  batch.feedback=false
+ }
+ function switchOrder(i){
+  if(i===order.at)return
+  resetReturn()
+  order.at=i
+  if(proc===2)step=0
+  renderStep();renderMap()
+ }
+ function afterSale(){
+  const item=shipment[order.at]
+  const refund=order.at===2?RefundLab.data:null
+  const hold=refund?!refund.received:order.issue
+  const pending=refund?.phase===1,booked=refund?.phase===2
+  const done=checks[2][3]
+  const severity=(hold||pending)&&step>=2
+  const labels=['核实订单','查询条款',order.at===1?'复核改派':'授权复核',order.at===2?'反馈企划':'结果回查']
+  const notes=[
+   '仅关联本次咨询的订单行、款号和履约状态。',
+   ['撤单前先发起停拣，仓库未确认时暂缓处理。','先向承运商申请拦截，收到结果再确认能否改派。','按下单日匹配示例条款。核对退件状态，退款需主管审批。'][order.at],
+   hold?item.missing+'，先查原工单，暂不承诺结果。':['仓库已确认取消拣货，交主管核准退款申请。','承运商确认拦截后，由授权人员确认改派。','退件已验收。核对订单和入库记录，由主管确认退款申请。'][order.at],
+   ['核对退款申请回执和库存状态，未确认前不重复提交。','按原单核对改派回执，记录咨询原因。','复核原工单回执，把袖口问题交商品团队按批次追溯。'][order.at]
+  ]
+  if(pending||booked){
+   labels[2]='退款复核'
+   notes[2]=pending?'原单 RF-063-01 尚无回执。先查询本次退款结果，避免重复提交。':'原单 RF-063-01 已入账。核对本次退款与批次反馈。'
+   if(pending)notes[3]='先查退款回执，再向商品团队反馈袖口问题。'
+  }
+  $('#sTitle').textContent=labels[step]
+  $('#sNote').textContent=notes[step]
+  $('#sOutput strong').textContent=['关联订单的工单','适用条款 · 示例 V3','工单审核意见',order.at===2?'尺码复核建议':'履约回查记录'][step]
+  $$('#steps button').forEach((button,i)=>button.textContent=(checks[2][i]?'✓ ':'0'+(i+1)+' ')+labels[i])
+  if(step===2&&hold&&!checks[2][2]&&checks[2][1])$('#handoff').textContent='先回查原工单 →'
+  if(pending&&step>=2&&!checks[2][2]&&checks[2][1])$('#handoff').textContent='回查退款原单 →'
+  const receipt=pending?'退款待回查':booked?'已退 '+currency(refund.approved/100):done?'已记录 · '+item.close:checks[2][2]?'原单待核对':'待复核'
+  const action=refund&&(pending||step===2||booked&&step<2)?link('settle',pending?'回查退款原单':booked?'查看退款回执':'复核退款金额'):step===3?link(item.route,item.next):checks[2][2]?link('scene26','部门分工'):prompt(hold?item.proof+' · 模拟补齐 ↻':'模拟'+item.missing, 'evidence')
+  return {
+   id:item.id,caption:'售后工单',label:item.line,
+   nav:`<div class="stChoices" role="group" aria-label="履约状态">${shipment.map((r,i)=>`<button data-shipment="${i}" aria-pressed="${order.at===i}">${r.name}</button>`).join('')}</div>`,
+   rows:[['履约',item.status],['条款','下单日 · V3'],[order.at===1?'物流':'凭据',hold?item.missing:item.gate,hold],['回查',receipt,pending]],
+   alert:severity,action
+  }
+ }
+ function prices(){
+  const review=priceReview()
+  const invalid=review.gap<0,stale=price.discrepancy
+  const receipt=checks[1][3]?'已核对':price.timeout?'待回查':checks[1][2]?'模拟配置已返回':'尚未提交'
+  const needPrice=invalid&&step===0,needApproval=step===1&&!review.approved
+  let action=link(10,'调整价格')
+  if(step===2&&!checks[1][2])action=prompt(stale?'对照审批版本 ↻':'模拟版本不符','version')
+  if(step===3&&!checks[1][3])action=prompt(price.timeout?'查询原单回执 ↻':'模拟回执超时','timeout')
+  if(checks[1][3])action=link('profit','查看单件贡献')
+  if(step===checks[1].indexOf(false)){
+   if(needPrice)$('#handoff').textContent='调整优惠 →'
+   if(needApproval)$('#handoff').textContent='送交审批 →'
+   if(step===2&&stale)$('#handoff').textContent='重新核对版本 →'
+   if(step===3&&price.timeout)$('#handoff').textContent='按原单回查 →'
+  }
+  $('#sNote').textContent=[
+   '标价 '+currency(values[0])+'，叠加优惠 '+currency(values[1])+'。'+(invalid?'需先调整至审批底价以上或与底价持平。':'到手价已达到本次活动底价。'),
+   review.approved?'本款审批已通过。价格、排程或主图发生变化，需要重新核准。':'样衣、排期和主图就绪后，由授权人确认价格。',
+   stale?'当前价格版本与审批单不符，停止提交。请先核对原单。':'提交前逐项核对款号、活动范围、审批与价格版本。',
+   price.timeout?'尚未确认结果，先查询原单，不重复提交。':'按原单核对模拟回执和配置金额，未写入店铺。'
+  ][step]
+  return {
+   id:'PR-YW-01',caption:'活动试算',label:currency(charge()),sub:review.summary,
+   nav:`<div class="priceScale" style="--floor:${Math.min(100,values[2]/Math.max(...values,1)*100)}%;--net:${charge()/Math.max(...values,1)*100}%"><i></i><b></b></div>`,
+   rows:[['审批底价',currency(values[2]),invalid],['价格审批',review.approved?'已确认':invalid?'待调价':'待审批'],['配置版本',stale?'版本不符':review.approved?'一致':'待审批后校验',stale],['平台回执',receipt,price.timeout]],
+   alert:invalid||(step===2&&stale)||(step===3&&price.timeout),action
+  }
+ }
+ function product(){
+  const copyOK=Studio.draft.approved===Studio.copyText()
+  const rows=step===3?[
+   ['样衣核对',checks[0][2]?'已核对':'待确认'],['主图交付',batch.photo?'已选主图':'待制作'],['活动价',priceReview().summary,priceReview().gap<0],['发布',batch.listed?'模拟上架完成':'待审批']
+  ]:[
+   ['款号','YW-01'],['规格表','S — XL · V3'],['工艺单','立领 · 三副盘扣'],['成分报告',Studio.draft.verified?'已核对':'有待核字段',!Studio.draft.verified]
+  ]
+  const title=step===3?'上架复核':'样衣档案'
+  return {
+   id:'YW-01　/　V3',caption:title,label:'云纹外套',
+   nav:`<div class="sampleStrip"><i class="crop tile2"></i><i class="crop tile0"></i><i class="crop tile1"></i></div>`,
+   rows,alert:false,action:step===3?link(copyOK?3:'inspectCopy',copyOK?'查看送审草稿':'核对文案'):link(7,'定位工艺与成分')
+  }
+ }
+ function refresh(){
+  if(!window.opsReady)return
+  const sample=!proc&&step===2
+  panel.hidden=sample
+  if(sample)return
+  const r=[product,prices,afterSale][proc]()
+  panel.classList.toggle('warning',!!r.alert)
+  panel.dataset.kind=['product','price','after'][proc]
+  panel.innerHTML=`<div class="recordHeader"><span>${r.caption}</span><span>${r.id}</span></div>
+   <div class="recordValue"><strong>${r.label}</strong>${r.sub?'<span>'+r.sub+'</span>':''}</div>
+   ${r.nav}${list(r.rows,step)}
+   <div class="recordEnd">${r.action}<small>模拟</small></div>`
+ }
+ function resolve(issue){
+  if(issue==='evidence'){
+   if(order.at===2)RefundLab.data.received=!RefundLab.data.received
+   else order.issue=!order.issue
+  }
+  if(issue==='version')price.discrepancy=!price.discrepancy
+  if(issue==='timeout')price.timeout=!price.timeout
+  renderStep()
+ }
+ panel.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  if(b.hasAttribute('data-shipment'))switchOrder(+b.dataset.shipment)
+  if(b.dataset.resolve)resolve(b.dataset.resolve)
+ })
+ function beforeHandoff(){
+  if(step!==checks[proc].indexOf(false))return false
+  if(proc===1){
+   if(priceReview().gap<0){priceView();return true}
+   if(step>0&&!batch.discountOK){approve();return true}
+   if(step===2&&price.discrepancy){resolve('version');return true}
+   if(step===3&&price.timeout){resolve('timeout');return true}
+  }
+  if(proc===2&&step>=2){
+   if(order.at===2){
+    if(RefundLab.data.phase===1||!RefundLab.data.received){RefundLab.open();return true}
+   }else if(order.issue){resolve('evidence');return true}
+  }
+  return false
+ }
+ function resetPrice(){
+  price.discrepancy=price.timeout=false
+  checks[1].fill(false)
+ }
+ // The signed shipment and refund desk refer to the same order line.
+ function syncRefund(){
+  if(order.at!==2)return
+  if((!RefundLab.data.received||RefundLab.data.phase===1)&&checks[2][2]){
+   checks[2][2]=checks[2][3]=batch.feedback=false
+   if(proc===2)step=2
+   renderMap()
+  }
+  if(proc===2)renderStep()
+ }
+ document.addEventListener('screenchange',()=>{if(Journey.current().id==='sop')refresh()})
+ document.addEventListener('batchchange',refresh)
+ refresh()
+ return {refresh,syncRefund,switchOrder,beforeHandoff,resetReturn,resetPrice,order,price}
+})()
 </script><script>;(()=>{
 // YW-01 · 样衣用料与加工核价。面料定额含裁损，外协差价单独计入批次。
 const bom=[
@@ -4707,10 +6595,7 @@ Ops.tour('quality',2100,()=>{
 },320)
 
 // Separate replenishment lots. Compare the same size and the same return window.
-const lots=[
- ['02',1,40,13,'一线','抽查 5 件，袖口平量均在公差内。先核对个案与试穿说明。'],
- ['03',6,40,12.2,'二线','抽查 5 件，4 件偏窄。核对工序记录，二线误用旧版缝份。'],
- ['04',1,40,13.1,'三线','抽查 5 件均合格。保留原版型，继续监测同尺码反馈。']]
+const lots=cuffLots
 const totalFeedback=lots.reduce((n,l)=>n+l[1],0)
 const trace=Ops.mount('trace','售后追溯','袖口偏紧，该改版吗？',`
  <div class="tScope"><span>S 码　·　签收后 14 天　·　追单批次</span><a class="opJump" href="#quality">生产质检 ↑</a></div>
@@ -4764,6 +6649,7 @@ function focusLot(i){
  T('.tResult').innerHTML=['','<span>样衣复测</span><b>13.0 cm</b>','<span>03 批 → 05 批</span><b>15% → 2.5%</b>'][level]
  T('.qConfirm button').textContent=i===1?['模拟整改 →','查看回访 →','重新演练 ↻'][level]:'追溯异常批次 03 →'
 }
+trace.addEventListener('focuslot',e=>{stopTrace();focusLot(e.detail)})
 rows.forEach((b,i)=>b.onclick=()=>{
  stopTrace()
  focusLot(i%3)
@@ -5600,7 +7486,7 @@ const stories={
 [[0,1,'整理资料','从同一份工艺单提取商品字段。',7],[1,5,'商品参数表','核对缺项和计量单位。',7],[0,2,'分析销量','核对渠道销售与退货数据。',8],[2,5,'备货建议','复核尺码配比和库存依据。','stock'],[0,3,'制作素材','把实拍商品放入不同渠道场景。',6],[3,5,'多尺寸主图','对照样衣检查细节。',0],[0,4,'组织决策','对比交期、预算和商品成本。','schedule'],[4,5,'经营复盘','核对预算偏差和责任人。','cockpit'],[5,6,'独立验收','换一款未参与练习的样衣，独立完成交付。','scene20']]],
 18:['journey',
 '用户种草|浏览咨询|下单付款|物流运输|售后退换|复购关怀','voice lens money truck support store',
-[[0,1,'“有上身图吗？”','调取同款试穿图，标明试穿尺码。',6],[1,2,'“两张券能叠加吗？”','按选中的规格试算到手价。',10],[2,3,'“能改地址吗？”','先查出库状态，再判断能否修改。',4],[3,4,'“试穿后能退吗？”','核对退换条款，符合条件再转售后。','scene26'],[4,5,'“有更宽松的款吗？”','按顾客授权的偏好推荐版型。',4]]],
+[[0,1,'“有上身图吗？”','调取同款试穿图，标明试穿尺码。',6],[1,2,'“两张券能叠加吗？”','按选中的规格试算到手价。',10],[2,3,'“能改地址吗？”','先查出库状态，再判断能否修改。','qaAddress'],[3,4,'“试穿后能退吗？”','核对退换条款，符合条件再转售后。','scene26'],[4,5,'“有更宽松的款吗？”','查询袖口尺寸，对比合身衣物。','qaSize']]],
 20:['stairs',
 '企业诊断|项目定制|执行陪跑|样本验收|团队接手','lens layers tech trend team',
 [[0,1,'提效场景清单','记录当前耗时、差错和返工。'],[1,2,'试点计划','明确负责人、样本与验收标准。'],[2,3,'复盘报告','把人工复核和返工计入成本。'],[3,1,'未达标 · 返回定制','复查差错原因，调整试点范围。'],[1,2,'修订方案','按修订方案重新执行。'],[2,3,'重新复测','同批样本对照后，再用留出的新样本验收。'],[3,4,'通过 · 移交手册','内部负责人接手日常操作。']]],
@@ -5612,10 +7498,10 @@ const stories={
 [[0,1,'人员与职责','明确数据负责人和审批权限。'],[1,2,'接入权限','按权限接入商品资料，实时库存从业务系统读取。','systems'],[2,3,'知识检索','把已核实的产品资料交给客服。',4],[3,4,'经营反馈','用质量、成本与效率调整战略。','cockpit']]],
 25:['loop',
 '营销内容|直播讲解|店铺运营|商品管理|数据分析|渠道巡查','voice photo store pack trend lens',
-[[0,1,'卖点与主图','生成讲解手卡，核对实物细节。',6],[1,2,'直播商品','同步货号、价格和优惠。',10],[2,3,'订单明细','按规格核对可售库存。','stock'],[3,4,'库存与销量','从尺码和可售天数识别缺货风险。','stock'],[4,5,'异常提醒','对照页面核查改价与卖点。',11],[5,0,'内容修订','下架无依据的表述，更新素材。',3]]],
+[[0,1,'卖点与主图','生成讲解手卡，核对实物细节。','live'],[1,2,'直播商品','同步货号、价格和优惠。',10],[2,3,'订单明细','按规格核对可售库存。','stock'],[3,4,'库存与销量','从尺码和可售天数识别缺货风险。','stock'],[4,5,'异常提醒','对照页面核查改价与卖点。',11],[5,0,'内容修订','下架无依据的表述，更新素材。',3]]],
 26:['branching',
 '顾客申请|客服核验|物流处理|仓库验收|财务审批|原单回查|结案复盘','team support truck pack money lens layers',
-[[0,1,'退款申请','核对订单、申请范围和顾客授权。',2],[1,2,'已发货','先确定在途还是已签收，再发起拦截或退货。',2],[2,3,'退件物流单','收到实物后验货，拦截申请不能代替签收。','systems'],[3,4,'验收记录','凭合格入库或异常隔离记录核对退货数量。','quality'],[1,4,'未发货分支','确认未出库并停止发货后，核对可退金额。',2],[4,5,'执行回执','审批通过后按原单核对结果，不明时暂停。','systems'],[5,6,'结案凭证','已核对退款结果，按款号追踪同类反馈。','trace']]],
+[[0,1,'退款申请','核对订单、申请范围和顾客授权。',2],[1,2,'已发货','先确定在途还是已签收，再发起拦截或退货。',2],[2,3,'退件物流单','收到实物后验货，拦截申请不能代替签收。','systems'],[3,4,'验收记录','凭合格入库或异常隔离记录核对退货数量。','quality'],[1,4,'未发货分支','确认未出库并停止发货后，核对可退金额。','refundNew'],[4,5,'执行回执','审批通过后按原单核对结果，不明时暂停。','settle'],[5,6,'结案凭证','已核对退款结果，按款号追踪同类反馈。','trace']]],
 39:['services',
 '企业需求|岗位实训|咨询陪跑|工具选型|定制开发|岗位练习与手册|试点计划与验收报告|选型与权限清单|流程与交接说明','team team lens tech layers pattern trend support pack',
 [[0,1,'岗位能力','先选定一项真实的岗位练习。'],[1,5,'培训交付','把练习样本和操作步骤留给团队。'],[0,2,'试点目标','选择高频流程，记录当前成本。'],[2,6,'陪跑交付','用同批样本比较差错和耗时。'],[0,3,'工具评估','确认数据边界与接入条件。'],[3,7,'选型交付','列明工具、可用数据和审批角色。'],[0,4,'流程定制','把系统接口、人工判断和异常处理串起来。'],[4,8,'开发交付','移交可运行的流程和维护说明。']]]
@@ -5626,8 +7512,11 @@ const small=matchMedia('(max-width:800px)')
 const actions=['样衣核对','改价流程','退换流程','详情页','商品问答','评价分析','商品图','文档解析','销售报表','标题优化','价格复核','用语检查','尺码比较','反馈分析']
 Object.assign(actions,{planning:'首单企划',cost:'物料核价',schedule:'排产模拟',stock:'追单测算',profit:'单款贡献',quality:'生产质检',trace:'售后追溯',swim:'上新泳道',cockpit:'经营复盘',systems:'业务系统'})
 Object.assign(actions,{scene12:'岗位实训',scene20:'试点验收',scene26:'退款履约',scene24:'自动化全景',scene22:'企业架构',handoffs:'审批交接'})
+Object.assign(actions,{style:'款式设计',pilot:'试算验收',train:'岗位实训',settle:'退款核算',refundNew:'待发货工单',refundTransit:'在途工单',refundReceived:'签收工单',inspectCopy:'核对文案'})
+for(const [id,entry] of Object.entries(specificTools))actions[id]=entry[2]
+stories[20][3].forEach((step,i)=>step[4]=i===6?'train':'pilot')
 const offers=['scene12','scene20','scene24','scene22']
-stories[39][3].forEach((step,i)=>step[4]=offers[Math.floor(i/2)])
+stories[39][3].forEach((step,i)=>step[4]=i===1?'train':i===3?'pilot':offers[Math.floor(i/2)])
 const order={10:[0,1,2,3,7,6,5,4],21:[0,1,2,5,4,3],22:[4,3,2,1,0],25:[0,1,2,5,4,3],26:[0,1,2,5,4,3,6],39:[0,1,5,2,6,3,7,4,8]}
 // Source and destination task for each business handoff. Empty slots are gateways.
 const focusTasks={
@@ -6041,18 +7930,18 @@ const section=$('#scene24')
 // A department owns one example and its tool. The same entry drives the map and search.
 const examples=[
  ['促销试算','store','规则校验',()=>charge()<Ops.s.floor?'到手价低于底价 '+currency(Ops.s.floor-charge())+'，退回运营调整优惠。':'到手价 '+currency(charge())+'，'+priceReview().summary+'。',10,'价格复核'],
- ['讲解卖点','voice','文案生成','从确认版工艺单提炼立领、盘扣与刺绣卖点，交主播复核。',3,'卖点草稿'],
+ ['讲解卖点','voice','文案生成','从确认版工艺单提炼立领、盘扣与刺绣卖点，交主播复核。','live','直播手卡'],
  ['备货预警','pack','缺口测算',()=>Ops.s.shortages+' 个规格有缺货风险，按预算建议追单 '+Ops.s.reorder+' 件。','stock','追单测算'],
- ['渠道日报','trend','数据核验','汇总销售与退货明细，检查日报和文字播报的口径差异。',8,'销售报表'],
- ['宣传巡查','lens','证据核对','识别海报中的防水宣称，缺少检测依据时交编辑复核。',11,'用语检查'],
+ ['渠道日报','trend','数据核验','对照订单行核对日报件数和模拟成交额，回查差异。',8,'销售报表'],
+ ['宣传巡查','lens','证据核对','检查宣传文案里的防水宣称，缺少检测依据时交编辑复核。',11,'用语检查'],
  ['标题改写','pattern','文案生成','对照检索词和商品档案，只保留有依据的商品属性。',9,'标题优化'],
  ['主图制作','photo','图像生成','沿用已确认样衣，制作多场景主图并逐张核对细节。',6,'商品图'],
  ['反馈归类','team','语义分析','汇总已获授权的反馈，区分版型问题与做工问题。',5,'评价分析'],
- ['洗护问答','support','知识检索','按款号检索洗标，起草洗护回复。缺少依据时转人工。',4,'商品问答'],
- ['物流拦截','truck','流程编排','提交拦截申请，收到仓库或承运商回执后回查原单。','scene26','退款流程'],
+ ['洗护问答','support','知识检索','按款号检索洗标，起草洗护回复。缺少依据时转人工。','qaCare','商品问答'],
+ ['物流拦截','truck','流程编排','提交拦截申请，收到仓库或承运商回执后回查原单。','refundTransit','在途工单'],
  ['物料核价','layers','成本核算','按确认版物料清单汇总面辅料单耗、损耗与采购报价。','cost','物料核价'],
  ['贡献核算','money','成本核算','从到手价中扣除货品、平台、推广、物流与预计售后成本。','profit','单件贡献'],
- ['岗位训练','team','培训评测','把脱敏样本交给各岗位练习，用新样本复测交付质量。','scene12','岗位实训'],
+ ['岗位训练','team','培训评测','把脱敏样本交给各岗位练习，用新样本复测交付质量。','train','岗位实训'],
  ['文档提取','layers','结构提取','从检测报告提取成分字段，保留页码，模糊数值交人复核。',7,'文档解析'],
  ['样衣变更','pattern','版本核对','比对 V3 样衣与主图，复核立领、盘扣与纹样。',0,'样衣核对'],
  ['排产模拟','mill','产能测算',()=>Ops.s.rush+' 件急单插入后，预计首单第 '+Ops.s.day+' 天完工。','schedule','排程模拟'],
@@ -6192,7 +8081,7 @@ cases.before(count)
 departments.forEach(([name])=>dept.add(new Option(name,name)))
 // Direct links take precedence when the query picks a more specific task.
 const tools={
- '批量退款条件核验与审批':[2,'退换 SOP'],
+ '批量退款条件核验与审批':['settle','退款核算'],
  '退款原因归类':[5,'评价分析'],
  '促销与优惠券配置':[10,'价格复核'],
  '标题热搜词优化':[9,'标题优化'],
@@ -6203,7 +8092,35 @@ const tools={
  '缺陷批次复查':['trace','批次追溯'],
  '产能看板更新':['schedule','排程模拟'],
  '季度商品计划':['planning','商品企划'],
- '商品报表更新':[8,'销售报表']
+ '商品报表更新':[8,'销售报表'],
+ '直播手卡生成':['live','直播手卡'],
+ '主播话术优化':['live','直播手卡'],
+ '小红书笔记草稿':['note','种草笔记'],
+ '商品卖点提炼':['detail','详情草稿'],
+ '营销文案生成':[3,'文案编辑'],
+ '短视频脚本与导购视频':['film','分镜预演'],
+ '平面素材批量生成':[6,'商品图'],
+ '导购模特图':[6,'商品图'],
+ '日报统计与异常提示':[8,'日报核对'],
+ '授权竞品数据提取':[12,'尺码对照'],
+ '页面宣传用语检查':[11,'用语检查'],
+ '商品描述一致性检查':['inspectCopy','核对草稿'],
+ '主图颜色偏差提醒':['reviewColor','色差反馈'],
+ '畅销款库存预警':['stock','库存预警'],
+ '追单与翻单尺码拆分':['stock','追单测算'],
+ '读取订单与判断状态':[2,'售后工单'],
+ '退款订单拦截申请与回查':['refundTransit','在途工单'],
+ '洗护说明与退换条款检索':['qaCare','商品问答'],
+ '自助工单处理与转人工':[4,'客服会话'],
+ '岗位模拟培训':['train','实训任务'],
+ '文档提取':[7,'文档解析'],
+ '工艺单与尺码表版本核对':[7,'文档解析'],
+ '产线负荷与进度核对':['schedule','排程模拟'],
+ '重算急单影响':['schedule','排程模拟'],
+ '分批交付与外协模拟':['schedule','产能'],
+ '返修复检与放行':['quality','生产质检'],
+ '月度经营偏差分析':['cockpit','经营复盘'],
+ '跟踪单款贡献':['profit','单件贡献']
 }
 function filter(){
  const term=query.value.trim().toLowerCase()
@@ -6218,7 +8135,7 @@ function filter(){
   const action=term&&matching.map(t=>tools[t]).find(Boolean)
   const [target,label]=action||[examples[i][4],title]
   rows.push(`<div class="auResult"><div><strong>${name}</strong><button data-demo="${target}">${action?'':'岗位示例 · '}${label} ↗</button></div>
-    <ul>${visible.map(t=>'<li>'+t+'</li>').join('')}</ul></div>`)
+    <ul>${visible.map(t=>'<li>'+(tools[t]?'<button data-demo="'+tools[t][0]+'" title="'+tools[t][1]+'">'+t+' ↗</button>':t)+'</li>').join('')}</ul></div>`)
  })
  count.textContent=(term?'匹配 ':'共 ')+rows.length+' 个部门'
  cases.innerHTML=rows.join('')||'<p>暂无匹配任务。请切换部门或更换关键词。</p>'
@@ -6238,6 +8155,342 @@ dialog.addEventListener('click',e=>{if(e.target.closest('[data-demo]'))dialog.cl
 $('#finder').onclick=e=>{e.preventDefault();search('')}
 footer.querySelector('.deptMore').onclick=()=>search(departments[current][0])
 $('#exitSearch').onclick=()=>dialog.close()
+})()
+</script><script>// Local, reversible exercises. A result is recorded only on explicit confirmation.
+const PracticeLab=(()=>{
+ const presets=[[46,15,18,6],[44,19,17,6],[53,18,20,28]]
+ const names=['试跑','复测','高调用费']
+ const pilot={data:[...presets[0]],accepted:false}
+ const count=20
+ const inputs=[
+  ['交付耗时中位数',' 分钟',30,120],['首次通过',' / 20 款',0,20],['人工制作',' 分钟 / 款',10,70],['工具与调用费',' 元 / 款',0,50]
+ ]
+ // 60 yuan/hour. Editing, review and rework use the same rates in both arms.
+ function evaluate(){
+  const [elapsed,passed,labor,tools]=pilot.data
+  const unit=labor+8+(count-passed)*20/count+tools
+  const results=[
+   ['交付耗时',90,elapsed,' 分钟','≤ 60 分钟',elapsed<=60,120],
+   ['一次通过',80,passed/count*100,'%','≥ 90%',passed>=18,100],
+   ['合格成本',72,unit,' 元 / 款','≤ 55 元',unit<=55,150]
+  ]
+  const missed=results.filter(r=>!r[5]).map(r=>r[0])
+  return {results,missed,unit}
+ }
+ const head=(label,name)=>`<div class="labHeading"><div><span>${label}　·　模拟数据</span><h2>${name}</h2></div></div>`
+ function openPilot(){
+  popup(`<div class="exerciseDesk pilot">
+   ${head('试点验收　/　20 款详情页','试点可以交给团队了吗？')}
+   <div class="pilotLayout">
+    <div class="pilotChart"><div class="pilotLegend"><span>原流程</span><span>辅助流程</span></div>
+    ${[0,1,2].map(()=>`<div class="kpiBars"><div><h3></h3><span></span></div><div><i></i><span></span></div><div><i></i><b></b></div></div>`).join('')}
+    <div class="pilotVerdict" role="status"><strong></strong><span></span></div></div>
+    <div class="pilotControls">
+     <div class="stChoices" aria-label="试点情形" role="group">${names.map((n,i)=>`<button data-sample="${i}">${n}</button>`).join('')}</div>
+     ${inputs.map(([field,suffix,low,high],i)=>`<label><span>${field}<output></output></span><input aria-label="${field}" data-v="${i}" type="range" min="${low}" max="${high}" step="1"></label>`).join('')}
+    </div>
+   </div>
+   <div class="pilotFoot"><button class="explain">计算依据 ↗</button><div><button class="pilotSave">下载对照表 ↓</button><button class="cta" id="acceptPilot"></button></div></div>
+   <div class="pilotBasis" hidden>
+    相同 20 款，最终均通过。耗时为含等待和返工的实测中位数，独立于人工工时。示例工价每小时 60 元，复核每款 8 分钟，每款未过初审的样本再返工 20 分钟。原流程人工制作每款 60 分钟，无新增工具费。
+    <strong></strong>阈值仅用于演练，正式验收另用未参与调试的新样本。
+   </div></div>`)
+  dialog.scrollTop=0
+  const recalc=()=>{
+   pilot.accepted=false;drawPilot()
+  }
+  for(const b of $$('.pilotControls [data-sample]'))b.onclick=()=>{pilot.data=[...presets[b.dataset.sample]];recalc()}
+  for(const f of $$('.pilotControls input'))f.oninput=()=>{pilot.data[f.dataset.v]=+f.value;recalc()}
+  $('.pilotFoot .explain').onclick=()=>{
+   const note=$('.pilotBasis')
+   note.hidden=!note.hidden
+   $('.pilotFoot .explain').textContent=note.hidden?'计算依据 ↗':'收起依据 ↑'
+   if(!note.hidden)dialog.scrollTo({top:dialog.scrollHeight,behavior:reduced.matches?'instant':'smooth'})
+  }
+  $('#acceptPilot').onclick=()=>{
+   if(evaluate().missed.length){pilot.data=[...presets[1]];recalc();return}
+   if(pilot.accepted){train();return}
+   pilot.accepted=true;drawPilot()
+  }
+  $('.pilotSave').onclick=()=>{
+   const {results,missed}=evaluate()
+   const table=results.map(([n,base,now,unit,target,pass])=>[n,base+unit,now+unit,target,pass?'达标':'需复测'].join(','))
+   Studio.download('详情页试点-模拟验收.csv',['指标,原流程,辅助流程,示例目标,结论',...table,'验收样本,20 款,20 款,模拟数据,'+(missed.length?'需复测':pilot.accepted?'模拟验收已确认':'待确认'),...inputs.map(([label,suffix],i)=>label+',,'+pilot.data[i]+suffix+',,')].join('\n')+'\n')
+  }
+  drawPilot()
+ }
+ function drawPilot(){
+  const {results,missed,unit}=evaluate()
+  $$('.pilotControls button').forEach((el,i)=>el.setAttribute('aria-pressed',presets[i].every((n,k)=>pilot.data[k]===n)))
+  $$('.pilotControls input').forEach((f,i)=>{
+   const text=pilot.data[i]+inputs[i][1]
+   f.value=pilot.data[i];f.setAttribute('aria-valuetext',text)
+   f.parentNode.querySelector('output').textContent=text
+   f.style.setProperty('--pct',100*(+f.value-f.min)/(f.max-f.min)+'%')
+  })
+  $$('.kpiBars').forEach((el,i)=>{
+   const [name,old,now,unit,rule,ok,max]=results[i]
+   el.classList.toggle('miss',!ok)
+   el.querySelector('h3').textContent=name
+   el.firstElementChild.lastElementChild.textContent=(ok?'✓  ':'未达标　')+rule
+   ;[old,now].forEach((n,k)=>{
+    const r=el.children[k+1]
+    r.firstElementChild.style.width=(n/max*100)+'%'
+    r.lastElementChild.textContent=n+unit
+   })
+  })
+  const verdict=$('.pilotVerdict')
+  verdict.classList.toggle('miss',missed.length>0)
+  verdict.firstElementChild.textContent=missed.length?'退回复测':pilot.accepted?'已确认移交':'可以移交'
+  verdict.lastElementChild.textContent=missed.length?missed.join('、')+'未达标。':'3 项达标，20 款合计'+(unit<=72?'节省':'增加')+' ¥'+(20*Math.abs(72-unit)).toLocaleString('zh-CN')+'。'
+  $('#acceptPilot').textContent=missed.length?'载入复测样本 →':pilot.accepted?'查看岗位实训 →':'模拟确认移交 ✓'
+  $('.pilotBasis strong').textContent=`辅助流程每款合格成本 = 制作 ${pilot.data[2]} + 复核 8 + 返工 ${20-pilot.data[1]} + 工具 ${pilot.data[3]} = ¥${unit}。`
+ }
+
+ const progress=()=>[
+  ['资料','核对成分报告','对照清晰原件，确认并同步羊毛含量。',7,Studio.draft.verified,'已复核报告第 3 页'],
+  ['运营','交接详情草稿','核对商品标题与正文，交给运营复核。',3,Studio.draft.approved===Studio.copyText(),'当前草稿已送审'],
+  ['视觉','交付渠道主图','选择场景和画幅，从预览中选定一张主图。',6,!!batch.photo,'主图已交给上新团队'],
+  ['管理','复测交付表现','比较耗时、通过率与成本，达标后确认移交。','pilot',pilot.accepted,'模拟移交已确认']
+ ]
+ function train(){
+  const entries=progress(),complete=entries.filter(r=>r[4]).length
+  popup(`<div class="exerciseDesk training">
+   ${head('岗位实训　/　YW-01','一件样衣，四次交付')}
+   <div class="trainingBody">
+    <div class="trainingLook"><div><span>云纹外套</span><strong>${complete}<small> / 4</small></strong><span>已完成</span></div></div>
+    <div class="trainingRows">${entries.map(([group,title,note,task,done,output],i)=>`<button data-demo="${task}" class="${done?'done':''}">
+      <span>${done?'✓':'0'+(i+1)}</span><div><strong>${group}　/　${title}</strong><p>${done?output:note}</p></div><span>↗</span>
+     </button>`).join('')}</div>
+   </div>
+   <div class="pilotFoot"><span>从目录的「实训」回看进度。刷新页面后重置。</span><button class="cta" id="trainingSave">下载实训记录 ↓</button></div>
+  </div>`)
+  dialog.scrollTop=0
+  $('#trainingSave').onclick=()=>Studio.download('云纹外套-YW-01-实训记录.txt','岗位实训 / 云纹外套 YW-01（模拟）\n完成 '+complete+' / 4\n\n'+entries.map(([group,title,note,,done,output])=>
+   [group+'　'+title,done?'已完成　'+output:'待处理　'+note].join('\n')).join('\n\n'))
+ }
+ function directory(){
+  const sets=[
+   ['AI 工作台',Studio.names.map((name,i)=>[i===5?'film':i+3,name,Studio.icon(Studio.paths[i])])],
+   ['业务工作流',workflows.map(([name],i)=>[i+8,name])],
+   ['流程与实训',[['style','款式设计'],[0,'样衣细节核对'],[1,'活动改价 SOP'],[2,'售后退换 SOP'],['pilot','试点验收'],['train','岗位实训'],['settle','退款核算']]]
+  ]
+  return `<div class="demoShelf" hidden>${sets.map(([label,items])=>`<div><h3>${label}</h3>${items.map(([to,title,svg],i)=>`<button data-demo="${to}">${svg||'<small>0'+(i+1)+'</small>'}${title}<span>↗</span></button>`).join('')}</div>`).join('')}</div>`
+ }
+ const shortcuts={scene39:['brief','准备咨询简报'],scene10:['style','改款台'],scene12:['train','岗位实训'],scene20:['pilot','试算验收'],scene26:['settle','退款核算'],scene25:['film','分镜预演']}
+ for(const [id,[route,label]] of Object.entries(shortcuts)){
+  const button=document.createElement('button')
+  button.className='labShortcut'
+  button.textContent=label+' ↗'
+  button.dataset.demo=route
+  $('#'+id+' .mapRefs').prepend(button)
+ }
+ return {train,progress,pilot,openPilot,evaluate,directory}
+})()
+</script><script>// A historical order is independent of the current campaign quote.
+// Amounts are kept in fen. A pending receipt locks both inputs and submit.
+const RefundLab=(()=>{
+ const paid=39900,prior=3000,limit=paid-prior
+ const data={amount:'399',received:true,phase:0,approved:0}
+ function amount(){
+  const raw=data.amount.trim()
+  return /^\d+(\.\d{1,2})?$/.test(raw)?Math.round(Number(raw)*100):0
+ }
+ function open(){
+  popup(`<div class="exerciseDesk refundLab">
+   <div class="labHeading"><div><span>退款核算　/　历史订单 · 模拟数据</span><h2>同一笔钱，只退一次。</h2></div></div>
+   <div class="refundPath">${['核实订单','退件验收','金额复核','原单回查'].map((title,k)=>`<span><i>0${k+1}</i>${title}</span>`).join('')}</div>
+   <div class="refundPreview">
+    <div class="orderStrip">
+     <div class="orderFace"><i class="portrait"></i><div><strong>云纹外套 · S</strong><span>YW-01　/　03 批　/　1 件</span></div></div>
+     <div><span>订单行</span><b>SO-063 · 01</b></div><div><span>实付</span><b>¥399</b></div>
+     <div><span>此前已退</span><b>− ¥30</b></div><div class="refundBooked" hidden><span>本次已退</span><b></b></div>
+     <div class="refLimit"><span>剩余可退</span><strong></strong></div>
+    </div>
+    <div class="refundForm">
+     <div class="stChoices" aria-label="退件状态" role="group"><button>未验收</button><button>已验收</button></div>
+     <label>申请退款金额（元）<input id="refundAmount" type="number" inputmode="decimal" step=".01" min=".01" max="399" required></label>
+     <div class="refundOutcome" role="status"><b></b><p></p></div>
+     <button id="refundNext" class="cta"></button>
+    </div>
+   </div>
+   <div class="pilotFoot"><span>历史订单按实付核算，当前活动调价不影响该笔记录。</span><button class="studioLink" data-demo="refundReceived">查退换工单 ↗</button></div>
+  </div>`)
+  dialog.scrollTop=0
+  const input=$('#refundAmount')
+  input.value=data.amount
+  input.oninput=()=>{data.amount=input.value;render()}
+  $$('.refundForm .stChoices button').forEach((b,k)=>b.onclick=()=>{data.received=!!k;render();SopRecord.syncRefund()})
+  $('#refundNext').onclick=()=>{
+   if(data.phase===2){Object.assign(data,{amount:'399',received:true,phase:0,approved:0});input.value=data.amount}
+   else if(data.phase===1)data.phase=2
+   else if(!data.received)data.received=true
+   else if(!amount()||amount()>limit){input.value=data.amount=String(limit/100)}
+   else {data.approved=amount();data.phase=1}
+   render();SopRecord.syncRefund()
+  }
+  render()
+ }
+ function render(){
+  const requested=amount(),over=requested>limit
+  const {phase,received,approved}=data
+  const remaining=limit-(phase===2?approved:0)
+  const [title,note,label,at]=phase===2?
+   ['回查成功 · 已入账','原单 RF-063-01 已退 '+currency(approved/100)+'。该笔申请已关闭。','重新演练 ↻',4]:
+   phase===1?['等待回执 · 禁止重提','RF-063-01 已提交，模拟平台响应超时。沿原单查询结果。','按原单号回查 →',3]:
+   !received?['缺少退件凭据','原订单已签收，先核对本件退货包裹的验收记录。','模拟验收入库 →',1]:
+   !requested?['请填写有效金额','输入正数，最多保留两位小数。','填入可退金额',2]:
+   over?['超出可退金额 '+currency((requested-limit)/100),'订单已退过部分款项，不能再次按全款提交。','调整为 '+currency(limit/100)+' →',2]:
+   ['等待授权人复核','本次 '+currency(requested/100)+'，执行后还可退 '+currency((limit-requested)/100)+'。','模拟批准退款 →',2]
+  $$('.refundPath span').forEach((el,i)=>{
+   el.classList.toggle('done',i<at)
+   el.classList.toggle('live',i===at)
+   el.firstElementChild.textContent=i<at?'✓':'0'+(i+1)
+  })
+  $$('.refundForm .stChoices button').forEach((b,i)=>{
+   b.setAttribute('aria-pressed',!!i===received);b.disabled=!!phase
+  })
+  $('#refundAmount').disabled=!!phase
+  $('.refLimit strong').textContent=currency(remaining/100)
+  $('.refundBooked').hidden=phase!==2
+  $('.refundBooked b').textContent='− '+currency(approved/100)
+  $('.refundOutcome').classList.toggle('miss',phase===1||(!phase&&(!received||over||!requested)))
+  $('.refundOutcome b').textContent=title
+  $('.refundOutcome p').textContent=note
+  $('#refundNext').textContent=label
+ }
+ return {open,data}
+})()
+</script><script>// A flat design proposal, isolated from the approved V3 technical pack.
+// The drawing is procedural; local SVG exports have no external references.
+const SampleRoom=(()=>{
+ const fabrics=[
+  ['云白','#fffdf8','#e8e4de','#c7c3bc','#968d82','#fcfaf7','#877d71'],
+  ['烟蓝','#bbcddd','#627b93','#41536a','#23364a','#d9ebff','#20384f'],
+  ['绛红','#efad9e','#9e3a44','#661e38','#451329','#ffd1b5','#4d1728']
+ ]
+ const baseline={color:0,length:78,neck:5,trim:0}
+ const design={...baseline}
+ const changed=()=>Object.entries(baseline).some(([k,v])=>design[k]!==v)
+ function figure(d,exported=false){
+  const [name,hi,main,dim,shade,thread,seam]=fabrics[d.color]
+  const extend=(d.length-78)*4,hem=503+extend,top=90-d.neck*6.8
+  const n=(x)=>Number(x.toFixed(1))
+  const collar=n(top)
+  const gradient=(id,colors,y=0)=>`<linearGradient id="sr-${id}" x1="0" y1="0" x2="1" y2="${y}">${colors.map(([at,c])=>`<stop offset="${at}%" stop-color="${c}"/>`).join('')}</linearGradient>`
+  const cord=(y)=>`<g transform="translate(326 ${y})" fill="none" stroke-linecap="round">
+   <path d="M0 1C-12-10-26-8-23-1Q-21 8 0 1C12-10 26-8 23-1Q21 8 0 1" stroke="${shade}" stroke-width="5.5"/>
+   <path d="M0 0C-12-11-26-9-23-2Q-21 7 0 0C12-11 26-9 23-2Q21 7 0 0" stroke="${thread}" stroke-width="2.9"/>
+   <path d="M-5-2Q-1 3-4 3M0-2L1 3M5-2Q3 2 5 3" stroke="${dim}" stroke-width="5"/>
+   <path d="M-5-3l1.5 5M0-3l1.5 5M5-3l1.5 5" stroke="${thread}" stroke-width="3"/></g>`
+  const coatBottom=(y)=>`M209 156Q224 304 113 ${y-8}Q142 ${y+4} 194 ${y-7}Q234 ${y+1} 253 ${y-9}Q321 ${y+1} 377 ${y-5}L384 ${y+7}Q445 ${y+7} 508 ${y-18}Q411 320 397 174Z`
+  const wing=`M310 101Q344 99 348 85Q361 94 391 104Q412 112 416 137L447 226Q427 217 412 232Q423 271 469 335Q452 368 416 361Q425 412 491 ${hem-32}Q452 ${hem-13} 384 ${hem+7}Q357 423 329 354Q318 312 325 266Z`
+  const cape=`M277 86Q271 97 221 106Q198 111 189 132Q151 212 130 233Q137 228 149 228Q199 218 212 242L220 253Q251 291 199 313Q115 354 147 386Q166 410 209 403Q222 455 187 ${hem-9}Q220 ${hem-32} 274 395Q348 310 380 272L330 258L323 109Z`
+  const silk=Array.from({length:8},(_,i)=>`<path transform="translate(${i*4} ${i*3})" d="M356 ${hem+7} Q423 ${hem-61} 389 361 Q374 322 397 305 Q426 283 448 310 C470 354 408 364 410 321 M390 355 Q406 381 449 366 T511 406 M388 ${hem-8} Q466 434 432 399 Q409 378 391 392 M417 ${hem+1} Q475 466 456 435 Q442 409 421 425"/>`).join('')
+  const label=exported&&changed()?'YW-01　/　V4 改款提案 · 仅为示意':'YW-01　 /　'+(changed()?'V4 提案':'V3 封样')
+  const old=changed()&&!exported
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 585" role="img" aria-label="云纹外套款式示意，衣长 ${d.length} 厘米，领高 ${d.neck} 厘米">
+  <defs>
+   ${gradient('shell',[[0,dim],[14,main],[21,hi],[31,main],[44,dim],[58,main],[76,hi],[100,dim]])}
+   ${gradient('wing',[[0,shade],[33,main],[62,hi],[82,main],[100,dim]],.38)}
+   ${gradient('cape',[[0,dim],[19,main],[42,hi],[55,main],[83,dim],[100,main]],.5)}
+   ${gradient('fold',[[0,shade],[35,dim],[73,main],[100,shade]],.68)}
+   <pattern id="sr-weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 3L3 0M3 4l1-1" stroke="${shade}" opacity=".25" stroke-width=".65"/></pattern>
+   <pattern id="sr-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" stroke="#7baac9" stroke-opacity=".16" fill="none"/></pattern>
+   <clipPath id="sr-trim"><path d="${wing}"/></clipPath>
+   <clipPath id="sr-main"><path d="${coatBottom(hem)}"/></clipPath>
+   <radialGradient id="sr-fall"><stop stop-color="#254766"/><stop offset="1" stop-color="#091827"/></radialGradient>
+  </defs>
+  <rect width="640" height="585" fill="url(#sr-fall)"/><rect width="640" height="585" fill="url(#sr-grid)"/>
+  <path d="M325 36V540M84 88H534M95 240H528" stroke="#afd6f6" stroke-dasharray="6 4" opacity=".26"/>
+  <g stroke="${seam}" stroke-linejoin="round" stroke-width=".9">
+   <path d="${coatBottom(hem)}" fill="url(#sr-shell)"/>
+   <path d="${coatBottom(hem)}" fill="url(#sr-weave)"/>
+   <g clip-path="url(#sr-main)">
+    <path d="M199 288Q200 435 121 ${hem-12}Q215 475 224 424L190 520M278 501Q312 456 321 330Q342 367 361 527" opacity=".36" fill="url(#sr-fold)" stroke="none"/>
+    <path d="M116 ${hem-17}Q152 ${hem-6} 193 ${hem-15}Q229 ${hem-6} 251 ${hem-16}Q315 ${hem-7} 387 ${hem-13}" stroke-dasharray="2 3" fill="none"/>
+   </g>
+   <path d="M226 177Q182 188 144 312L184 333L249 263M381 159L425 208L463 310L436 333L359 245" fill="url(#sr-fold)"/>
+   <path d="M150 294L194 316M421 318L455 293" fill="none"/>
+   <path d="${wing}" fill="url(#sr-wing)"/>
+   <path d="${wing}" fill="url(#sr-weave)"/>
+   <g clip-path="url(#sr-trim)">
+    <path d="M379 163Q405 223 398 320Q410 366 420 423L470 345L417 190Z" stroke="none" opacity=".34" fill="url(#sr-fold)"/>
+    ${!d.trim?`<g stroke="${thread}" opacity=".83" fill="none" stroke-width="1.7">${silk}</g>`:''}
+   </g>
+   <path d="M347 95Q389 111 399 137L415 230M401 358Q442 374 470 336M382 ${hem-2}Q436 ${hem-9} 489 ${hem-39}" fill="none" opacity=".58" stroke-dasharray="3 3"/>
+   <path d="${cape}" fill="url(#sr-cape)"/>
+   <path d="M137 231Q193 187 206 167L210 238Q185 221 137 231M219 254Q283 261 313 251Q240 268 207 317Q179 352 149 381C115 326 267 329 219 254" fill="url(#sr-fold)" opacity=".62" stroke="none"/>
+   <path d="M210 403Q194 398 164 378Q145 361 210 331Q182 370 210 403" fill="url(#sr-fold)"/>
+   <path d="${cape}" fill="url(#sr-weave)"/>
+   <path d="M195 ${hem-18}Q244 426 275 386Q341 310 368 275L324 263M145 222Q188 207 210 231" fill="none" stroke-dasharray="2 3"/>
+   <path d="M277 86L275 ${collar}Q309 ${collar-12} 349 ${collar+2}L349 87" fill="${dim}"/>
+   <path d="M307 ${collar+14}Q302 ${collar-6} 348 ${collar+2}L350 90L323 106Z" fill="url(#sr-wing)"/>
+   <path d="M275 ${collar}Q317 ${collar+3} 321 ${collar+17}L328 111L276 87Z" fill="url(#sr-cape)"/>
+   <path d="M279 ${collar+5}Q314 ${collar+7} 316 ${collar+20}L322 106L332 260L379 273" stroke="${thread}" stroke-width="3" fill="none"/>
+   <path d="M323 105L332 258L381 272M317 104L326 267L373 279" stroke="${seam}" opacity=".55" fill="none" stroke-dasharray="3 3"/>
+   ${[126,166,207].map(cord).join('')}
+  </g>
+
+  ${old?`<g fill="none" stroke="#90ddfb" stroke-width="1.4" stroke-dasharray="5 4" opacity=".84">
+   <path d="M275 56Q310 43 349 58M101 503H522"/></g>`:''}
+  <g stroke="#ecf94f" fill="none" stroke-width="1.4">
+   <path d="M274 ${collar}H94M272 90H210M225 ${collar}V90M218 ${collar+6}l12-12M219 96l12-12"/>
+   <path d="M363 90H556M510 ${hem}H556M543 90V${hem}m-6-6 6 6 6-6M537 96l6-6 6 6"/>
+  </g>
+  <g fill="#ecf94f" font-size="17" font-family="Microsoft YaHei,sans-serif">
+   <text x="95" y="${collar+24}">领高 ${d.neck} cm</text>
+   <text x="557" y="278">衣长</text><text x="557" y="303">${d.length} cm</text>
+  </g>
+  <g fill="#cbe2f2" font-size="15" font-family="Microsoft YaHei,sans-serif">
+   <text x="20" y="26">${label}</text>
+   <text x="20" y="562">${name}　·　${d.trim?'素面':'同色云纹'}　/　立领 · 三副盘扣</text>
+   <text x="612" y="562" text-anchor="end">${old?'虚线　V3 基准':'S　/　款式示意'}</text>
+  </g>
+ </svg>`
+ }
+ function open(){
+  popup(`<div class="exerciseDesk sampleRoom">
+   <div class="labHeading"><div><span>款式设计　/　模拟参数</span><h2>云纹外套 · 改款台</h2></div></div>
+   <div class="draftLayout"><div class="sampleView"></div>
+    <div class="pilotControls">
+     <div class="sampleColor" role="group" aria-label="面料配色">${fabrics.map(([name,,color])=>`<button style="--color:${color}"><i></i>${name}</button>`).join('')}</div>
+     <label><span>衣长<output></output></span><input type="range" min="68" max="88" step="1" aria-label="衣长" data-field="length"></label>
+     <label><span>领高<output></output></span><input type="range" min="4" max="7" step=".5" aria-label="领高" data-field="neck"></label>
+     <div role="group" class="stChoices" aria-label="下摆工艺"><button>同色云纹</button><button>素面</button></div>
+     <div class="specDelta"></div>
+     <button class="cta" id="exportStyle">下载款式图 SVG ↓</button>
+    </div></div>
+   <div class="pilotFoot"><button id="styleReset">恢复 V3 参数 ↻</button><span>仅供评审，提案不会改写封样或生产数据。</span></div>
+  </div>`)
+  dialog.scrollTop=0
+  $$('.sampleColor button').forEach((b,i)=>b.onclick=()=>{design.color=i;draw()})
+  $$('.sampleRoom .stChoices button').forEach((b,i)=>b.onclick=()=>{design.trim=i;draw()})
+  $$('.sampleRoom input').forEach(f=>f.oninput=()=>{design[f.dataset.field]=+f.value;draw()})
+  $('#styleReset').onclick=()=>{Object.assign(design,baseline);draw()}
+  $('#exportStyle').onclick=()=>Studio.download('YW-01-'+(changed()?'V4-提案':'V3-示意')+'.svg',figure(design,true),'image/svg+xml')
+  draw()
+ }
+ function draw(){
+  $('.sampleView').innerHTML=figure(design)
+  mark('.sampleColor',design.color);mark('.sampleRoom .stChoices',design.trim)
+  $$('.sampleRoom input').forEach(f=>{
+   const n=design[f.dataset.field]
+   f.value=n;f.setAttribute('aria-valuetext',n+' 厘米')
+   f.style.setProperty('--pct',(n-f.min)*100/(f.max-f.min)+'%')
+   f.parentNode.querySelector('output').textContent=n+' cm'
+  })
+  const detail=[]
+  for(const [key,label] of [['length','衣长'],['neck','领高']]){
+   const diff=design[key]-baseline[key]
+   if(diff)detail.push(label+(diff>0?' +':' ')+diff+' cm')
+  }
+  if(design.color)detail.push('改用'+fabrics[design.color][0])
+  if(design.trim)detail.push('去除刺绣')
+  $('.specDelta').textContent=detail.length?detail.join('　·　'):'V3　/　与封样一致'
+  $('#styleReset').disabled=!changed()
+ }
+ return {open,design,changed}
 })()
 </script><script>// Keep playback eligibility separate from explicit pause, seek and editing.
 const panels=$$('#home,#mapBody>*,footer')
@@ -6270,8 +8523,8 @@ tour('#scene24',5300,()=>$('#scene24').dispatchEvent(new Event('cycle')),1750)
 for(const args of Ops.tours)tour(...args)
 const bench=$('#bench')
 tour('#bench',4250,()=>{
- if(tool!==3)return previewTask()
- if(!demoImages.model||!demoImages.rooms||!demoImages.sheet||!$('#view').clientWidth)return
+ if(tool!==3)return Studio.preview()
+ if(mediaState!=='ready'||!$('#view').clientWidth)return
  previewScene=((previewScene??settings.scene)+1)%places.length
  const canvas=$('#finish')
  const prior=document.createElement('canvas')
@@ -6322,16 +8575,15 @@ returnButton.onclick=()=>{
  const restored=trigger.hash&&source.querySelector('a[href="'+trigger.hash+'"]')
  const focus=trigger.isConnected?trigger:restored||source.querySelector('[aria-pressed=true]')
  focus?.focus({preventScroll:true})
- scrollTo({top:scrollY+source.getBoundingClientRect().top-offset,behavior:'instant'})
- Journey.track()
+ Journey.restore(source,offset)
  syncPlayback()
  source.dispatchEvent(new CustomEvent('toolreturn',{detail:focus}))
 }
 let visitOrigin
 document.addEventListener('click',e=>{
  visitOrigin=null
- if(e.target.closest('header a,.opDirectory a,footer a'))clearReturn()
- const trigger=e.target.closest('[data-demo],#swim #jobs button,#swim #advance,#mapBody a[href^="#"]')
+ if(e.target.closest('header a,.opDirectory a,.demoShelf button,.directoryHead [data-demo],footer a'))clearReturn()
+ const trigger=e.target.closest('[data-demo],#handoff,#result:not(.priceCase) #reviewRoute,#swim #jobs button,#swim #advance,#mapBody a[href^="#"]')
  if(!trigger||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||trigger.id==='finder')return
  const source=trigger.closest('#mapBody>*')||(trigger.closest('#searchCase')?$('#scene24'):null)
  if(!source)return
@@ -6375,7 +8627,7 @@ function updateControl(){
  if(panel===home)return
  const needsQuote=panel===workflowPanel&&$('#run').disabled
  const held=needsQuote||panel.hasAttribute('data-manual')
- const title=needsQuote?'请先试算当前金额':(held?'继续':'暂停')+'演示 · '+Journey.title(panel.id)
+ const title=needsQuote?'请先重新核对输入':(held?'继续':'暂停')+'演示 · '+Journey.title(panel.id)
  if(playButton.title===title&&playButton.getAttribute('aria-controls')===panel.id)return
  playButton.disabled=needsQuote
  playButton.title=title

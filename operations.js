@@ -17,6 +17,7 @@ const Ops=(()=>{
    priceUpdated();renderMap();setCase(2)
   }
   for(const fn of listeners)fn(s,keys)
+  if(keys.some(k=>['price','discount','floor'].includes(k)))Studio.refresh()
  }
  $('#auto').setAttribute('aria-label','云纹外套经营流程')
  function mount(id,label,title,body){

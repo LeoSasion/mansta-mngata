@@ -7,6 +7,7 @@
  <div id="parts"></div><div id="sOutput"><span>交付物</span><strong></strong></div><p id="sNote"></p>
  <button class="cta" id="handoff"></button><button id="sDetails">查看标准 ↗</button>
  </div>
+ <aside id="sRecord" hidden aria-label="当前单据"></aside>
  <div id="steps" class="scrub"></div>
 </section>
 <section id="bench" class="screen">
@@ -33,8 +34,9 @@
 <section id="examples" class="screen">
 <div class="tools"><strong><a href="#swim">协作泳道</a>　/　<select id="workflow" data-tour-start aria-label="业务工作流"></select></strong><div><button id="run" data-tour-start>▶ 运行演示</button><button id="restart" data-tour-start aria-label="重播">↻</button></div></div>
 <div class="workspace"><div id="network">
+<div id="flowChapters" aria-hidden="true"><span>01　读取输入</span><span>02　计算匹配</span><span>03　条件判断</span><span>04　分支处理</span></div>
 <div id="board"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
-<div class="runFoot"><span id="status" role="status"></span><input type="range" min="0" max="100" value="100" id="seek" aria-label="运行进度"></div>
+<div class="runFoot"><span id="status" role="status"></span><input type="range" min="0" max="100" value="100" id="seek" data-tour-start aria-label="运行进度"></div>
 </div><aside id="result"></aside></div>
 </section>
 <div hidden id="resources"></div>

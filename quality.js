@@ -85,10 +85,7 @@ Ops.tour('quality',2100,()=>{
 },320)
 
 // Separate replenishment lots. Compare the same size and the same return window.
-const lots=[
- ['02',1,40,13,'一线','抽查 5 件，袖口平量均在公差内。先核对个案与试穿说明。'],
- ['03',6,40,12.2,'二线','抽查 5 件，4 件偏窄。核对工序记录，二线误用旧版缝份。'],
- ['04',1,40,13.1,'三线','抽查 5 件均合格。保留原版型，继续监测同尺码反馈。']]
+const lots=cuffLots
 const totalFeedback=lots.reduce((n,l)=>n+l[1],0)
 const trace=Ops.mount('trace','售后追溯','袖口偏紧，该改版吗？',`
  <div class="tScope"><span>S 码　·　签收后 14 天　·　追单批次</span><a class="opJump" href="#quality">生产质检 ↑</a></div>
@@ -142,6 +139,7 @@ function focusLot(i){
  T('.tResult').innerHTML=['','<span>样衣复测</span><b>13.0 cm</b>','<span>03 批 → 05 批</span><b>15% → 2.5%</b>'][level]
  T('.qConfirm button').textContent=i===1?['模拟整改 →','查看回访 →','重新演练 ↻'][level]:'追溯异常批次 03 →'
 }
+trace.addEventListener('focuslot',e=>{stopTrace();focusLot(e.detail)})
 rows.forEach((b,i)=>b.onclick=()=>{
  stopTrace()
  focusLot(i%3)

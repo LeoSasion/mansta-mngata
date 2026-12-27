@@ -2,7 +2,7 @@
 #cost,#schedule{font-variant-numeric:tabular-nums;overflow:hidden}
 #cost{background:radial-gradient(ellipse at 50% 38%,#31526d80,transparent 60%),linear-gradient(132deg,#0c1a29,#070e18 77%)}
 .millBill,.millPlan{font-size:clamp(14px,1.12vw,23px)}
-.millBill{display:flex;position:relative;align-items:center;flex:1;min-height:max(435px,33vw);justify-content:space-between;isolation:isolate}
+.millBill{display:flex;position:relative;align-items:center;flex:1;min-height:max(410px,min(33vw,70vh));justify-content:space-between;isolation:isolate}
 .millFigure{position:absolute;top:0;height:100%;aspect-ratio:1672/941;left:50%;transform:translateX(-53%);z-index:-1;background:url(stage.png) center/100% 100%;mask-image:linear-gradient(transparent,#000 15%,#000 84%,transparent),linear-gradient(90deg,transparent 7%,#000 37%,#000 69%,transparent 91%);mask-composite:intersect}
 .millParts,.millQuote{width:24%;position:relative}
 .millParts{display:grid;gap:clamp(13px,2.2vh,3vw)}

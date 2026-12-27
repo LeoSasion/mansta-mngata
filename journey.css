@@ -77,7 +77,6 @@ h1{font-size:min(6.4vw,11.2svh);line-height:1.2;letter-spacing:.035em;padding-le
 .heroLink:hover{background:white}
 #story{position:absolute;left:7%;top:46%;transform:translateY(-50%);max-width:55%;text-shadow:0 2px 14px #020c1c55}
 #number{font:bold clamp(15px,1.1vw,26px) Consolas,"Microsoft YaHei",sans-serif;letter-spacing:.08em;color:var(--lime)}
-#otherTool .label{color:var(--lime);font-weight:600;letter-spacing:.05em}
 #story h2{margin:3vh 0 1.6vh;font-size:clamp(38px,min(4.45vw,8vh),98px);letter-spacing:0}
 #story p{font-size:clamp(16px,1.28vw,30px);line-height:1.65;margin-bottom:4vh;color:#e0edf7}
 #more{font-size:clamp(16px,1.19vw,28px)}

@@ -29,8 +29,8 @@ tour('#scene24',5300,()=>$('#scene24').dispatchEvent(new Event('cycle')),1750)
 for(const args of Ops.tours)tour(...args)
 const bench=$('#bench')
 tour('#bench',4250,()=>{
- if(tool!==3)return previewTask()
- if(!demoImages.model||!demoImages.rooms||!demoImages.sheet||!$('#view').clientWidth)return
+ if(tool!==3)return Studio.preview()
+ if(mediaState!=='ready'||!$('#view').clientWidth)return
  previewScene=((previewScene??settings.scene)+1)%places.length
  const canvas=$('#finish')
  const prior=document.createElement('canvas')
@@ -81,16 +81,15 @@ returnButton.onclick=()=>{
  const restored=trigger.hash&&source.querySelector('a[href="'+trigger.hash+'"]')
  const focus=trigger.isConnected?trigger:restored||source.querySelector('[aria-pressed=true]')
  focus?.focus({preventScroll:true})
- scrollTo({top:scrollY+source.getBoundingClientRect().top-offset,behavior:'instant'})
- Journey.track()
+ Journey.restore(source,offset)
  syncPlayback()
  source.dispatchEvent(new CustomEvent('toolreturn',{detail:focus}))
 }
 let visitOrigin
 document.addEventListener('click',e=>{
  visitOrigin=null
- if(e.target.closest('header a,.opDirectory a,footer a'))clearReturn()
- const trigger=e.target.closest('[data-demo],#swim #jobs button,#swim #advance,#mapBody a[href^="#"]')
+ if(e.target.closest('header a,.opDirectory a,.demoShelf button,.directoryHead [data-demo],footer a'))clearReturn()
+ const trigger=e.target.closest('[data-demo],#handoff,#result:not(.priceCase) #reviewRoute,#swim #jobs button,#swim #advance,#mapBody a[href^="#"]')
  if(!trigger||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||trigger.id==='finder')return
  const source=trigger.closest('#mapBody>*')||(trigger.closest('#searchCase')?$('#scene24'):null)
  if(!source)return
@@ -134,7 +133,7 @@ function updateControl(){
  if(panel===home)return
  const needsQuote=panel===workflowPanel&&$('#run').disabled
  const held=needsQuote||panel.hasAttribute('data-manual')
- const title=needsQuote?'请先试算当前金额':(held?'继续':'暂停')+'演示 · '+Journey.title(panel.id)
+ const title=needsQuote?'请先重新核对输入':(held?'继续':'暂停')+'演示 · '+Journey.title(panel.id)
  if(playButton.title===title&&playButton.getAttribute('aria-controls')===panel.id)return
  playButton.disabled=needsQuote
  playButton.title=title

@@ -1,0 +1,471 @@
+// Five interactive stations share the same sample, approved fields and handoffs.
+// Automatic previews change the selection only. Nothing is sent to a store.
+const Studio=(()=>{
+ const el=$('#otherTool'),get=q=>el.querySelector(q)
+ const names=['详情页','商品问答','评价分析','商品图','文档解析','短片分镜']
+ const titles=['详情页制作','客服会话','评价分析','云纹外套 · YW-01','文档解析','短片分镜']
+ const paths=[
+  'M5 3h14v18H5z M8 8h8M8 12h8M8 16h5',
+  'M3 4h18v13H9l-6 4z M7 9h10M7 13h6',
+  'M3 3v18h18M7 16v-4m5 4V8m5 8V5',
+  'M2 3h20v18H2z M2 16l6-6 4 4 3-3 7 7 M16 7h2',
+  'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 8h10M7 12h10M7 16h5',
+  'M3 4h18v16H3z M10 8l6 4-6 4z M3 8h3m-3 8h3m12-8h3m-3 8h3'
+ ]
+ const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="${d}"/></svg>`
+ const arrow=icon('M4 12h16m-6-6 6 6-6 6')
+ const jumpBtn=(dest,label,cls='studioLink')=>`<button class="${cls}" data-demo="${dest}">${label}${arrow}</button>`
+ const pad=n=>String(n).padStart(2,'0')
+ const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+ const options=(label,items,selected,cls='')=>`<div role="group" aria-label="${label}" class="stChoices ${cls}">${items.map((x,i)=>`<button type="button" aria-pressed="${i===selected}">${x}</button>`).join('')}</div>`
+ function bind(group,fn){
+  const parent=get(group)
+  Array.from(parent.children).forEach((button,i)=>button.onclick=()=>fn(i))
+ }
+ function choose(group,index){
+  Array.from(get(group).children).forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
+ }
+ function download(name,text,type='text/plain'){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['\ufeff',text],{type:type+';charset=utf-8'}))
+  a.download=name
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }
+ function revealPart(node){
+  if(!reduced.matches&&el.closest('.inShot'))node.animate(
+   [{opacity:.55,translate:'0 6px',filter:'blur(2px)'},{opacity:1,translate:'0 0',filter:'blur(0px)'}],
+   {duration:430,easing:'cubic-bezier(.2,.8,.3,1)'})
+ }
+
+ const channels=['商品详情','种草笔记','直播手卡']
+ const facts=[
+  ['立领','立领沿颈侧收拢，肩线向下自然展开。','规格表 V3','领型'],
+  ['三副盘扣','门襟用三副盘扣收合，扣结与衣身同色。','工艺单 V3','盘扣'],
+  ['云纹刺绣','云纹沿下摆延伸，侧光下能看清针脚的起伏。','图案单 V3','刺绣'],
+  ['面料成分','面料含 80% 羊毛、20% 聚酯纤维。','报告第 3 页','面料']
+ ]
+ const draft={channel:0,title:'云纹立领外套',include:[true,true,true,false],verified:false,message:'',approved:'',active:0}
+ function copyLines(){
+  return facts.filter((_,i)=>draft.include[i]&&(i!==3||draft.verified)).map(f=>f[1])
+ }
+ function copyText(){
+  const lines=copyLines()
+  const title=draft.title.trim()
+  if(draft.channel===2)return [title,...lines.map((line,i)=>'镜头 '+(i+1)+'　'+line),(priceReview().approved?'已审批到手价 ':'试算到手价 ')+currency(charge())+(priceReview().approved?'，以结算页为准。':'，以活动审核为准。')].join('\n')
+  if(draft.channel===1)return [title,'近看细节，也看看转身时的轮廓。',...lines,'#中式穿搭 #云纹外套'].join('\n')
+  return [title,...lines,'云白 · S / M / L / XL','标价 '+currency(values[0])].join('\n')
+ }
+ function creative(){
+  el.innerHTML=`<div class="copyStage">
+   <div class="copyVisual">
+    <div class="copyModel"></div><div class="copyCurrent"></div>
+    <div class="copyBody"><span class="edition">MNGATA　/　云白</span>
+     <h2></h2><p></p><div class="copyLine"></div>
+    </div>
+    <div class="copySwatches">${['立领','盘扣','刺绣'].map((v,i)=>`<button aria-label="查看${v}细节"><i class="crop tile${[2,0,1][i]}"></i><span>${v}</span></button>`).join('')}</div>
+   </div>
+   <div class="copyFoot"><span></span>${jumpBtn(6,'更换主图')}${jumpBtn('film','制作分镜')}</div>
+  </div>
+  <aside class="stPanel copyPanel">
+   <div>${options('内容渠道',channels,draft.channel,'copyChannels')}</div>
+   <label>商品标题 <input id="copyTitle" maxlength="24" autocomplete="off" value="${safe(draft.title)}"></label>
+   <div><div class="stRow"><h3>卖点与依据</h3>${jumpBtn(7,'查原件')}</div>
+   <div class="copyChecks">${facts.map(([name,,source],i)=>`<label><input type="checkbox" ${draft.include[i]?'checked':''} ${i===3&&!draft.verified?'disabled':''}><b>${name}</b><small>${i===3&&!draft.verified?'待核实':source}</small></label>`).join('')}</div></div>
+   <div class="copyActions"><p role="status"></p>${jumpBtn('inspectCopy','核对宣传用语','cta')}<button id="copyExport">下载文案草稿 ↓</button></div>
+  </aside>`
+  if(batch.photo){
+   const canvas=document.createElement('canvas')
+   copyPhoto(canvas)
+   get('.copyCurrent').append(canvas)
+   get('.copyVisual').classList.add('hasPhoto')
+  }
+  const title=get('#copyTitle')
+  title.oninput=()=>{draft.title=title.value;updateCopy()}
+  bind('.copyChannels',i=>{draft.channel=i;updateCopy(true)})
+  bind('.copySwatches',i=>{draft.active=i;updateCopy(true)})
+  el.querySelectorAll('.copyChecks input').forEach((input,i)=>{
+   input.onchange=()=>{
+    draft.include[i]=input.checked
+    if(input.checked)draft.active=i
+    updateCopy(true)
+   }
+  })
+  get('#copyExport').onclick=()=>download('YW-01-'+channels[draft.channel]+'-草稿.md','# '+copyText().split('\n').join('\n\n')+'\n\n模拟草稿 · 未发布\n\n'+facts.filter((_,i)=>draft.include[i]).map(f=>'- '+f[0]+' / '+f[2]).join('\n'))
+  updateCopy()
+ }
+ function updateCopy(animate=false){
+  const hasAny=draft.include.some(Boolean),title=draft.title.trim()
+  get('.copyBody').classList.toggle('longTitle',Array.from(title).length>12)
+  const selected=draft.include[draft.active]?draft.active:draft.include.findIndex(Boolean)
+  const output=copyText()
+  const message=!title?'请填写标题':!hasAny?'至少选择一个卖点':draft.approved===output?'已交给运营复核':'草稿 · 未发布'
+  get('.copyBody h2').textContent=title||'云纹外套'
+  get('.copyBody p').textContent=hasAny?facts[selected][1]:'请选择要展示的细节。'
+  get('.copyLine').textContent=[currency(values[0])+'　/　S — XL','#中式穿搭　#云纹外套',(priceReview().approved?'已批 ':'试算 ')+currency(charge())+(priceReview().approved?'':'　·　价格待审')][draft.channel]
+  get('.copyVisual').dataset.mode=draft.channel
+  get('.copyVisual .edition').textContent=['MNGATA　/　云白','近看细节，也看看转身时的轮廓。','主播提词　/　'+(selected<0?'—':facts[selected][3])][draft.channel]
+  get('.copyFoot span').textContent=batch.photo?'运营已选主图':'样衣图 · V3'
+  get('.copyActions p').textContent=message
+  get('.copyActions .cta').disabled=get('#copyExport').disabled=!title||!hasAny
+  el.querySelectorAll('.copySwatches button').forEach((b,i)=>b.disabled=!draft.include[i])
+  choose('.copySwatches',selected)
+  choose('.copyChannels',draft.channel)
+  if(animate)revealPart(get('.copyBody'))
+ }
+
+ // Reply only from the matching sample. Unknown requests stay with a person.
+ const questions=[
+  ['这件能机洗吗？','洗标 · YW-01','仅限手洗','这款外套的洗标注明仅限手洗，请按洗标手洗，避免机洗。','洗护建议','wash',/机洗|手洗|洗护|怎么洗|水洗/],
+  ['S 码的袖口多宽？','规格表 V3 · S','13 ± 0.3 cm','S 码袖口平量为 13 厘米，允许偏差 0.3 厘米。建议平铺一件合身外套，对比袖口宽度。','批次追溯','trace',/袖口|袖宽/],
+  ['这件外套防水吗？','检测报告 · 第 3 页','无防水依据','目前没有这款的防水检测依据，我先请商品同事帮您核实。','查检测报告',7,/防水|防雨|淋雨/,true],
+  ['优惠后多少钱？','活动单 · YW-01','','','活动试算',10,/优惠|便宜|价格|多少钱|到手|折扣/],
+  ['已经发货，还能改地址吗？','订单行 · SO-041','已交承运商','包裹已交给承运商。我会转物流同事核实能否拦截，收到回执后再与您确认。','物流回查','refundTransit',/地址|改址|改派|拦截/,true],
+  ['面料成分是什么？','检测报告 · 第 3 页','','','文档解析',7,/成分|材质|面料|羊毛/],
+  ['洗过了还能退吗？','售后规则 · 例外复核','需核实订单与商品状态','请提供订单号和商品情况，我会请售后同事结合下单时的条款核实处理方案。','退换工单',2,/退货|退换|退款|能退|赔偿/,true]
+ ]
+ const chat={index:0,custom:'',history:new Map(),pending:''}
+ function reply(){
+  const k=chat.index,row=questions[k]||['','资料库 · YW-01','没有匹配条目','我会把您的问题交给人工客服核实，请稍候。','查看工艺单',7,null,true]
+  let [question,source,value,body,action,url,,manual]=row
+  if(k===3){
+   manual=!priceReview().approved
+   value=manual?'价格未审批':currency(charge())
+   body=manual?'该活动的优惠尚未确认，暂时无法承诺到手价。我会请运营核实。':'本次活动审核通过的到手价为 '+currency(charge())+'，实际优惠以订单结算页为准。'
+  }
+  if(k===5){
+   manual=!draft.verified
+   value=manual?'含量待复核':'80% 羊毛 · 20% 聚酯纤维'
+   body=manual?'成分资料正在复核中，我先请同事帮您查验原件。':'已核对面料检测报告，这款面料含 80% 羊毛、20% 聚酯纤维。'
+  }
+  if(chat.custom)question=chat.custom
+  return {question,source,value,body,action,url,manual,key:question+'\n'+body}
+ }
+ function conversation(){
+  el.innerHTML=`<div class="chatRoom">
+   <div class="chatProduct"><div class="portrait"></div><strong>云纹外套<small>YW-01　/　售前与售后</small></strong><span>模拟会话</span></div>
+   <div class="chatTurns" aria-live="polite"></div>
+   <div class="chatBottom"><div class="chatQueue">${questions.map((q,i)=>`<button>${['洗护','尺码','防水','活动价','改地址','成分','退换'][i]}</button>`).join('')}</div>
+   <form class="askBox"><input aria-label="模拟顾客提问" maxlength="100" placeholder="代顾客提问，如这件能机洗吗？" autocomplete="off"><button aria-label="提交模拟问题">${arrow}</button></form></div>
+  </div>
+  <aside class="stPanel chatProof"><div class="stRow"><h3>回复依据</h3><span>款号匹配</span></div>
+   <div class="chatProofBody"></div>
+   <div><p class="chatStatus" role="status"></p><button class="cta"></button></div>
+  </aside>`
+  bind('.chatQueue',i=>{chat.index=i;chat.custom='';renderChat()})
+  const form=get('.askBox'),input=form.querySelector('input')
+  input.value=chat.pending
+  input.oninput=()=>chat.pending=input.value
+  form.onsubmit=e=>{
+   e.preventDefault()
+   const text=input.value.trim()
+   if(!text){input.focus();return}
+   const matches=questions.map((q,i)=>q[6].test(text)?i:-1).filter(i=>i>=0)
+   let i=matches.length===1?matches[0]:-1
+   if(i===1&&/(?:[mlx]|大码|中码|加大|男款|女款)/i.test(text.replace(/cm/gi,'')))i=-1
+   if(/其他款|另一款|YW[- ]?(?!01\b)\d/i.test(text))i=-1
+   chat.index=i;chat.custom=text;chat.pending=input.value=''
+   renderChat()
+  }
+  get('.chatProof .cta').onclick=()=>{
+   const {key,manual}=reply()
+   if(chat.history.has(key))chat.history.delete(key)
+   else chat.history.set(key,manual?'已转人工 · 待接手':'已采用 · 保存在本次演示')
+   renderChat()
+  }
+  renderChat()
+ }
+ function renderChat(){
+  const {question,source,value,body,action,url,manual,key}=reply()
+  const status=chat.history.get(key)
+  const answer=get('.chatTurns')
+  answer.innerHTML=`<div class="visitor"><small>顾客</small><p>${safe(question)}</p></div>
+    <div class="operator"><small>${manual?'客服接待建议':status?'客服回复':'客服助手 · 建议回复'}</small><p>${body}</p></div>`
+  answer.scrollTop=answer.scrollHeight
+  get('.chatProofBody').innerHTML=`<div class="evidencePhoto ${chat.index===0?'care':chat.index===1?'sleeve':'roomProof'}">${chat.index===0?icon('M2 7l3 13h14l3-13M4 11q2-2 4 0l2 1M11 13V6a1 1 0 0 1 2 0v4-6a1 1 0 0 1 2 0v6-5a1 1 0 0 1 2 0v6-4a1 1 0 1 1 2 0v5q0 5-5 5h-2l-4-4q-1-2 1-2z'):''}</div>
+   <span>${source}</span><b>${value}</b>
+   ${url==='wash'?'<p>洗标与本款一致。仅回答已确认的洗护方式。</p>':jumpBtn(url,action)}`
+  get('.chatStatus').textContent=status||(manual?'需人工处理 · 暂不承诺':'有资料支持 · 人工确认后采用')
+  get('.chatProof .cta').textContent=status?'重新处理':manual?'模拟转人工':'采用回复'
+  choose('.chatQueue',chat.index)
+  revealPart(answer.lastElementChild)
+ }
+
+ const topics=[
+  ['袖口偏紧',cuffLots.map(row=>row[1]),['扣起来有点紧，放下手臂还好。','S 码抬手时袖口勒，换了同款还是有点紧。','里面加针织衫，手腕这里略紧。'],'量袖口','trace'],
+  ['盘扣松动',[1,1,2],['最上面那副扣子有些松。','扣眼边缘有线头。','第二副盘扣往外翘，想看看能不能加固。'],'查缝制工序','quality'],
+  ['颜色差异',[0,2,1],['','实物比主图暖一些，是云白吗？','房间里看起来偏米色。'],'对照主图',6]
+ ]
+ const reviews={topic:0,lot:1,log:new Set()}
+ function analysis(){
+  el.innerHTML=`<div class="reviewStage">
+   <div class="stRow"><h2>哪一批反馈最集中？</h2><span>S 码　/　签收后 14 天</span></div>
+   ${options('反馈主题',topics.map(([name,counts])=>name+'　'+counts.reduce((a,b)=>a+b)),reviews.topic,'reviewFilters')}
+   <div class="reviewBars">${cuffLots.map(([lot,,n,,line])=>`<button><span>${lot} 批<small>${line}</small></span><i></i><strong></strong></button>`).join('')}</div>
+   <div class="reviewScale"><i></i>一格代表一件　·　每批 40 件<span></span></div>
+  </div>
+  <aside class="stPanel reviewPanel">
+   <div class="stRow"><h3>回看原话</h3><span>模拟评价</span></div>
+   <div class="reviewQuote"></div><div class="reviewActions"></div>
+  </aside>`
+  bind('.reviewFilters',i=>{
+   reviews.topic=i
+   const counts=topics[i][1]
+   reviews.lot=counts.indexOf(Math.max(...counts))
+   renderReview()
+  })
+  bind('.reviewBars',i=>{reviews.lot=i;renderReview()})
+  renderReview()
+ }
+ function renderReview(){
+  const {topic,lot}=reviews
+  const [label,counts,quotes,action,route]=topics[topic],k=topic+'-'+lot
+  const [id,,n,,line]=cuffLots[lot]
+  const count=counts[lot],total=counts.reduce((a,b)=>a+b,0)
+  choose('.reviewFilters',topic);choose('.reviewBars',lot)
+  el.querySelectorAll('.reviewBars button').forEach((b,i)=>{
+   b.querySelector('i').innerHTML=Array.from({length:n},(_,j)=>`<i class="${j<counts[i]?'flagged':''}" style="--i:${j}"></i>`).join('')
+   b.querySelector('strong').innerHTML=counts[i]/n*100+'%<small>'+counts[i]+' / '+n+' 件</small>'
+  })
+  get('.reviewScale span').textContent=label+' · '+total+' 件反馈'
+  get('.reviewQuote').innerHTML=`<div class="reviewCrop ${['sleeve','crop tile0','crop tile2'][topic]}"></div>
+   <span>YW-01　/　${id} 批　·　${line}</span>
+   <blockquote>${count?'“'+quotes[lot]+'”':'该批未收到同类反馈。'}</blockquote>
+   <p>${count?'该批占同类反馈的 '+Math.round(count/total*100)+'%。'+(count===Math.max(...counts)?'先复核这一批的记录。':'建议同时复核反馈最多的批次。'):'无原文样本，暂不生成复核单。'}</p>`
+  const added=reviews.log.has(k)
+  get('.reviewActions').innerHTML=`<button class="cta" ${!count?'disabled':''}>${added?'查看复核单':'生成复核单'}</button>${jumpBtn(route,action)}`
+  get('.reviewActions .cta').onclick=()=>{
+   reviews.log.add(k)
+   get('.reviewActions .cta').textContent='查看复核单'
+   const plan=['核对纸样版本，平量袖口宽度并记录公差。','复核门襟盘扣的牢度和定位，保留复检记录。','对照封样，在同一光源下重拍核色。'][topic]
+   popup(`<h2>${label} · 复核单</h2>
+    <p>YW-01　/　${id} 批　·　S 码　·　${topic===2?'视觉团队':line+'质检'}</p>
+    <p>签收 ${n} 件，收到 ${count} 件同类反馈。${plan}</p>
+    <p>模拟工单 RV-${id}-0${topic+1}　·　待复核</p>${jumpBtn(route,action,'cta')}`)
+  }
+  revealPart(get('.reviewQuote'))
+ }
+ const docs={row:1,clear:false}
+ const fields=[
+  ['款号','YW-01','商品主档','当前款号与归档样衣一致。'],
+  ['门襟','三副盘扣','工艺单 V3','对照样衣核对数量和扣位。'],
+  ['袖口平量 · S 码','13 ± 0.3 cm','规格表 V3','用 12.7 至 13.3 厘米作为本款抽检范围。'],
+  ['羊毛','80%','检测报告 P.03','扫描件首位不清晰，请与清晰原件逐字核对。'],
+  ['聚酯纤维','20%','检测报告 P.03','同一行可读。总含量需等待羊毛字段核准。']
+ ]
+ function documentDesk(){
+  el.innerHTML=`<div class="scanStage">
+   <div class="scanHeader"><strong>原件定位</strong><span>YW-01　/　模拟档案</span></div>
+   <div class="paper">
+    <div class="paperHead"><div><b>MNGATA</b><span>云纹外套　/　模拟资料</span></div><strong>工艺与检测摘要</strong></div>
+    <div class="paperBody">
+     <div class="paperLook"><div></div><span>云白　/　V3</span></div>
+     <div class="paperFields">${fields.map(([name,value],i)=>`<button><span>${name}</span><strong>${i===3?'<em>8</em>0%':value}</strong></button>`).join('')}</div>
+    </div>
+    <div class="paperTail"><span>批号　YW-01-A　　样品　面料</span><strong></strong></div>
+   </div>
+  </div>
+  <aside class="stPanel scanPanel"><div class="stRow"><h3>提取字段</h3><span></span></div>
+   <div class="scanFields">${fields.map(([name])=>`<button><span>${name.split(' · ')[0]}</span><b></b></button>`).join('')}</div>
+   <div class="scanAction"><span></span><p></p><button class="cta"></button></div>
+  </aside>`
+  for(const group of ['.scanFields','.paperFields'])bind(group,i=>{docs.row=i;renderDocument()})
+  get('.scanAction button').onclick=()=>{
+   if(draft.verified){goDemo(3);return}
+   if(docs.row!==3)docs.row=3
+   else if(!docs.clear)docs.clear=true
+   else{
+    draft.verified=true
+    draft.include[3]=true
+    draft.active=3
+   }
+   renderDocument()
+  }
+  renderDocument()
+ }
+ function renderDocument(){
+  const i=docs.row,checked=draft.verified
+  for(const group of ['.scanFields','.paperFields'])choose(group,i)
+  get('.paper').classList.toggle('unreadable',!docs.clear)
+  get('.paperTail strong').textContent=checked?'已复核':docs.clear?'清晰原件':'扫描件'
+  get('.scanPanel .stRow span').textContent=checked?'5 / 5 已核对':'1 项待核实'
+  el.querySelectorAll('.scanFields button').forEach((button,n)=>{
+   button.classList.toggle('attention',n===3&&!checked)
+   button.querySelector('b').textContent=n===3&&!checked?(docs.clear?'80% · 待确认':'?0%'):fields[n][1]
+  })
+  get('.scanAction span').textContent=fields[i][2]
+  get('.scanAction p').textContent=checked?'已同步至详情页和商品问答。':i===3&&docs.clear?'原件显示羊毛 80%，聚酯纤维 20%。请核对后确认。':fields[i][3]
+  get('.scanAction button').textContent=checked?'查看详情草稿':i!==3?'定位模糊字段':docs.clear?'确认并同步':'对照清晰原件'
+  revealPart(get('.scanAction p'))
+ }
+
+ // A silent animatic of the supplied stills. Timing and caption export share
+ // one timeline and the same visible playhead.
+ const shots=[
+  {name:'正面',caption:'云纹外套',seconds:3},
+  {name:'立领',caption:'立领收住颈侧线条',seconds:3},
+  {name:'门襟',caption:'三副盘扣，顺势而下',seconds:2},
+  {name:'下摆',caption:'云纹，在光里起伏',seconds:3},
+  {name:'背面',caption:'转身，披肩垂落',seconds:3}
+ ]
+ const clip={at:0,time:0,edited:false}
+ const duration=()=>shots.reduce((a,x)=>a+x.seconds,0)
+ const clipStart=i=>shots.slice(0,i).reduce((a,x)=>a+x.seconds,0)
+ const timecode=t=>'00:'+pad(Math.floor(t))
+ let frame=0,lastFrame=0
+ function storyboard(){
+  el.innerHTML=`<div class="filmStage">
+   <div class="filmMonitor">
+    <div class="filmFrames">${shots.map(()=>'<div><canvas></canvas></div>').join('')}</div>
+    <div class="filmTitle"><span>YW-01　/　分镜预演</span><span></span></div>
+    <strong></strong>
+   </div>
+   <div class="filmEdit">
+    <div class="filmControl"><button id="filmPlay" data-tour-start></button><output></output>
+     <input type="range" id="filmTime" aria-label="分镜时间" min="0" step=".01"><small>静帧预演</small></div>
+    <div class="filmCuts">${shots.map((shot,i)=>`<button><canvas></canvas><span>${pad(i+1)}　${shot.name}</span></button>`).join('')}</div>
+   </div>
+  </div>
+  <aside class="stPanel filmPanel">
+   <div class="stRow"><h3>镜头脚本</h3><span></span></div>
+   <label>当前字幕<input maxlength="20" id="filmCaption"></label>
+   <div><h4>镜头时长</h4>${options('镜头时长',['2 秒','3 秒','4 秒'],shots[clip.at].seconds-2,'durations')}</div>
+   <div><h4>取景</h4>${options('短片画幅',['横屏 16:9','竖屏 9:16'],clip.vertical?1:0,'format')}</div>
+   <div class="filmOutput"><p>逐镜核对字幕、实拍细节和授权。</p><button class="cta">下载字幕 SRT ↓</button></div>
+  </aside>`
+  bind('.filmCuts',i=>seek(clipStart(i),true))
+  bind('.durations',i=>{
+   shots[clip.at].seconds=i+2
+   seek(clipStart(clip.at),true)
+  })
+  bind('.format',i=>{clip.vertical=!!i;choose('.format',i);project()})
+  get('#filmCaption').oninput=e=>{
+   clip.edited=true
+   shots[clip.at].caption=e.target.value
+   get('.filmMonitor strong').textContent=e.target.value
+  }
+  get('#filmTime').oninput=e=>seek(+e.target.value)
+  get('#filmPlay').onclick=()=>{
+   if(get('#filmPlay').dataset.running==='true')park($('#bench'))
+   else $('#bench').dispatchEvent(new Event('starttour'))
+   syncFilm()
+  }
+  get('.filmOutput button').onclick=()=>{
+   const stamp=t=>'00:'+timecode(t)+',000'
+   let subtitle=0
+   const lines=shots.map((s,i)=>s.caption.trim()?`${++subtitle}\n${stamp(clipStart(i))} --> ${stamp(clipStart(i+1))}\n${s.caption.trim()}`:'').filter(Boolean)
+   if(!lines.length){get('.filmOutput p').textContent='请至少保留一句字幕。';return}
+   download('云纹外套-YW-01.srt',lines.join('\n\n')+'\n')
+   get('.filmOutput p').textContent=subtitle+' 段字幕 · '+duration()+' 秒'
+  }
+  if(!clip.edited)shots[0].caption=draft.title.trim()||'云纹外套'
+  project()
+  seek(clip.time,true)
+ }
+ function renderFilm(){project();syncFilm()}
+ function project(){
+  get('.filmMonitor').classList.toggle('vertical',!!clip.vertical)
+  if(mediaState!=='ready')return
+  const still=document.createElement('canvas')
+  for(const [i,id] of [0,1,3,4,2].entries()){
+   const c=el.querySelectorAll('.filmFrames canvas')[i],thumb=el.querySelectorAll('.filmCuts canvas')[i]
+   c.height=900;c.width=clip.vertical?506:1600
+   const ctx=c.getContext('2d')
+   if(id<3){
+    // Use the room at full width, with the subject centered in both formats.
+    draw(still,{...settings,look:id,shift:50,zoom:100,ratio:1},false,false,16/9)
+    const w=still.width,h=still.height
+    const rw=c.width/c.height,sw=Math.min(w,h*rw),sh=sw/rw
+    ctx.drawImage(still,(w-sw)/2,id===1?0:(h-sh)/2,sw,sh,0,0,c.width,c.height)
+   }else{
+    const size=620,sw=clip.vertical?size*9/16:size,sh=clip.vertical?size:size*9/16
+    ctx.drawImage(demoImages.sheet,(id===3?3:630)+(size-sw)/2,(size-sh)/2+3,sw,sh,0,0,c.width,c.height)
+   }
+   thumb.width=240;thumb.height=135
+   thumb.getContext('2d').drawImage(c,0,(c.height-c.width*9/16)/2,c.width,c.width*9/16,0,0,240,135)
+  }
+ }
+ function seek(time,refresh=false){
+  clip.time=Math.min(duration(),time)
+  const index=shots.findIndex((s,i)=>clip.time<clipStart(i+1))
+  const i=index<0?shots.length-1:index
+  if(clip.at!==i||refresh){
+   clip.at=i
+   choose('.filmCuts',i);choose('.durations',shots[i].seconds-2)
+   get('#filmCaption').value=get('.filmMonitor strong').textContent=shots[i].caption
+   get('.filmPanel .stRow span').textContent=pad(i+1)+' / '+pad(shots.length)
+   get('.filmTitle span:last-child').textContent=shots[i].name
+   el.querySelectorAll('.filmFrames > div').forEach((box,k)=>box.classList.toggle('on',k===i))
+   el.querySelectorAll('.filmCuts button').forEach((b,k)=>b.style.flexGrow=shots[k].seconds)
+   get('#filmTime').max=duration()
+  }
+  get('#filmTime').value=clip.time
+  get('.filmControl output').textContent=timecode(clip.time)+' / '+timecode(duration())
+  const pct=(clip.time-clipStart(i))/shots[i].seconds
+  get('.filmFrames .on').style.setProperty('--push',reduced.matches?1:1+.044*pct)
+  get('.filmCuts').style.setProperty('--mark',clip.time/duration()*100+'%')
+ }
+ function syncFilm(){
+  cancelAnimationFrame(frame)
+  lastFrame=0
+  if(tool!==5||!get('#filmPlay'))return
+  const run=mediaState==='ready'&&$('#bench').matches('.inShot:not([data-manual])')&&!document.hidden&&!$('dialog[open]')
+  const button=get('#filmPlay')
+  button.disabled=mediaState!=='ready'
+  button.dataset.running=String(run)
+  button.innerHTML=icon(run?'M8 5v14m8-14v14':'M7 4l13 8-13 8z')
+  button.setAttribute('aria-label',run?'暂停分镜':'播放分镜')
+  if(!run)return
+  function advance(t){
+   const dt=lastFrame?Math.min(150,t-lastFrame):0
+   lastFrame=t
+   seek((clip.time+dt/1000)%duration())
+   frame=requestAnimationFrame(advance)
+  }
+  frame=requestAnimationFrame(advance)
+ }
+ const monitor=new MutationObserver(syncFilm)
+ monitor.observe($('#bench'),{attributes:true,attributeFilter:['class','data-manual']})
+ for(const d of $$('dialog'))monitor.observe(d,{attributes:true,attributeFilter:['open']})
+ document.addEventListener('visibilitychange',syncFilm)
+ function mount(i){
+  el.replaceChildren()
+  el.dataset.station=i
+  if(i!==3)[creative,conversation,analysis,null,documentDesk,storyboard][i]()
+  syncFilm()
+ }
+ function preview(){
+  if(tool===0){
+   for(let n=1;n<=4;n++){
+    const i=(draft.active+n)%4
+    if(draft.include[i]){draft.active=i;updateCopy(true);break}
+   }
+  }else if(tool===1&&!chat.pending){
+   chat.custom='';chat.index=(chat.index+1)%questions.length;renderChat()
+  }else if(tool===2){
+   reviews.lot=(reviews.lot+1)%3
+   renderReview()
+  }else if(tool===4){
+   docs.row=(docs.row+1)%fields.length;renderDocument()
+  }
+  return [3800,5500,4100,0,3150,4000][tool]
+ }
+ function refresh(){
+  if(tool===0&&get('.copyBody'))updateCopy()
+  if(tool===1&&get('.chatTurns'))renderChat()
+ }
+ return {names,titles,icon,paths,topics,mount,preview,renderFilm,refresh,draft,chat,reviews,docs,copyText,safe,download}
+})()
+
+function openTool(i){
+ tool=i;mark('#apps',i)
+ $('#toolName').textContent=Studio.titles[i]
+ for(const sel of ['#photoDesk','#inspector','#bench .tools>div'])$(sel).hidden=i!==3
+ $('#otherTool').hidden=i===3
+ Studio.mount(i)
+ if(mediaState!=='ready'&&(i===3||i===5))$(i===3?'.imageSpace':'.filmMonitor').append(mediaNotice)
+ if(i===3)updateEditor()
+}
+buttons('#apps',Studio.names.map((v,i)=>Studio.icon(Studio.paths[i])+v),openTool)
+openTool(3)
+loadMedia()

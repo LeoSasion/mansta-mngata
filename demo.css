@@ -133,12 +133,6 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 #previews button{padding:5px 5px 8px;border:1px solid transparent;border-radius:var(--radius,10px);font-variant-numeric:tabular-nums}
 #previews button:is(:hover,:focus-visible){border-color:var(--ice);background:#b1dbff10}
 #previews canvas{display:block;width:100%;max-height:25svh;object-fit:contain;margin-bottom:6px}
-#otherTool{grid-column:2/-1;background:linear-gradient(90deg,#08111c 10%,transparent),url(studio.png) center/cover;display:flex;align-items:center;padding:5vw}
-#otherTool>div{width:min(94%,34em)}#otherTool h2{margin:2.2vh 0}#otherTool p{line-height:1.7;margin:1.3em 0}
-#sampleResult{min-height:11em;margin-top:1.8em;padding:1.2em 1.5em}
-#sampleResult:not(:empty){background:linear-gradient(115deg,#203348ba,#09141dc9);border:1px solid #b3d8ff35;border-radius:var(--radius-lg,14px);backdrop-filter:blur(12px)}
-#sampleResult span{color:#b3c7d8;font-size:.91em}
-#sampleResult p{margin:.62em 0 1em;min-height:3.4em}
 .workspace{grid-template-columns:1fr 24%}
 #network{display:flex;flex-direction:column;background:radial-gradient(#ffffff25 1px,transparent 1px) 0 0/26px 26px,linear-gradient(#070b11db,#08101be8),url(factory.png) center/cover}
 #board{flex:1;position:relative}
@@ -228,3 +222,7 @@ dialog:has(.library){width:min(94vw,1040px);padding:4vw}dialog .library{padding:
 #nodes button:nth-child(4) b{font-size:1.15em}
 #network{background:radial-gradient(#ffffff25 1px,transparent 1px) 0 0/26px 26px,linear-gradient(#070b11db,#08101be8),url(factory.png) center/cover}
 @media(max-width:800px){#result .crop{background-position:0% 31%}}
+
+@media(min-width:801px) and (min-height:710px){
+ .screen{min-height:calc(100svh - var(--head))}
+}

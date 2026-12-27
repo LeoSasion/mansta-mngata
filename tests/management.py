@@ -227,6 +227,18 @@ def check_playback(browser):
     assert p.locator('#scene25[data-manual] .selected').get_attribute('data-node')=='2'
     p.click('#pagePlay')
     p.locator('#scene25 .selected[data-node="3"]').wait_for()
+    # Click the visible part of a diagram while the preceding chapter
+    # still owns the reading controls. Pointer coordinates avoid auto-scroll.
+    enter('scene25')
+    p.locator('#scene25 [data-node="2"] .station').click()
+    p.evaluate("scrollBy({top:-509,behavior:'instant'})")
+    p.wait_for_function("Journey.current().id==='examples'")
+    link=p.locator('#scene25 .twigs [data-demo="10"]').first
+    rect=link.bounding_box()
+    p.mouse.click(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
+    p.click('#toolBack')
+    p.locator('#pagePlay.held[aria-controls=scene25]').wait_for()
+    assert p.locator('#scene25[data-manual] .selected').get_attribute('data-node')=='2'
     enter('scene21')
     p.click('#scene21 .unit[data-node="4"] .station')
     p.click('#scene21 .receipt [data-demo="stock"]')

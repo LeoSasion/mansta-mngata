@@ -422,3 +422,20 @@
  .planLegend{display:grid;justify-items:start}
  .planLegend button{padding:.56em .83em}
 }
+
+/* Leave the whole department/action strip visible at widescreen aspect ratios. */
+@media(min-width:801px) and (min-aspect-ratio:5/3), (min-width:801px) and (max-height:800px){
+ #cockpit{padding-block:2.6vh}
+ #execQty{margin:.75em auto}
+ .execClock{margin-top:2.2vh}
+ .execDial{width:min(100%,46vh);margin:1.3vh auto}
+ .execTop{padding-bottom:.62em}
+ .execTrend label{margin:9px 0}
+ #execLinks a{min-height:clamp(48px,7.7vh,125px)}
+}
+
+@media(min-width:801px) and (max-height:760px){
+ #planning{padding-block:2vh}
+ .planStrip{margin-bottom:1.6vh}
+ .planVisual{min-height:355px}
+}
