@@ -36,7 +36,7 @@ const small=matchMedia('(max-width:800px)')
 const actions=['样衣核对','改价流程','退换流程','详情页','商品问答','评价分析','商品图','文档解析','销售报表','标题优化','价格复核','用语检查','尺码比较','反馈分析']
 Object.assign(actions,{planning:'首单企划',cost:'物料核价',schedule:'排产模拟',stock:'追单测算',profit:'单款贡献',quality:'生产质检',trace:'售后追溯',swim:'上新泳道',cockpit:'经营复盘',systems:'业务系统'})
 Object.assign(actions,{scene12:'岗位实训',scene20:'试点验收',scene26:'退款履约',scene24:'自动化全景',scene22:'企业架构',handoffs:'审批交接'})
-Object.assign(actions,{style:'款式设计',pilot:'试算验收',train:'岗位实训',settle:'退款核算',refundNew:'待发货工单',refundTransit:'在途工单',refundReceived:'签收工单',inspectCopy:'核对文案'})
+Object.assign(actions,{brief:'咨询简报',style:'款式设计',pilot:'试算验收',train:'岗位实训',settle:'退款核算',refundNew:'待发货工单',refundTransit:'在途工单',refundReceived:'签收工单',inspectCopy:'核对文案'})
 for(const [id,entry] of Object.entries(specificTools))actions[id]=entry[2]
 stories[20][3].forEach((step,i)=>step[4]=i===6?'train':'pilot')
 const offers=['scene12','scene20','scene24','scene22']
@@ -92,8 +92,14 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
    const label=(id===12?'<em>0'+(n+1)+'</em>':'')+text
    if(to!=null){
     const button=document.createElement('button')
-    button.dataset.demo=to
-    button.title='打开'+actions[to]
+    if(to.startsWith('?')){
+     button.dataset.catalog=to.slice(1)
+     button.title=to.length>1?'查看演练 · '+to.slice(1):'查找岗位任务'
+     button.setAttribute('aria-haspopup','dialog')
+    }else{
+     button.dataset.demo=to
+     button.title='打开'+actions[to]
+    }
     button.innerHTML=label
     leaf.append(button)
    }else leaf.innerHTML=label
@@ -110,7 +116,7 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
    show(next>=0?next:first>=0?first:steps.findIndex(([,z])=>z===i),i)
   }
   list.onclick=e=>{
-   const leaf=e.target.closest('[data-demo]')?.parentElement
+   const leaf=e.target.closest('[data-demo],[data-catalog]')?.parentElement
    if(!leaf)return
    const source=steps.findIndex(([a])=>a===i)
    show(source<0?steps.findIndex(([,z])=>z===i):source,i)
@@ -412,9 +418,10 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
    shown=true
    if(!reduced.matches)sequence.forEach((i,j)=>{
     const {box,list}=nodes[i]
-    liveEffects.push(box.animate([{opacity:.42,translate:'0 15px'},{}],{delay:j*65,duration:570,fill:'backwards',easing:'cubic-bezier(.16,.7,.18,1)'}))
+    // Stopping an entrance animation on pointerdown must not move the hit target.
+    liveEffects.push(box.animate([{opacity:.42},{}],{delay:j*65,duration:570,fill:'backwards',easing:'cubic-bezier(.16,.7,.18,1)'}))
     Array.from(list.children).forEach((leaf,n)=>{
-     liveEffects.push(leaf.animate([{opacity:.3,translate:'-12px 0'},{}],{delay:130+j*95+n*72,duration:500,fill:'backwards',easing:'ease-out'}))
+     liveEffects.push(leaf.animate([{opacity:.3,backgroundColor:'#29628b'},{}],{delay:130+j*95+n*72,duration:500,fill:'backwards',easing:'ease-out'}))
     })
    })
   }

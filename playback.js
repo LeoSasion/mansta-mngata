@@ -64,15 +64,16 @@ $('header .logo').after(returnButton)
 // A handoff can open another tool. Keep its parent until the viewer returns
 // or leaves the chain using the chapter navigation.
 const visits=[]
+const returnTitle=visit=>visit.catalog?'返回岗位任务':'返回'+Journey.title(visit.source.id)
 function clearReturn(depth=0){
  for(const visit of visits.splice(depth))visit.source.removeAttribute('data-inspecting')
  returnButton.hidden=true
  const top=visits.at(-1)
- if(top)returnButton.textContent='返回'+Journey.title(top.source.id)
+ if(top)returnButton.textContent=returnTitle(top)
 }
 returnButton.onclick=()=>{
  if(!visits.length)return
- const {source,trigger,offset}=visits.at(-1)
+ const {source,trigger,offset,catalog}=visits.at(-1)
  // A return restores an inspected step, even after an intervening visibility change.
  source.setAttribute('data-entering','')
  park(source)
@@ -84,6 +85,7 @@ returnButton.onclick=()=>{
  Journey.restore(source,offset)
  syncPlayback()
  source.dispatchEvent(new CustomEvent('toolreturn',{detail:focus}))
+ if(catalog)TaskIndex.reopen()
 }
 let visitOrigin
 document.addEventListener('click',e=>{
@@ -91,9 +93,10 @@ document.addEventListener('click',e=>{
  if(e.target.closest('header a,.opDirectory a,.demoShelf button,.directoryHead [data-demo],footer a'))clearReturn()
  const trigger=e.target.closest('[data-demo],#handoff,#result:not(.priceCase) #reviewRoute,#swim #jobs button,#swim #advance,#mapBody a[href^="#"]')
  if(!trigger||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||trigger.id==='finder')return
- const source=trigger.closest('#mapBody>*')||(trigger.closest('#searchCase')?$('#scene24'):null)
+ const catalog=!!trigger.closest('#searchCase')||TaskIndex.nested
+ const source=catalog?TaskIndex.origin:trigger.closest('#mapBody>*')||(trigger.hasAttribute('data-sop-link')?$('#sop'):null)
  if(!source)return
- visitOrigin={source,trigger,offset:source.getBoundingClientRect().top}
+ visitOrigin={source,trigger,catalog,offset:source.getBoundingClientRect().top}
  // Plain links and interactive tools both retain the source selection.
  if(trigger.matches('a:not([data-demo])')&&trigger.hash){
   const dest=document.getElementById(trigger.hash.slice(1))
@@ -105,7 +108,7 @@ document.addEventListener('click',e=>{
 },true)
 document.addEventListener('toolvisit',e=>{
  const dest=e.target
- if(dest===visitOrigin?.source)return
+ if(dest===visitOrigin?.source&&!visitOrigin.catalog)return
  const origin=visitOrigin
  visitOrigin=null
  if(visits.length&&visits.at(-1).dest!==(origin?.source||Journey.current()))clearReturn()
@@ -119,7 +122,7 @@ document.addEventListener('toolvisit',e=>{
   park(origin.source)
   origin.source.dispatchEvent(new Event('toolleave'))
   visits.push({...origin,dest})
-  returnButton.textContent='返回'+Journey.title(origin.source.id)
+  returnButton.textContent=returnTitle(origin)
  }else if(visits.length){
   visits.at(-1).dest=dest
  }

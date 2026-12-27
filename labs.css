@@ -186,15 +186,7 @@ dialog:has(.exerciseDesk) #close{float:right;position:sticky;z-index:4;top:14px;
  .pilotFoot{padding-block:1em}
 }
 
-#cases li{display:flex;align-items:center}
-#cases li:before{flex:none}
-#cases li button{color:#dbeaff;display:block;text-align:left;line-height:1.6;padding:.24em 0;text-decoration:underline;text-decoration-color:#9cc5df65;text-underline-offset:.29em;font-size:inherit}
-#cases li button:hover{color:var(--lime)}
-#cases .auResult>div button{min-height:40px}
-
 @media(max-width:720px){
- #searchCase .auResult ul{gap:0}
- #searchCase .auResult li{min-height:36px}
  .refundLab .pilotFoot{padding-block:.6em}
  .refundLab .pilotFoot .studioLink{min-height:36px}
  .refundLab .pilotFoot>span{display:none}

@@ -157,7 +157,7 @@
  <div class="txPlan">
    <div><span>建议追单</span><strong id="txCount"></strong></div>
    <div class="txCap"><div><span></span><b></b></div><i></i></div>
-   <button id="txLogic">测算依据 ↗</button>
+   <button id="txLogic">分码明细 ↗</button>
    <a class="opAction" href="#schedule">回看首单排产 ↗</a>
  </div>`)
  const S=q=>stock.querySelector(q)
@@ -259,19 +259,59 @@
  stockInputs[0].oninput=e=>{uplift=+e.target.value;renderStock()}
  for(const input of stockInputs.slice(1))input.oninput=()=>Ops.update({[input.name]:+input.value})
  skuButtons.forEach((b,i)=>b.onclick=()=>focusSku(i))
+ function endQty(r){return Math.max(0,r.left+r.order-(14-s.lead)*r.rate)}
+ function exportOrders(){
+  const head=['款号','颜色','尺码','可售（件）','首日可用在途（件）','近7天销量（件）','预测系数（%）','预测日销（件）','交期（天）','到货前缺货（天）','到货前余量（件）','目标（件）','建议追单（件）','未分配（件）','成本单价（元）','占用金额（元）','第14天预计结余（件）','可用预算（元）','日产能（件）','数据性质']
+  const data=rows.map(r=>['YW-01',r.color,r.size,r.on,r.inbound,r.sales,uplift,r.rate.toFixed(2),s.lead,Math.max(0,s.lead-r.coverage).toFixed(2),r.left.toFixed(2),r.target,r.order,r.target-r.order,s.cost,(r.order*s.cost).toFixed(2),endQty(r).toFixed(2),s.budget,s.cap,'模拟测算'])
+  Studio.download('YW-01-分码追单.csv',[head,...data].map(row=>row.join(',')).join('\r\n'),'text/csv')
+ }
  S('#txLogic').onclick=()=>{
-   const r=rows[selected]
-   popup(`<h2>追单测算 · ${r.color} ${r.size}</h2>
-   <p>模拟季中库存，剩余销售期 14 天。可售 ${r.on} 件，加上首日可用的在途 ${r.inbound} 件，预计每天销售 ${fmt(r.rate,2)} 件（周销 ÷ 7 × ${uplift}%）。</p>
-   <p>交期 ${s.lead} 天，预计到货前剩余 ${fmt(r.left,1)} 件。补足到货后最多 7 天的销售需求，未成交的缺货量不补算。每个规格起订 12 件，按 6 件一包取整。</p>
-   <p>按新批核价 ${amount(s.cost)} / 件和一条可用产线分配预算与产能，优先补足到货后可售天数最短的规格。当前规格目标 ${r.target} 件，分得 ${r.order} 件。</p>
-   <p>合计建议追单 ${s.reorder} 件。按首单日产 ${s.cap} 件估算，需要约 ${Math.ceil(s.reorder/s.cap)} 个生产日。报价、可用产能与交期仍需计划员确认。</p>`)
+  const target=sum(rows,'target'),allocated=sum(rows,'order')
+  const peak=Math.max(1,...rows.map(r=>r.target))
+  popup(`<div class="exerciseDesk allocationDesk">
+   <div class="labHeading"><span>YW-01　/　季中追单 · 模拟测算</span><h2>分到哪一色、哪一码？</h2></div>
+   <div class="lotScope">
+    <div><span>目标</span><b>${target} 件</b></div><div><span>建议追单</span><b>${allocated} 件</b></div>
+    <div class="${allocated<target?'lotGap':''}"><span>未分配</span><b>${target-allocated} 件</b></div><div><span>占用预算</span><b>${amount(allocated*s.cost)}</b></div>
+   </div>
+   <div class="orderBook" role="group" aria-label="按颜色和尺码查看追单测算">
+    <div class="lotRow lotHead"><span>款色码</span><span>可售</span><span>在途</span><span>周销</span><span>目标</span><span>分配进度</span><span>建议</span><span>金额</span></div>
+    ${rows.map(r=>`<button class="lotRow" aria-label="${r.color} ${r.size}，目标 ${r.target} 件，建议追单 ${r.order} 件">
+     <strong><i class="lotSwatch color${Math.floor(r.id/4)}"></i>${r.color} ${r.size}</strong>
+     <span>${r.on}</span><span>${r.inbound}</span><span>${r.sales}</span><span>${r.target}</span>
+     <span class="lotAxis"><i style="width:${r.target/peak*100}%"><i style="width:${r.target?r.order/r.target*100:0}%"></i></i></span>
+     <b>${r.order}</b><span>${amount(r.order*s.cost)}</span></button>`).join('')}
+   </div>
+   <div class="lotDetail" role="status"></div>
+   <div class="lotFoot"><button class="studioLink" id="lotOpen">查看库存曲线 ↗</button><button class="cta" id="exportOrders">下载分码单 ↓</button></div>
+  </div>`)
+  dialog.scrollTop=0
+  const picks=$$('.orderBook button')
+  function inspectRow(i){
+   focusSku(i)
+   const r=rows[i]
+   picks.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+   const available=14-s.lead
+   const msg=!available?'到货时销售期已结束，本季不再追单。':r.short?'到货前预计断码 '+fmt(s.lead-r.coverage,1)+' 天，先核对调拨。':r.target>r.order?'受预算、产能或起订量限制，尚有 '+(r.target-r.order)+' 件未分配。':'到货前库存充足。'
+   $('.lotDetail').innerHTML=`<div><strong>${r.color} ${r.size}</strong><span class="${r.short||r.target>r.order?'lotGap':''}">${msg}</span></div>
+    <p>可售 ${r.on} 件，首日到仓 ${r.inbound} 件。周销 ${r.sales} ÷ 7 × ${uplift}% ≈ 日销 ${fmt(r.rate)} 件。交期 ${s.lead} 天，到货前剩 ${fmt(r.left,1)} 件，第 14 天预计剩 ${fmt(endQty(r),1)} 件。</p>
+    <p>到货后补足 ${Math.min(7,available)} 天需求，缺货期间损失的销量不补算。每规格 12 件起订，6 件一包，优先分给可售天数最短的规格。</p>
+    <p>按每件 ${amount(s.cost)}、每日 ${s.cap} 件和预算 ${amount(s.budget)} 分配，合计需 ${Math.ceil(allocated/s.cap)} 个生产日。交期与空闲产能仍需计划员确认。</p>`
+  }
+  picks.forEach((b,i)=>b.onclick=()=>inspectRow(i))
+  inspectRow(selected)
+  $('#exportOrders').onclick=exportOrders
+  $('#lotOpen').onclick=()=>{
+   dialog.close()
+   skuButtons[selected].focus({preventScroll:true})
+   if(innerWidth<=800)S('.txProjection').scrollIntoView({block:'center',behavior:'instant'})
+  }
  }
  const rotation=[1,2,6,5,0,3,4,7]
  tour('stock',3500,()=>focusSku(rotation[(rotation.indexOf(selected)+1)%rotation.length]),2750)
  let lastProfit,lastStock
  function render(){
-   const p=[s.price,s.discount,s.floor,s.cost,s.extra,s.qty,s.fee,s.freight,s.ad,s.loss,batch.discountOK].join()
+   const p=[s.price,s.discount,s.floor,s.cost,s.extra,s.qty,s.fee,s.freight,s.ad,s.loss,priceReview().status].join()
    const r=[s.cost,s.lead,s.budget,s.cap].join()
    if(lastProfit!==p){lastProfit=p;renderProfit()}
    if(lastStock!==r){lastStock=r;renderStock()}

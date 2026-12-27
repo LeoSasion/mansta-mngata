@@ -92,7 +92,9 @@ const Journey=(()=>{
     <button aria-pressed="false" data-shelf="1">功能演示</button>
     <button data-demo="train">实训 ${count}/4 ↗</button>
     <span>云纹外套　/　YW-01</span>
-   </div><div class="opDirectory">${html}</div>${PracticeLab.directory()}`)
+   </div>
+   <button class="taskShortcut" data-catalog="" aria-haspopup="dialog"><b>岗位任务库 ↗</b><span>${departments.length} 个部门　/　${caseLibrary.flat().length} 项任务</span></button>
+   <div class="opDirectory">${html}</div>${PracticeLab.directory()}`)
   const choose=i=>{
    $('.opDirectory').hidden=!!i;$('.demoShelf').hidden=!i
    $$('[data-shelf]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))

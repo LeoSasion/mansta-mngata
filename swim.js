@@ -23,18 +23,22 @@ const plan=[
 ]
 const connections=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,7],[7,8],[6,8],[8,10],[9,10],[10,11],[11,8],[10,12],[12,13],[8,14],[14,15],[13,15],[15,16],[16,17]]
 
+// Keep the submitted amount while a platform reply is outstanding, even if
+// someone tries a new quote. Approval alone cannot settle an unknown result.
+const priceGate={discrepancy:false,pending:null,get timeout(){return this.pending!==null}}
 const charge=()=>+(values[0]-values[1]).toFixed(2)
 // Clearing the floor unlocks review. Only explicit approval closes the task.
 function priceReview(){
  const gap=+(charge()-values[2]).toFixed(2)
- const approved=gap>=0&&batch.discountOK
- const status=gap<0?'低于底价':approved?'价格已批':'待审批'
- const summary=gap<0?'低于底价 '+currency(-gap):approved?'价格已批':'达到底价，待审批'
- return {gap,approved,status,summary}
+ const exception=priceGate.timeout?'回执待查':priceGate.discrepancy?'版本不符':''
+ const approved=gap>=0&&batch.discountOK&&!exception
+ const status=exception||(gap<0?'低于底价':approved?'价格已批':'待审批')
+ const summary=exception||(gap<0?'低于底价 '+currency(-gap):approved?'价格已批':'达到底价，待审批')
+ return {gap,approved,status,summary,exception}
 }
 function state(){
  const [files,spec,sample]=checks[0]
- const ready=sample&&!!batch.photo, priced=charge()>=values[2],cleared=ready&&batch.planned&&priced&&batch.discountOK
+ const ready=sample&&!!batch.photo, priced=charge()>=values[2],cleared=ready&&batch.planned&&priceReview().approved
  return [true,true,files,spec,sample,!!batch.photo,ready,batch.planned,ready&&batch.planned,true,priced&&ready&&batch.planned,!priced,cleared,batch.listed,ready,batch.listed&&checks[2][3],batch.listed&&checks[2][3],batch.feedback]
 }
 const activeTask=s=>[2,3,4,5,7,8,10,12,13,15,17].find(i=>!s[i])??-1
@@ -69,7 +73,7 @@ const laneNotes=[
  ()=>`本款底价 ${currency(values[2])}，低于底价退回运营。`,
  ()=>priceReview().summary+(charge()<values[2]?'，退回运营。':'。'),
  ()=>charge()>=values[2]?'已满足底价要求，无需再调整优惠。':values[0]<values[2]?'标价低于底价，需先调整标价。':`将总优惠降至 ${currency(values[0]-values[2])} 以内，再送审。`,
- ()=>batch.discountOK?'价格已批，按本次审批金额交店铺上架。':'核对主图、排产和价格，确认后交店铺上架。',
+ ()=>priceReview().exception?'先处理'+priceReview().exception+'，暂停上架。':batch.discountOK?'价格已批，按本次审批金额交店铺上架。':'核对主图、排产和价格，确认后交店铺上架。',
  '按已放行数量发布，隔离品不计入可售库存。',
  '根据核准规格与活动规则准备客服答复。',
  '核对退换条款，记录尺码、订单和批次。',
@@ -92,21 +96,21 @@ function showLaneJob(i){
 function renderMap(){
  document.dispatchEvent(new Event("batchchange"))
  Studio.refresh()
- const s=state(),at=activeTask(s),net=charge(),under=net<values[2]
+ const s=state(),at=activeTask(s),net=charge(),under=net<values[2],{exception}=priceReview()
  $('#quote').textContent=currency(net)+'　'+priceReview().summary
- $('#quote').classList.toggle('priceGap',under)
+ $('#quote').classList.toggle('priceGap',under||!!exception)
  refreshTicket()
- const captions={7:batch.planned?'排程已接收':'排产交接',4:checks[0][2]?'已核样衣':'样衣核对',6:batch.photo?'主图已选':'图文交付',8:'优惠 '+currency(values[1]),9:'底价 '+currency(values[2]),10:currency(net),11:under?'调整优惠':'无需调整',12:batch.discountOK?'价格已批':'批准价格',13:batch.listed?'已上架':'店铺上架'}
+ const captions={7:batch.planned?'排程已接收':'排产交接',4:checks[0][2]?'已核样衣':'样衣核对',6:batch.photo?'主图已选':'图文交付',8:'优惠 '+currency(values[1]),9:'底价 '+currency(values[2]),10:currency(net),11:under?'调整优惠':'无需调整',12:exception||(batch.discountOK?'价格已批':'批准价格'),13:batch.listed?'已上架':'店铺上架'}
  jobEls.forEach((b,i)=>{
   b.className=i===at?'nextJob':s[i]&&i!==11?'jobDone':''
-  if(under&&(i===10||i===11))b.classList.add('alertJob')
+  if((under&&(i===10||i===11))||(exception&&i===12))b.classList.add('alertJob')
   b.querySelector('span').textContent=captions[i]||plan[i][2]
   b.querySelector('i').textContent=i===at?'↗':(i===10||i===11)&&under?'!':s[i]?'✓':''
  })
  const completed=s.filter((yes,index)=>yes&&index!==11).length
  $('#laneCount').textContent=at===-1?'本轮已完成':'已完成 '+completed+' / '+(s.length-1)
  showLaneJob(at===-1?17:at)
- $('#advance').textContent=at===-1?'新一轮演练 ↻':'待办 · '+nextLabel[at]+' →'
+ $('#advance').textContent=at===-1?'新一轮演练 ↻':'待办 · '+(at===12&&exception?exception:nextLabel[at])+' →'
  $('#advance').onclick=()=>at===-1?resetBatch():plan[at][3]()
  drawWires()
  positionLane(at===-1?17:at)
@@ -167,6 +171,7 @@ function capacity(){
 }
 function priceView(){setCase(2);jump('examples')}
 function approve(){
+ if(priceReview().exception)return goSop(1)
  if(charge()<values[2])return priceView()
  if(!state()[8])return blocked()
  confirmJob('批准价格',currency(values[0])+' − '+currency(values[1])+' = '+currency(charge())+'<br>审批底价 '+currency(values[2]),'确认价格',()=>{
@@ -181,6 +186,7 @@ function blocked(){
  confirmJob('等待上游交接',departmentsInFlow[plan[at][1]]+' · '+nextLabel[at],'前往处理',()=>plan[at][3]())
 }
 function publish(){
+ if(priceReview().exception)return goSop(1)
  if(batch.listed)return confirmJob('模拟上架完成','云纹外套 · '+currency(charge()),'查看售后',()=>goSop(2))
  if(!state()[12])return blocked()
  confirmJob('审核上架','主图已选 · 可售 '+(Ops.s.qty-Ops.s.hold)+' 件 · 到手价 '+currency(charge())+'<br>仅更新演示状态。','模拟上架',()=>{checks[0][3]=true;batch.listed=true;renderStep()})
@@ -238,7 +244,8 @@ function copyPhoto(canvas){
 }
 function refreshTicket(){
  if(isPrice()&&$('#reviewRoute')){
-  $('#reviewRoute').textContent=wrong?(values[0]>=values[2]?'优惠调整为 '+currency(values[0]-values[2])+' 并重算':'商品价低于底价 · 修改'):(batch.discountOK?'已审批 · 查看泳道':'送交审批')+' ↗'
+  const {exception}=priceReview()
+  $('#reviewRoute').textContent=exception?exception+' · 核对原单 ↗':wrong?(values[0]>=values[2]?'优惠调整为 '+currency(values[0]-values[2])+' 并重算':'商品价低于底价 · 修改'):(batch.discountOK?'已审批 · 查看泳道':'送交审批')+' ↗'
  }
  for(const tile of [$('#samplePhoto'),$('#result .crop'),$('#nodes .mini')]){
   if(!tile)continue

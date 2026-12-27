@@ -172,9 +172,6 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 dialog:has(.library){width:min(94vw,1040px);padding:4vw}dialog .library{padding:0}
 #resources{display:none}
 #auto{min-height:calc(100svh - var(--head));background:linear-gradient(100deg,#07101afa 4%,#0a131ce9 52%,#0a1621c7),url(factory.png) center/cover}
-#departments{color:var(--ink);padding:2vw}
-#departments p{color:inherit}
-#departments .dept{padding:0;background:transparent}
 @media(max-width:1050px){
 .editor{grid-template-columns:9% 1fr 29%}
 .workspace{grid-template-columns:1fr 29%}
@@ -188,8 +185,6 @@ dialog:has(.library){width:min(94vw,1040px);padding:4vw}dialog .library{padding:
 #edges .glow circle{fill:var(--lime)}
 #edges .pulse{fill:white!important;filter:drop-shadow(0 0 6px #fff)}
 #edges path.activeEdge{stroke-linecap:butt}
-#searchCase{padding:24px;width:min(94vw,920px)}
-#exitSearch{position:absolute;right:18px;top:8px;font-size:32px}
 #finder{scroll-margin-top:100px}
 #bench .tools strong,#examples .tools strong{white-space:nowrap}
 #sTitle{font-size:clamp(24px,3.05vw,72px)}

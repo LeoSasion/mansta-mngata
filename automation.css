@@ -111,37 +111,4 @@
  .auBar>span{grid-column:1/-1;grid-row:2;padding:0;border:0;min-height:3em}
  .auBar>div:last-child{gap:.75em}
 }
-/* Keep the controls fixed as users compare tasks across departments. */
-#searchCase{
- color-scheme:dark;width:min(94vw,900px);padding:clamp(20px,3vw,42px);color:#f1f8ff;
- background:linear-gradient(145deg,#10283f,#071321 60%);border:1px solid #99ccee70;border-radius:var(--radius-lg,14px);
- box-shadow:0 22px 100px #02091599
-}
-#searchCase::backdrop{background:#030b15bc;backdrop-filter:blur(9px)}
-#searchCase #exitSearch{width:44px;height:44px;top:10px;right:10px;color:#c5e2f3;font-size:27px}
-#searchCase #departments{margin:0;padding:0;display:grid;grid-template-columns:.8fr 1.5fr;gap:14px 12px;color:inherit;background:none}
-#searchCase h3{font-size:clamp(20px,2.05vw,28px);margin:0 1em .3em 0}
-#searchCase :is(input,select){width:100%;min-width:0;background:#081421;color:white;min-height:44px;padding:.6em .85em;border:1px solid #9bcbea66;margin:0;border-radius:var(--radius-sm,6px)}
-#searchCase input::placeholder{color:#96b3c8}
-#searchCase :is(input,select):focus{outline:1px solid #bbeaff}
-#searchCase :is(h3,.auCount,#cases){grid-column:1/-1}
-.auCount{font-size:14px;color:#a9d4ed}
-#cases{max-height:calc(88svh - 230px);overflow:auto;scrollbar-color:#406886 transparent;scrollbar-width:thin;overscroll-behavior:contain}
-.auResult{border-top:1px solid #a4cff333;padding:.8em .8em 1.25em 0;line-height:1.7}
-.auResult>div{display:flex;justify-content:space-between;align-items:center}
-.auResult button{color:var(--lime);font-size:14px;min-height:2.4em}
-.auResult button:hover,#scene24 .auBar button:hover{text-decoration:underline;text-underline-offset:4px}
-.auResult ul{list-style:none;display:flex;flex-wrap:wrap;gap:.55em 0;margin:.4em 0 0;padding:0;color:#bdd5e7;font-size:15px}
-.auResult li{padding-right:1.4em}
-.auResult li:before{content:'';display:inline-block;vertical-align:.22em;margin-right:.5em;border-radius:50%;width:4px;height:4px;background:#75bce5}
-@media(max-width:600px){
- #searchCase #departments{grid-template-columns:1fr;gap:8px}
- #searchCase #cases{max-height:calc(86svh - 230px)}
- .auResult ul{font-size:14px}
-}
-@media(max-width:360px){
- .auBar b span{display:none}
- .auResult>div{flex-wrap:wrap;gap:.3em}
- .auResult>div>*{white-space:nowrap}
- .auResult button{font-size:13px}
-}
+@media(max-width:360px){.auBar b span{display:none}}

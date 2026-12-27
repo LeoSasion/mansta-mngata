@@ -1,4 +1,4 @@
-// Five interactive stations share the same sample, approved fields and handoffs.
+// Six interactive stations share the same sample, approved fields and handoffs.
 // Automatic previews change the selection only. Nothing is sent to a store.
 const Studio=(()=>{
  const el=$('#otherTool'),get=q=>el.querySelector(q)
@@ -122,24 +122,78 @@ const Studio=(()=>{
   ['优惠后多少钱？','活动单 · YW-01','','','活动试算',10,/优惠|便宜|价格|多少钱|到手|折扣/],
   ['已经发货，还能改地址吗？','订单行 · SO-041','已交承运商','包裹已交给承运商。我会转物流同事核实能否拦截，收到回执后再与您确认。','物流回查','refundTransit',/地址|改址|改派|拦截/,true],
   ['面料成分是什么？','检测报告 · 第 3 页','','','文档解析',7,/成分|材质|面料|羊毛/],
-  ['洗过了还能退吗？','售后规则 · 例外复核','需核实订单与商品状态','请提供订单号和商品情况，我会请售后同事结合下单时的条款核实处理方案。','退换工单',2,/退货|退换|退款|能退|赔偿/,true]
+  ['洗过了还能退吗？','售后规则 · 例外复核','需核实订单与商品状态','请提供订单号和商品情况，我会请售后同事结合下单时的条款核实处理方案。','退换工单',2,/退货|退换|退款|能退|赔偿|退了多少|换货|到账/,true]
  ]
  const chat={index:0,custom:'',history:new Map(),pending:''}
+ function matchQuestion(text){
+  const q=text.normalize('NFKC').toLowerCase()
+  const styles=q.match(/[a-z]{2,6}[- ]?\d+[\da-z]*/g)||[]
+  if(/其他款|另一款|别款|别的款|其它款|另外一款|其他型号/.test(q)||styles.some(id=>! /^(yw[- ]?01|so[- ]?0(36|41|63))$/.test(id)))return -1
+  const matches=questions.map((row,i)=>row[6].test(q)?i:-1).filter(i=>i>=0)
+  // Refund and return requests take precedence over the garment-care topic.
+  if(matches.includes(6)&&matches.every(i=>[0,1,6].includes(i)))return 6
+  if(matches.length!==1)return -1
+  const i=matches[0]
+  if(i===1){
+   const size=q.replace(/cm/g,'')
+   if(!/(^|[^a-z])s(?![a-z])|小码/.test(size)||/xs|[mlx]|大码|中码|加大|男款|女款/.test(size))return -1
+  }
+  if(i===4&&/已签收|待发货|未发货|没发货|还没发|还未发|so[- ]?0(36|63)/.test(q))return -1
+  if(i===3&&/叠加|能用|同享|单独|补差|退差/.test(q))return -1
+  return i
+ }
  function reply(){
-  const k=chat.index,row=questions[k]||['','资料库 · YW-01','没有匹配条目','我会把您的问题交给人工客服核实，请稍候。','查看工艺单',7,null,true]
+  const k=chat.index,row=questions[k]||['','资料库 · 仅限 YW-01','没有匹配条目','现有资料还不能确认这个问题。我会请人工客服核实后再答复。','转接规则',null,null,true]
   let [question,source,value,body,action,url,,manual]=row
+  const custom=chat.custom.normalize('NFKC')
+  if(k<0&&/袖口|袖宽/.test(custom)&&!/(其他款|另一款|[a-z]{2,6}[- ]?\d)/i.test(custom)){
+   body='目前仅核实了云纹外套 S 码的袖口尺寸。请确认款号和所选尺码，我会请同事查对应的规格表。'
+  }
   if(k===3){
-   manual=!priceReview().approved
-   value=manual?'价格未审批':currency(charge())
+   const review=priceReview()
+   manual=!review.approved
+   value=review.exception||(manual?'价格未审批':currency(charge()))
    body=manual?'该活动的优惠尚未确认，暂时无法承诺到手价。我会请运营核实。':'本次活动审核通过的到手价为 '+currency(charge())+'，实际优惠以订单结算页为准。'
+   if(review.exception){url=1;action='核对改价单'}
+  }
+  if(k===4&&SopRecord.order.at===1&&!SopRecord.order.issue){
+   value=checks[2][3]?'已回查改派记录':'承运商已拦截'
+   body=checks[2][3]?'已核对改派回执，请查看订单中的物流进度。':'已收到承运商的拦截回执。改派仍需物流同事核实，确认后再通知您。'
+   manual=!checks[2][3]
   }
   if(k===5){
    manual=!draft.verified
    value=manual?'含量待复核':'80% 羊毛 · 20% 聚酯纤维'
    body=manual?'成分资料正在复核中，我先请同事帮您查验原件。':'已核对面料检测报告，这款面料含 80% 羊毛、20% 聚酯纤维。'
   }
+  if(k===6){
+   if(/SO[- ]?036|未发货|待发货|还没发/i.test(custom))url='refundNew'
+   else if(/SO[- ]?041|在途|运输中/i.test(custom))url='refundTransit'
+   else if(/SO[- ]?063|已签收/i.test(custom))url='refundReceived'
+   if(/SO[- ]?063/i.test(custom)&&/退款|到账|退了多少/.test(custom)){
+    const {approved,phase}=RefundLab.data
+    source='原单 · SO-063 / 01'
+    if(phase===1){value='退款待回查';body='退款申请已提交，尚未收到回执。我会按原单核实进度，不会重复提交。'}
+    if(phase===2){value='已退 '+currency(approved/100);body='退款单 RF-063-01 已回查，本次已退 '+currency(approved/100)+'。请核对原支付渠道的入账明细。';manual=false}
+    if(phase){action='查看退款原单';url='settle'}
+   }
+  }
   if(chat.custom)question=chat.custom
-  return {question,source,value,body,action,url,manual,key:question+'\n'+body}
+  return {question,source,value,body,action,url,manual,key:question+'\n'+body+'\n'+value}
+ }
+ function proofView(k,manual,source){
+  if(k===0)return '<div class="evidencePhoto care">'+icon('M2 7l3 13h14l3-13M4 11q2-2 4 0l2 1M11 13V6a1 1 0 0 1 2 0v4-6a1 1 0 0 1 2 0v6-5a1 1 0 0 1 2 0v6-4a1 1 0 1 1 2 0v5q0 5-5 5h-2l-4-4q-1-2 1-2z')+'</div>'
+  if(k===1)return '<div class="evidencePhoto sleeve"><div>V3　/　S</div></div>'
+  const records={
+   2:['检测项目',[['成分检测','有记录'],['防水检测','未提供']]],
+   3:['活动试算',[['商品标价',currency(values[0])],['叠加优惠','− '+currency(values[1])],['审批底价',currency(values[2])]]],
+   4:['SO-041',[['仓库','已出库'],['承运商','已揽件'],['改派',manual?'待确认':'已核对']]],
+   5:['纤维成分',[['羊毛',manual?'待核实':'80%'],['聚酯纤维','20%']]],
+   6:source.includes('SO-063')?['RF-063-01',[['实付','¥399'],['此前已退','¥30'],['回执',manual?'待回查':'已入账']]]:['退换核验',[['订单日期','待核对'],['衣物状态','待核对']]]
+  }
+  if(k<0)return '<div class="evidencePhoto missingProof">'+icon('M16 16l5 5 M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0 M7 10h6')+'</div>'
+  const [label,fields]=records[k]
+  return `<div class="evidencePhoto chatSlip"><strong>${label}</strong>${fields.map(([name,v])=>'<div><span>'+name+'</span><em>'+v+'</em></div>').join('')}</div>`
  }
  function conversation(){
   el.innerHTML=`<div class="chatRoom">
@@ -160,11 +214,7 @@ const Studio=(()=>{
    e.preventDefault()
    const text=input.value.trim()
    if(!text){input.focus();return}
-   const matches=questions.map((q,i)=>q[6].test(text)?i:-1).filter(i=>i>=0)
-   let i=matches.length===1?matches[0]:-1
-   if(i===1&&/(?:[mlx]|大码|中码|加大|男款|女款)/i.test(text.replace(/cm/gi,'')))i=-1
-   if(/其他款|另一款|YW[- ]?(?!01\b)\d/i.test(text))i=-1
-   chat.index=i;chat.custom=text;chat.pending=input.value=''
+   chat.index=matchQuestion(text);chat.custom=text;chat.pending=input.value=''
    renderChat()
   }
   get('.chatProof .cta').onclick=()=>{
@@ -182,9 +232,11 @@ const Studio=(()=>{
   answer.innerHTML=`<div class="visitor"><small>顾客</small><p>${safe(question)}</p></div>
     <div class="operator"><small>${manual?'客服接待建议':status?'客服回复':'客服助手 · 建议回复'}</small><p>${body}</p></div>`
   answer.scrollTop=answer.scrollHeight
-  get('.chatProofBody').innerHTML=`<div class="evidencePhoto ${chat.index===0?'care':chat.index===1?'sleeve':'roomProof'}">${chat.index===0?icon('M2 7l3 13h14l3-13M4 11q2-2 4 0l2 1M11 13V6a1 1 0 0 1 2 0v4-6a1 1 0 0 1 2 0v6-5a1 1 0 0 1 2 0v6-4a1 1 0 1 1 2 0v5q0 5-5 5h-2l-4-4q-1-2 1-2z'):''}</div>
-   <span>${source}</span><b>${value}</b>
-   ${url==='wash'?'<p>洗标与本款一致。仅回答已确认的洗护方式。</p>':jumpBtn(url,action)}`
+  get('.chatProof .stRow span').textContent=chat.index<0?'待核对':manual?'需要复核':'有匹配依据'
+  const next=url==='wash'?'<p>洗标与本款一致。仅回答已确认的洗护方式。</p>':url==null?
+   '<button class="studioLink" data-catalog="自助工单处理与转人工">转接规则 ↗</button>':jumpBtn(url,action)
+  get('.chatProofBody').innerHTML=`${proofView(chat.index,manual,source)}
+   <span>${source}</span><b>${value}</b>${next}`
   get('.chatStatus').textContent=status||(manual?'需人工处理 · 暂不承诺':'有资料支持 · 人工确认后采用')
   get('.chatProof .cta').textContent=status?'重新处理':manual?'模拟转人工':'采用回复'
   choose('.chatQueue',chat.index)

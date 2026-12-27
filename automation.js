@@ -1,4 +1,4 @@
-;(()=>{
+const TaskIndex=(()=>{
 const section=$('#scene24')
 // A department owns one example and its tool. The same entry drives the map and search.
 const examples=[
@@ -20,27 +20,6 @@ const examples=[
  ['排产模拟','mill','产能测算',()=>Ops.s.rush+' 件急单插入后，预计首单第 '+Ops.s.day+' 天完工。','schedule','排程模拟'],
  ['返修复检','lens','流程编排',()=>Ops.s.hold?'首单隔离 '+Ops.s.hold+' 件盘扣偏位成衣，返修后逐件复检。':'返修品已复检入库，首单全部放行。','quality','生产质检'],
  ['经营复盘','trend','决策支持','对照首单贡献目标，跟踪交期、质检、活动与库存偏差。','cockpit','经营决策']
-]
-// Keep each operation under one owner. Old department phrases are searchable aliases.
-const tasks=[
- '平台活动报名|促销与优惠券配置|标题热搜词优化|广告出价建议|淘客批量报名|店铺装修与商品陈列|经营方向建议|搜索词效果跟踪|后台素材上传',
- '直播手卡生成|主播话术优化|数字人训练与人工接管|直播商品创建与上架|实时评论辅助回复|批量修改商品卖点|直播切片与讲解片段索引',
- '商品报表更新|库存到仓提醒|库存同步与对账|畅销款库存预警|追单与翻单尺码拆分|备货与定价建议|每周推广品类提醒|未来 15 天天气趋势（按可用预报标注更新时间）',
- '日报统计与异常提示|授权竞品数据提取|行业趋势捕捉与市场趋势分析|舆情汇总|真实商品评价分析|人群投放效果分析|授权客群分析与定位',
- '页面宣传用语检查|商品描述一致性检查|主图颜色偏差提醒|店铺与分销渠道价格巡查|商品异常下架提醒|商品橱窗标识检查|活动改价核对|渠道价格异常提醒',
- '小红书笔记草稿|会员营销短信草稿|营销文案生成|商品卖点提炼|将卖点改写为消费者易懂的文案',
- '短视频审核与排期发布|平面素材批量生成|导购模特图|静物图|海报|材质图|短视频脚本与导购视频',
- '授权社群批量建群|按顾客意愿发送加好友邀请|消息、公告与退订检查|朋友圈与视频号排期|邀请真实评价与拟答|签收关怀与频次控制|社群触达与频次检查',
- '订单插旗与备注|商品评价回复草稿|批量退款条件核验与审批|投诉数据归类|经授权推送优惠与活动|自助工单处理与转人工|售前推荐|洗护说明与退换条款检索|退款原因归类|异常工单复查',
- '读取订单与判断状态|超过 24 小时未发货提醒|退款订单拦截申请与回查|OMS 订单审核与异常分流|仓储系统发起拦截|超时催派与结果跟踪|OMS 审单与异常复核',
- '供应商信息维护|供应商准入评估与复核|产能看板更新|原材料价格跟踪|SCM 采购与库存同步|PLM 款式及物料版本同步|采购下单与交期提醒',
- '财务报表汇总|投放余额预警与充值申请|店铺余额提现审批|支付宝账单下载|银行流水下载与核对|抖音团长结算与入账复核|账单差异提示',
- '授权简历整理|面试邀约|入离职手续|合同复核|行政审批|数字培训师|岗位模拟培训',
- '经营汇报草稿|会议纪要|表格函数|文档提取|流程审批状态跟踪与超时提醒|脱敏案例归档|话术与知识更新',
- '款号与版型关联|工艺单与尺码表版本核对|样衣变更影响清单',
- '物料齐套检查|产线负荷与进度核对|重算急单影响|分批交付与外协模拟|按批次记录产量',
- '首检、巡检与终检|缺陷批次复查|异常件隔离|返修复检与放行|品控改进单',
- '年度预算核对|季度商品计划|月度经营偏差分析|跟踪单款贡献|复盘责任分配'
 ]
 const pad=n=>String(n).padStart(2,'0')
 const half=departments.length/2
@@ -146,86 +125,7 @@ section.addEventListener('cycle',()=>{
  },910)
 })
 
-// One full-text catalog, shared by the chapter search and individual department links.
-const dialog=$('#searchCase'),dept=$('#department'),query=$('#query'),cases=$('#cases')
-const count=document.createElement('output')
-count.className='auCount'
-cases.before(count)
-departments.forEach(([name])=>dept.add(new Option(name,name)))
-// Direct links take precedence when the query picks a more specific task.
-const tools={
- '批量退款条件核验与审批':['settle','退款核算'],
- '退款原因归类':[5,'评价分析'],
- '促销与优惠券配置':[10,'价格复核'],
- '标题热搜词优化':[9,'标题优化'],
- '活动改价核对':[10,'价格复核'],
- '店铺与分销渠道价格巡查':[10,'价格复核'],
- '真实商品评价分析':[5,'评价分析'],
- '品控改进单':['trace','批次追溯'],
- '缺陷批次复查':['trace','批次追溯'],
- '产能看板更新':['schedule','排程模拟'],
- '季度商品计划':['planning','商品企划'],
- '商品报表更新':[8,'销售报表'],
- '直播手卡生成':['live','直播手卡'],
- '主播话术优化':['live','直播手卡'],
- '小红书笔记草稿':['note','种草笔记'],
- '商品卖点提炼':['detail','详情草稿'],
- '营销文案生成':[3,'文案编辑'],
- '短视频脚本与导购视频':['film','分镜预演'],
- '平面素材批量生成':[6,'商品图'],
- '导购模特图':[6,'商品图'],
- '日报统计与异常提示':[8,'日报核对'],
- '授权竞品数据提取':[12,'尺码对照'],
- '页面宣传用语检查':[11,'用语检查'],
- '商品描述一致性检查':['inspectCopy','核对草稿'],
- '主图颜色偏差提醒':['reviewColor','色差反馈'],
- '畅销款库存预警':['stock','库存预警'],
- '追单与翻单尺码拆分':['stock','追单测算'],
- '读取订单与判断状态':[2,'售后工单'],
- '退款订单拦截申请与回查':['refundTransit','在途工单'],
- '洗护说明与退换条款检索':['qaCare','商品问答'],
- '自助工单处理与转人工':[4,'客服会话'],
- '岗位模拟培训':['train','实训任务'],
- '文档提取':[7,'文档解析'],
- '工艺单与尺码表版本核对':[7,'文档解析'],
- '产线负荷与进度核对':['schedule','排程模拟'],
- '重算急单影响':['schedule','排程模拟'],
- '分批交付与外协模拟':['schedule','产能'],
- '返修复检与放行':['quality','生产质检'],
- '月度经营偏差分析':['cockpit','经营复盘'],
- '跟踪单款贡献':['profit','单件贡献']
-}
-function filter(){
- const term=query.value.trim().toLowerCase()
- const rows=[]
- departments.forEach(([name,aliases],i)=>{
-  if(dept.value&&name!==dept.value)return
-  const [sample,,method,,,title]=examples[i]
-  const items=tasks[i].split('|')
-  const matching=items.filter(item=>item.toLowerCase().includes(term))
-  if(!matching.length&&!(name+aliases+sample+method+title).toLowerCase().includes(term))return
-  const visible=matching.length?matching:items
-  const action=term&&matching.map(t=>tools[t]).find(Boolean)
-  const [target,label]=action||[examples[i][4],title]
-  rows.push(`<div class="auResult"><div><strong>${name}</strong><button data-demo="${target}">${action?'':'岗位示例 · '}${label} ↗</button></div>
-    <ul>${visible.map(t=>'<li>'+(tools[t]?'<button data-demo="'+tools[t][0]+'" title="'+tools[t][1]+'">'+t+' ↗</button>':t)+'</li>').join('')}</ul></div>`)
- })
- count.textContent=(term?'匹配 ':'共 ')+rows.length+' 个部门'
- cases.innerHTML=rows.join('')||'<p>暂无匹配任务。请切换部门或更换关键词。</p>'
- cases.scrollTop=0
-}
-function search(name){
- dept.value=name
- query.value=''
- filter()
- dialog.showModal()
-}
-dialog.setAttribute('aria-label','查找自动化任务')
-query.type='search'
-query.oninput=filter
-dept.onchange=filter
-dialog.addEventListener('click',e=>{if(e.target.closest('[data-demo]'))dialog.close()})
-$('#finder').onclick=e=>{e.preventDefault();search('')}
-footer.querySelector('.deptMore').onclick=()=>search(departments[current][0])
-$('#exitSearch').onclick=()=>dialog.close()
+const tasksIndex=createTaskIndex(examples)
+footer.querySelector('.deptMore').onclick=()=>tasksIndex.search(departments[current][0])
+return tasksIndex
 })()

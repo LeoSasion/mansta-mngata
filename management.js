@@ -151,7 +151,7 @@
  const planPanel=mount('planning','秋冬商品企划','第一批，做多少？',`
  <div class="planStrip">${stages.map(([n,t],i)=>`<button><small>0${i+1}　${n}</small>${t}</button>`).join('')}</div>
  <div class="planSheet">
-  <div class="planVisual"><i class="crop tile0" aria-hidden="true"></i><i class="crop tile1" aria-hidden="true"></i><div><b>AW</b><span>云纹外套<br>立领　/　提花　/　盘扣</span></div></div>
+  <div class="planVisual"><i class="crop tile0" aria-hidden="true"></i><i class="crop tile1" aria-hidden="true"></i><div><b>AW</b><span>云纹外套<br>立领　/　刺绣　/　盘扣</span></div></div>
   <div class="planMain">
    <div class="planFacts"><div>品类<b>中式外套</b></div><div>吊牌价<b id="planPrice"></b></div><div>首单数量<b>240 件</b></div></div>
    <div class="planChart"><div class="planPrimary"><div class="planLegend">云白 · 首单尺码配比<div>${seasons.map(n=>'<button>'+n+'</button>').join('')}</div></div>
@@ -326,12 +326,12 @@
  })
  function cockpit(){
   earnings()
-  const {gap,approved,summary}=priceReview()
-  const awaiting=gap>=0&&!approved
+  const {gap,approved,summary,exception}=priceReview()
+  const awaiting=!!exception||gap>=0&&!approved
   const items=[
    ['排程','schedule',s.day<=4?'原单可如期齐货':(s.strategy==='分批'?'分批交付，尾批':'原单延期 ')+(s.day-4)+' 天','计划 · D4',s.day<=4],
    ['质检','quality',s.hold?s.hold+' 件隔离待处理':'首单全部放行','品质 · 入库前',!s.hold],
-   ['活动','profit',gap<0?'到手价'+summary:summary,awaiting?'财务 · 价格复核':'运营 · 开售前',approved],
+   ['活动','profit',gap<0&&!exception?'到手价'+summary:summary,awaiting?'财务 · 价格复核':'运营 · 开售前',approved],
    ['追单','stock',s.shortages?s.shortages+' 个规格有缺货风险':'交期内库存充足','商品 · 本周',!s.shortages],
    ['售后','trace',s.fixed?'已复核整改效果':'批次 03 袖口偏紧','版房 · 下批前',s.fixed]
   ]
@@ -350,8 +350,8 @@
     link.innerHTML='<small>'+n+'</small><strong></strong><span></span><b>↗</b>'
    }
    const review=id==='profit'&&awaiting
-   link.href=review?'#examples':'#'+id
-   if(review)link.dataset.demo='10'
+   link.href=review?(exception?'#sop':'#examples'):'#'+id
+   if(review)link.dataset.demo=exception?'1':'10'
    else delete link.dataset.demo
    link.classList.toggle('settled',pass)
    link.querySelector('strong').textContent=v
@@ -451,11 +451,11 @@
    [5,'成衣报工','巡检记录','quality','车间按件报工，盘扣偏位件需标记并留存返修记录。','quality'],
    [6,'品质放行','隔离登记','quality',()=>s.hold?'隔离 '+s.hold+' 件，交缝制组返修，复检通过再放行。':'复检完成，本批全部放行。','quality',()=>s.hold],
    [7,'成品入库','合格凭证','quality',()=>s.qty-s.hold+' 件取得放行凭证，仓库按批次入库。','quality']]],
-  ['渠道盈利',()=>priceReview().status,()=>charge()<s.floor,[
+  ['渠道盈利',()=>priceReview().status,()=>!!priceReview().exception||charge()<s.floor,[
    [8,'主图交付','样衣核对',0,'主图细节与封样一致后，交运营核定活动素材。',6],
    [9,'叠加优惠','改价记录',1,()=> '标价 '+yuan(s.price)+'，优惠 '+yuan(s.discount)+'，到手价 '+yuan(charge())+'。','profit'],
    [10,'底价复核','价格试算',10,()=>priceReview().summary+(charge()<s.floor?'，退回渠道运营调整。':'。'),10,()=>charge()<s.floor],
-   [9,'活动报批','优惠修订',1,()=>batch.discountOK?'负责人已完成模拟审批。':charge()<s.floor?'调整优惠后重新送审，审批前不发布。':'核对当前价格并送交负责人审批。','swim',()=>!batch.discountOK],
+   [9,'活动报批','优惠修订',1,()=>priceReview().exception?'当前'+priceReview().exception+'，先核对原单。':batch.discountOK?'负责人已完成模拟审批。':charge()<s.floor?'调整优惠后重新送审，审批前不发布。':'核对当前价格并送交负责人审批。','swim',()=>!priceReview().approved],
    [7,'可售同步','放行记录','quality',()=> '首单已放行 '+(s.qty-s.hold)+' 件，核对占用库存后再承诺活动量。','stock'],
    [10,'单件贡献','物流费用','profit',()=> '扣除推广费 '+yuan(s.ad)+' 等变动成本后贡献 '+yuan(margin())+'，未扣固定费用和税费。','profit',()=>margin()<0],
    [0,'投放决策','贡献目标','cockpit',()=>charge()<s.floor?'先调整优惠，再按贡献与可售库存确定投放预算。':'对照目标贡献和缺码风险，决定投放与追单规模。','cockpit']]],

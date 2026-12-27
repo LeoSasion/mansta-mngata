@@ -149,7 +149,7 @@ function renderStep(){
  revealSample('#sTitle','translateY(8px)')
  if(!sample)revealSample('#sOutput','translateX(-8px)')
  $('#handoff').textContent=checks[proc].every(Boolean)?'重新演练 ↻':step>checks[proc].indexOf(false)?'返回待办步骤 ←':done?'下一步 →':step===3?'完成演练 ✓':'确认并交接 →'
- $('#sDetails').onclick=()=>popup('<h2>'+task+'</h2><p>'+role+' · '+desc+'</p><p>交付物　'+out+'</p><p>'+procedures[proc][5]+'</p><button class="cta" id="related">进入'+(proc===1?'价格工作流':'工作台')+' ↗</button>')
+ $('#sDetails').onclick=()=>SopRecord.details(role,desc,out)
  $$('#steps button').forEach((button,i)=>{
   button.textContent=(checks[proc][i]?'✓ ':'0'+(i+1)+' ')+timeline[proc][i]
  })

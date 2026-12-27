@@ -269,3 +269,55 @@
  @keyframes txScan{0%{background-position:0 85%}92%,100%{background-position:0 15%}}
  @keyframes txInspect{0%{background-position:100% 0}96%,100%{background-position:0 0}}
 }
+
+/* SKU rows use a shared scale. The unfilled segment shows purchase constraints. */
+.allocationDesk{--lot-line:#a4d7ff33}
+.allocationDesk .labHeading{padding-block:1.1em}
+.lotScope{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:1em var(--unit);border-bottom:1px solid var(--lot-line);background:#11253a}
+.lotScope div{display:grid;gap:.22em}
+.lotScope span,.lotHead{color:var(--mist);font-size:.92em}
+.lotScope b{font-size:1.34em}
+.lotScope div:nth-child(2) b,.lotRow b{color:var(--lime)}
+.lotGap{color:var(--alert)}
+.orderBook{padding:.25em var(--unit) 0}
+.lotRow{display:grid;grid-template-columns:1.45fr .7fr .7fr .7fr .9fr 2.7fr .75fr 1.05fr;gap:.6em;align-items:center;width:100%;text-align:right;min-height:clamp(36px,4.65svh,52px);padding:.35em .72em}
+.lotRow>:first-child{text-align:left;white-space:nowrap}
+.lotRow>:nth-child(6){text-align:center}
+.allocationDesk button.lotRow{border-top:1px solid #72a6c623;transition:background .25s}
+.allocationDesk button.lotRow[aria-pressed=true]{background:#294157;box-shadow:inset 2px 0 var(--lime)}
+.lotAxis{height:6px;background:#253b4d}
+.lotAxis i{display:block;height:100%;background:#7094ae}
+.lotAxis i i{background:#ddea61}
+.lotRow[aria-pressed=true] .lotAxis i i{background:var(--lime);box-shadow:0 0 12px #e9ff4266}
+.lotSwatch{display:inline-block;vertical-align:middle;border-radius:50%;width:.9em;height:.9em;background:#fff9ef;margin-right:.55em;border:1px solid #c4d8e7}
+.lotSwatch.color1{background:#183550}
+.lotDetail{padding:1.1em var(--unit);border-block:1px solid var(--lot-line);background:#081624;margin-top:.45em}
+.lotDetail>div{display:flex;flex-wrap:wrap;gap:.35em 1em;align-items:baseline;margin-bottom:.48em}
+.lotDetail strong{color:var(--lime);font-size:1.08em}
+.lotDetail p{font-size:max(.94em,13px);line-height:1.68;color:#c3daeb;margin:0}
+.lotFoot{display:flex;justify-content:space-between;align-items:center;gap:1em;padding:1em var(--unit)}
+@media(max-width:800px){
+ .allocationDesk .lotRow{min-height:42px}
+ .lotScope b{font-size:1.12em}
+}
+@media(max-width:640px){
+ .allocationDesk{--unit:clamp(12px,4vw,21px)}
+ .lotScope{grid-template-columns:1fr 1fr;gap:.75em 1em}
+ .lotScope div{display:flex;flex-wrap:wrap;gap:.35em .65em;align-items:baseline}
+ .lotRow{grid-template-columns:5em 2.2em 1fr 2.2em 4.5em;gap:.35em;padding-inline:.42em;font-size:13px}
+ .lotRow>:is(:nth-child(2),:nth-child(3),:nth-child(4)){display:none}
+ .lotSwatch{margin-right:.4em;width:.72em;height:.72em}
+ .lotHead>:nth-child(6){font-size:0}
+ .lotHead>:nth-child(6):after{content:"分配";font-size:13px}
+ .lotFoot{gap:.5em}
+ .allocationDesk .cta{padding-inline:.85em}
+}
+
+@media(min-width:801px) and (max-height:810px){
+ .allocationDesk .lotRow{min-height:32px;padding-block:.22em}
+ .allocationDesk .lotDetail,.allocationDesk .lotScope,.allocationDesk .lotFoot{padding-block:.72em}
+}
+@media(max-width:800px){
+ .allocationDesk .labHeading{position:sticky;top:0;z-index:2;background-color:#0c1a29}
+ .allocationDesk .lotRow{scroll-margin-top:100px}
+}

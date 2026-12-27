@@ -28,7 +28,6 @@ for key,t in [('workflows','### 六个工作流'),('tasks','### AI 工作台'),(
  rows=table(t)
  assert len(rows)==dict(tasks=5,workflows=6,departments=18)[key]
  data+='const '+key+'='+json.dumps(rows,ensure_ascii=False)+'\n'
-data+="document.querySelector('#department').value='店铺运营'\n"
 Path('practice-data.js').write_text(data,encoding='utf8')
 courses='<div class="library">'+library('一日通识课','### 一日通识课','### 23 门岗位进阶课')+library('三项实训 · 改款、视觉制作与客服','### 实训一','## 附录 B')+'</div>'
 more='<div class="library light">'+library('一款外套的跨部门交接清单','| 环节 | 团队','## 二、')+library('合作交付物、团队与项目记录','| 企业需求','## 三、')+library('试点验收 · 成本、速度和质量','**先选一项任务','## 四、')+library('系统接入、权限和执行回查','以下是建议的实施架构','## 五、')+library('商品图、详情页与短视频审核','### 商品图怎样','## 附录 A')+library('技术选型参考','以下为 2026',None)+'</div>'

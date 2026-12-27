@@ -152,6 +152,7 @@ function pricePanel(price,discount,floor,net){
   <div class="reviewLinks"><button class="opJump" data-demo="1">改价 SOP ↗</button><a class="opJump" href="#profit">单件贡献 ↗</a></div>
   <small>模拟数据 · 不写入店铺</small>`
  $('#reviewRoute').onclick=()=>{
+  if(priceReview().exception)return goSop(1)
   if(wrong){
    const inputs=$$('#prices input')
    if(!canAlign){inputs[0].focus();inputs[0].select();return}
@@ -235,13 +236,6 @@ animateRoute($("#edges"))
 setCase(2)
 new ResizeObserver(redrawLines).observe($('#board'))
 function goSop(i){$('#procedure').selectedIndex=i;$('#procedure').onchange({target:$('#procedure')});jump('sop',{task:true})}
-dialog.addEventListener('click',e=>{
- if(e.target.id==='related'){
- dialog.close()
- if(proc===1){setCase(2);jump('examples')}else{openTool(proc===0?3:1);jump('bench',{task:proc===0})}
- }
-})
-
 const specificTools={
  qaAddress:[1,4,'改址咨询'],qaCare:[1,0,'洗标问答'],qaFabric:[1,5,'成分问答'],qaSize:[1,1,'尺码问答'],qaOffer:[1,3,'优惠问答'],qaReturn:[1,6,'售后问答'],qaWater:[1,2,'防水问答'],
  film:[5,0,'分镜预演'],live:[0,2,'直播手卡'],note:[0,1,'种草笔记'],detail:[0,0,'制作详情'],reviewColor:[2,2,'核对色差'],reviewCuff:[2,0,'袖口反馈']
@@ -249,7 +243,7 @@ const specificTools={
 function openSpecial(i){
  const [id,mode]=specificTools[i]
  if(id===0)Studio.draft.channel=mode
- if(id===1){Studio.chat.index=mode;Studio.chat.custom='';Studio.chat.pending=''}
+ if(id===1){Studio.chat.index=mode;Studio.chat.custom=''}
  if(id===2){
   const nums=Studio.topics[mode][1]
   Studio.reviews.topic=mode;Studio.reviews.lot=nums.indexOf(Math.max(...nums))

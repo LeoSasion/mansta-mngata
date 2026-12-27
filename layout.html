@@ -15,7 +15,7 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:clamp(28px,4vw,
 @media(max-width:800px){.panel>div{left:66%;transform:translate(-66%,-50%)}.photo.panel{height:70vw}.chapter .frame.visible:first-child>div{left:80%;transform:translate(-80%,-50%)}}
 @media(max-width:800px){.frame:nth-child(4)>div{left:54%;transform:translate(-54%,-50%)}} </style><link rel="stylesheet" href="practice.css">
 <link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="demo.css"><link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="swim.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="signals.css"><link rel="stylesheet" href="showcase.css"><link rel="stylesheet" href="operations.css"><link rel="stylesheet" href="mill.css"><link rel="stylesheet" href="quality.css"><link rel="stylesheet" href="trade.css"><link rel="stylesheet" href="automation.css">
-<link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="sop-record.css"><link rel="stylesheet" href="labs.css">
+<link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="sop-record.css"><link rel="stylesheet" href="labs.css"><link rel="stylesheet" href="task-index.css">
 <header>
  <a class="logo" href="#home"><b>曼斯塔</b> <span>x</span> MNGATA</a>
  <nav aria-label="业务导航"></nav>
@@ -47,7 +47,20 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:clamp(28px,4vw,
 </section>
 <section class="op" id="overview"></section><section class="op" id="planning"></section><section class="op" id="cost"></section><section class="op" id="schedule"></section><section class="op" id="quality"></section><section class="op" id="profit"></section><section class="op" id="stock"></section><section class="op" id="trace"></section><section class="op" id="cockpit"></section><section class="op" id="handoffs"></section><section class="op" id="systems"></section><!--swim--><!--demo--><span id="solutions"></span><section id="auto" aria-label="业务结构图集">
 <div id="mapBody"></div>
-<a href="#departments" id="finder">检索任务 ↗</a></section><dialog id="searchCase"><button id="exitSearch" aria-label="关闭">×</button><div class="dept" id="departments" style="scroll-margin-top:100px"><h3>按部门查找自动化场景</h3><select aria-label="部门" id="department"><option value="">全部部门</option><option disabled>────────</option></select><input type="search" id="query" aria-label="任务关键词" placeholder="搜索任务，如库存、退款"><div id="cases" aria-live="polite"></div></div></dialog></main>
+<a href="#departments" id="finder">检索任务 ↗</a></section>
+<dialog id="searchCase" aria-labelledby="caseTitle">
+ <button id="exitSearch" aria-label="关闭任务库">×</button>
+ <div id="departments">
+  <div class="caseFilters">
+   <h3 id="caseTitle" tabindex="-1">岗位任务库</h3>
+   <div class="caseFields"><select aria-label="部门" id="department"><option value="">全部部门</option></select>
+    <input type="search" id="query" aria-label="按任务、物料或单号搜索" placeholder="搜索任务或单号"></div>
+   <output id="caseCount"></output>
+  </div>
+  <div id="cases"></div>
+ </div>
+ <div id="caseView"></div>
+</dialog></main>
 <footer id="contact">
  <svg class="frogKnot" viewBox="0 0 240 60" fill="none" aria-hidden="true">
   <g id="cord">
@@ -64,4 +77,4 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:clamp(28px,4vw,
  </div>
 </footer>
 <dialog><button id="close" aria-label="关闭">×</button><div id="content"></div></dialog>
-<div hidden><img id="asset-rooms" src="rooms.png"><img id="asset-sheet" src="sheet.png"><img id="asset-model" src="model.png"><img id="asset-studio" src="studio.png"></div><script src="light.js"></script><script src="app.js"></script><script src="practice-data.js"></script><script src="practice.js"></script><script src="demo.js"></script><script src="studio.js"></script><script src="workflow-cases.js"></script><script src="flow-demo.js"></script><script src="atlas.js"></script><script src="swim.js"></script><script src="motion.js"></script><script src="signals.js"></script><script src="journey.js"></script><script src="operations.js"></script><script src="sop-record.js"></script><script src="mill.js"></script><script src="quality.js"></script><script src="trade.js"></script><script src="management.js"></script><script src="showcase.js"></script><script src="automation.js"></script><script src="practice-lab.js"></script><script src="refund.js"></script><script src="sample-room.js"></script><script src="playback.js"></script></html>
+<div hidden><img id="asset-rooms" src="rooms.png"><img id="asset-sheet" src="sheet.png"><img id="asset-model" src="model.png"><img id="asset-studio" src="studio.png"></div><script src="light.js"></script><script src="app.js"></script><script src="practice-data.js"></script><script src="practice.js"></script><script src="demo.js"></script><script src="studio.js"></script><script src="workflow-cases.js"></script><script src="flow-demo.js"></script><script src="atlas.js"></script><script src="swim.js"></script><script src="motion.js"></script><script src="signals.js"></script><script src="journey.js"></script><script src="operations.js"></script><script src="sop-record.js"></script><script src="mill.js"></script><script src="quality.js"></script><script src="trade.js"></script><script src="management.js"></script><script src="showcase.js"></script><script src="case-library.js"></script><script src="task-index.js"></script><script src="automation.js"></script><script src="practice-lab.js"></script><script src="refund.js"></script><script src="sample-room.js"></script><script src="playback.js"></script></html>

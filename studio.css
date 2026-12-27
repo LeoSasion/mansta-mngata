@@ -118,7 +118,17 @@
 #otherTool .care svg{height:46%;width:50%;stroke-width:1.1}
 .evidencePhoto.care:after{content:"仅限手洗";position:absolute;bottom:9%;font-weight:bold;font-size:.83em;letter-spacing:.16em}
 .evidencePhoto.tile1{background-position:right 17%}
-.roomProof{background:url(stage.png) center/cover}
+#otherTool .chatSlip,#otherTool .missingProof{background:linear-gradient(140deg,#21384f,#091521);border:1px solid #88b9dc4a;display:grid;align-content:center;gap:.64em;padding:0 1.15em;font-size:clamp(13px,1vw,17px)}
+.chatSlip strong{font-weight:500;color:#c7e7ff;letter-spacing:.05em;border-bottom:1px solid #b5dfff38;padding-bottom:.6em}
+.chatSlip>div{display:flex;align-items:center;justify-content:space-between;gap:.5em;color:#b3cfe6;white-space:nowrap}
+.chatSlip em{font-style:normal;font-family:Consolas,"Microsoft YaHei",monospace;font-weight:bold;color:white}
+#otherTool .missingProof{justify-items:center;color:#bad7ed}
+#otherTool .missingProof svg{width:2.7em;height:2.7em;stroke-width:1.2}
+.evidencePhoto.sleeve>div{position:absolute;bottom:10px;left:8%;padding:.4em .65em;background:#07192adb;color:white;font:13px Consolas,monospace;border-radius:4px}
+@media(max-height:660px) and (min-width:801px){
+ #otherTool .chatSlip{gap:.24em;min-height:122px}
+}
+
 .chatProofBody p{margin-bottom:0}
 
 /* Reviews are normalized to the same number of delivered garments. */
@@ -337,4 +347,11 @@
  .copyVisual .copyBody.longTitle h2{font-size:clamp(16px,4.4vw,28px)}
  .copyVisual .copyBody.longTitle p{font-size:13px}
  #otherTool input:not([type=checkbox],[type=range]){font-size:16px}
+}
+
+@media(max-width:800px){
+ #otherTool .chatSlip{width:47%;height:auto;min-height:110px;gap:.35em;padding:.7em}
+ #otherTool .chatSlip>div{flex-wrap:wrap;gap:0 .25em}
+ #otherTool .chatSlip strong{letter-spacing:0;padding-bottom:.4em}
+ .chatProofBody>b{overflow-wrap:anywhere}
 }
