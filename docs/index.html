@@ -2060,6 +2060,13 @@ dialog:has(.library){padding:42px 20px}
  .allocationDesk .cta{padding-inline:.85em}
 }
 
+/* A wide but short viewport must still expose the complete allocation and export. */
+@media(min-width:801px){
+ dialog:has(.allocationDesk){max-height:94svh;scroll-padding-bottom:76px}
+ .exerciseDesk.allocationDesk{font-size:clamp(14px,min(1.06vw,1.72svh),18px)}
+ .exerciseDesk.allocationDesk .labHeading h2{font-size:clamp(24px,min(2.1vw,3.6svh),35px)}
+ .allocationDesk .lotFoot{position:sticky;bottom:0;background:#0c1a29}
+}
 @media(min-width:801px) and (max-height:810px){
  .allocationDesk .lotRow{min-height:32px;padding-block:.22em}
  .allocationDesk .lotDetail,.allocationDesk .lotScope,.allocationDesk .lotFoot{padding-block:.72em}
@@ -3590,7 +3597,7 @@ dialog:has(#previews){width:min(720px,94vw)}
 .caseRule span{font-size:.9em;color:var(--muted);flex:none}
 .caseRule strong{font-weight:500}
 .caseCircuit{
- position:relative;flex:1;min-height:clamp(180px,28svh,250px);margin-block:.85em;
+ position:relative;flex:1;min-height:clamp(180px,28svh,240px);margin-block:.85em;
  background:radial-gradient(circle at center,#1f486338,transparent 70%),radial-gradient(#98d0f220 .85px,transparent 1.05px) center / 19px 19px
 }
 .caseWiring{position:absolute;inset:0;width:100%;height:100%;--beam:var(--signal);--base:#5881a1}
@@ -5735,7 +5742,7 @@ const diagrams={
  '服务话术@?话术与知识更新|制作海报@?海报|商品介绍@3|试穿示意图@6',
  '个性化推荐@?售前推荐|情绪识别与转人工@?自助工单处理与转人工|面料说明@qaFabric|尺码建议@qaSize',
  '优惠试算@10|商品比较@12|方言与外语翻译@?多语客服术语核对|付款与分期说明@?付款选项核对',
- '地址校验@qaAddress|天气预警@?未来 15 天天气趋势（按可用预报标注更新时间）|签收提醒@?签收关怀与频次控制|洗护建议@qaCare',
+ '地址校验@qaAddress|天气提醒@?未来 15 日天气趋势|签收提醒@?签收关怀与频次控制|洗护建议@qaCare',
  '退货图片核验@refundReceived|投诉分流@?投诉数据归类|退款送审@settle|退换处理@scene26',
  '衣橱搭配建议@?按穿着场景搭配|专属优惠草稿@?经授权推送优惠与活动|关怀时机@?社群触达与频次检查|授权偏好分析@?授权客群分析与定位'
  ],[['support','服务管理工具']]],
@@ -8277,7 +8284,7 @@ const caseLibrary=[
 追单与翻单尺码拆分|补货建议 · 采购批次|追单 18 件|追单 15 件|每码起订 12 件，其后 6 件一包|按三包形成建议，核对产能和预算。|向上取整为 18 件，预算不足则回交商品。
 备货与定价建议|定价表 · 单件测算|贡献 ¥123|贡献为负|同时核对成本和断码风险|保留定价建议，优先补缺口大的规格。|先回算商家优惠与投放费，暂缓追单。
 每周推广品类提醒|排期表 · 下周主推|主推码有货|主推码短缺|核对主推日可售量与到货日|按库存覆盖天数推荐上新时段。|改用有货规格或调整排期，提醒运营。
-未来 15 天天气趋势（按可用预报标注更新时间）|区域天气 · 模拟预报|当日已更新|仅有旧预报|核对区域、更新时间和预报时段|只展示有效日期的温度变化，辅助安排波段。|标明缺失日期，不外推其余天数或触发采购。
+未来 15 日天气趋势|区域天气 · 模拟预报|当日已更新|仅有旧预报|标明可用预报的更新时间、地区及有效时段|标记降温日期，提醒物流和商品团队核对排期。|标明缺失日期，不据此承诺到货时间或触发采购。
 跨仓调拨预审|云白 M · 调入 12 件|来源仓可用 21 件|仅可用 13 件|调出后来源仓至少保留 6 件|调出后剩 9 件，核对运输时间再申请。|最多可调 7 件，缺口 5 件需另找货源。`,
  // 数据分析
  `日报统计与异常提示|首单日报 · 订单 210 件|渠道报 210 件|渠道报 211 件|对账后才能生成日报|件数一致，分别汇总成交额和单件贡献。|多报 1 件，先检查重复同步的明细行。

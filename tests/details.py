@@ -67,6 +67,7 @@ def catalog(browser, entry, width, height):
             })
             const a=$('.samplePaths button').getBoundingClientRect()
             const z=$('.samplePaths button+button').getBoundingClientRect()
+            if(innerWidth>800&&innerHeight>=720&&$('.caseFile').getBoundingClientRect().bottom>$('#caseView').getBoundingClientRect().bottom)bad.push('footer '+row[0])
             if(a.bottom>=z.top||$('#caseView').scrollWidth>$('#caseView').clientWidth+1)bad.push('layout '+row[0])
         })
         return bad
@@ -135,6 +136,9 @@ def allocations(browser, entry, width, height):
         p.click('#txLogic')
         assert p.locator('button.lotRow').count()==8
         assert p.locator('dialog[open]').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        if width>800 and height>=720:
+            assert p.locator('#exportOrders').evaluate('''e=>
+              e.getBoundingClientRect().bottom+6<=e.closest("dialog").getBoundingClientRect().bottom''')
         p.click('button.lotRow:nth-of-type(3)')
         assert '云白 L' in p.inner_text('.lotDetail')
         data = list(csv.DictReader(StringIO(download(p,'#exportOrders','.csv'))))
@@ -236,6 +240,7 @@ if __name__ == '__main__':
         for entry,w,h in [(offline,1440,900),((ROOT/'docs/index.html').as_uri(),360,740)]:
             catalog(browser,entry,w,h)
             allocations(browser,entry,w,h)
+        allocations(browser,(ROOT/'docs/index.html').as_uri(),1920,900)
         records(browser,offline)
         prices(browser,offline)
         browser.close()
