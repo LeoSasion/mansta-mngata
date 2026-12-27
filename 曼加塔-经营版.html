@@ -225,22 +225,28 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 #apps button[aria-pressed=true]{border-color:#f4ff4b44;background:linear-gradient(108deg,#f5ff6619,#f5ff6609);color:var(--lime)}
 #apps svg{width:2em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 #photoDesk{display:grid;grid-template-rows:minmax(0,1fr) 19%;min-width:0}
-.imageSpace{--cut:43%;position:relative;overflow:hidden;isolation:isolate}
-#view,#view canvas,#wipe{position:absolute;inset:0;width:100%;height:100%}
+.imageSpace{--cut:0%;position:relative;overflow:hidden;isolation:isolate;container-type:size;background:#071320}
+#view{
+ position:absolute;inset:0;margin:auto;--ratio:.75;width:calc(100cqh * var(--ratio));height:100%;
+ pointer-events:none;opacity:0;transition:opacity .14s;
+ border:1px solid #e7f7ffd9;box-shadow:0 0 0 100vmax #030e1b8f
+}
+.imageSpace.framing #view{opacity:1}
+.imageSpace canvas,#wipe{position:absolute;inset:0;width:100%;height:100%}
 #finish{clip-path:inset(0 0 0 var(--cut))}
-#handle{position:absolute;left:var(--cut);height:100%;width:2px;background:white}
-#bench #handle{box-shadow:0 0 9px #16304880}
-#handle i{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:white;color:black;width:2em;aspect-ratio:1;font:normal 22px Arial;border-radius:50%;box-shadow:0 1px 9px #0005}
+#handle{position:absolute;inset:0;pointer-events:none;z-index:1}
+#handle::before{content:'';position:absolute;left:calc(var(--cut) - 2px);height:100%;width:2px;background:white}
+#handle i{position:absolute;left:clamp(28px,var(--cut),100% - 28px);top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:white;color:black;width:2em;aspect-ratio:1;font:normal 22px Arial;border-radius:50%;box-shadow:0 1px 9px #0005}
 #wipe{opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
 .imageSpace:has(#wipe:focus-visible) #handle i{outline:3px solid #0787cb}
 .imageSpace>span,#zoom{position:absolute;background:#091522bb;backdrop-filter:blur(10px);padding:.4em .7em;border:1px solid #dfedff3b;border-radius:var(--radius-sm,6px);font-size:max(12px,.91em)}
 .imageSpace>span:before{content:'';display:inline-block;width:6px;height:6px;margin:0 .55em .12em 0;border-radius:50%;background:#d4e5f5}
 .imageSpace>span+span:before{background:var(--lime)}
-.imageSpace>span{left:2%;top:3%}.imageSpace>span+span{left:auto;right:2%}
+.imageSpace>span{left:2%;top:3%;pointer-events:none}.imageSpace>span+span{left:auto;right:2%}
 #zoom{right:2%;bottom:3%;padding:0}#zoom button{width:38px;height:38px}
 #film,#locations,#ratios{display:flex;gap:1vw;justify-content:center}
 #film{padding:1.6vh 3vw;background:linear-gradient(#141f2a,#0d151f);border-top:1px solid var(--edge)}
-#film button{width:18%;position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;font-size:max(12px,.86em);color:var(--muted)}
+#film button{width:min(30%,220px);position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;font-size:max(12px,.86em);color:var(--muted)}
 #film button span{min-height:0}
 #film button[aria-pressed=true]{color:var(--lime)}
 #film button span,#locations span{display:block;width:100%;height:100%;border-radius:var(--radius,10px);border:2px solid transparent;transition:border-color .4s,box-shadow .4s}
@@ -259,6 +265,10 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 #locations{gap:7px}#locations button{font-size:max(12px,.8em);width:33%;line-height:1.9}
 #locations span{height:clamp(45px,7.5vh,120px);background:var(--photo-rooms) center top/cover;background-size:100% 300%}
 #locations .loc1{background-position:center center}#locations .loc2{background-position:center bottom}
+#film .tile2{background-position:0 71%}
+#film .tile3{background-position:100% 81%}
+.frameSettings>div:first-child{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.8em}
+#frameSize{font-size:max(12px,.9em);color:var(--muted);font-variant-numeric:tabular-nums}
 #ratios{border:1px solid var(--edge);background:#070f17;border-radius:var(--radius,10px);padding:3px;gap:2px}
 #ratios button{flex:1;padding:.46em 0;border-radius:var(--radius-sm,6px);transition:background-color .3s,color .3s}#ratios button[aria-pressed=true]{background:var(--lime);color:black}
 #review{display:flex;justify-content:space-between;gap:.45em}
@@ -267,7 +277,9 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 #review input{margin:0;width:1.05em;height:1.05em;cursor:pointer}
 #inspector small,#result small{color:#b0c0ce;font-size:13px}
 #previews{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#previews canvas{display:block;width:100%;margin-bottom:6px;border-radius:var(--radius,10px)}
+#previews button{padding:5px 5px 8px;border:1px solid transparent;border-radius:var(--radius,10px);font-variant-numeric:tabular-nums}
+#previews button:is(:hover,:focus-visible){border-color:var(--ice);background:#b1dbff10}
+#previews canvas{display:block;width:100%;max-height:25svh;object-fit:contain;margin-bottom:6px}
 #otherTool{grid-column:2/-1;background:linear-gradient(90deg,#08111c 10%,transparent),var(--photo-studio) center/cover;display:flex;align-items:center;padding:5vw}
 #otherTool>div{width:min(94%,34em)}#otherTool h2{margin:2.2vh 0}#otherTool p{line-height:1.7;margin:1.3em 0}
 #sampleResult{min-height:11em;margin-top:1.8em;padding:1.2em 1.5em}
@@ -335,7 +347,6 @@ dialog:has(.library){width:min(94vw,1040px);padding:4vw}dialog .library{padding:
 #bench .tools strong,#examples .tools strong{white-space:nowrap}
 #sTitle{font-size:clamp(24px,3.05vw,72px)}
 #sDetails{font-size:.95em}
-#view{pointer-events:none}
 @media(min-width:801px){
  .sLeft{font-size:min(1em,2.5cqh)}
  #sCount{font-size:clamp(42px,min(4.4vw,7.8cqh),92px)}
@@ -408,14 +419,17 @@ dialog:has(.library){width:min(94vw,1040px);padding:4vw}dialog .library{padding:
 #apps button{font-size:12px;padding:8px 0;gap:4px}
 
 #apps svg{width:21px}
-#photoDesk{height:55svh;min-height:382px;grid-template-rows:1fr 81px}
+#photoDesk{height:min(55svh,100vw + 81px);min-height:min(382px,100vw + 81px);grid-template-rows:1fr 81px}
 #film{padding:8px 2vw}
 #inspector,#result{padding:20px 5vw;overflow:visible}
 #inspector{gap:9px}
 #inspector label{padding:5px 0}
 #review{gap:8px}
 #review label{padding:.7em 0}
+.frameSettings{order:-1}
+.frameSettings>div:first-child{margin-bottom:6px}
 #ratios button{min-height:40px}
+#inspector h3{margin-top:.8em}
 #otherTool{min-height:530px}#otherTool>div{width:100%}
 #board{height:490px;flex:none}
 #nodes button{width:39%;min-height:65px;font-size:14px}
@@ -561,7 +575,7 @@ dialog:has(.library){padding:42px 20px}
 #nodes button{transition:background .3s,border-color .3s,box-shadow .3s,color .3s}
 #nodes button.lit{box-shadow:0 0 14px #f5ff0024,inset 0 0 18px #f5ff000e}
 #nodes button:hover,#nodes button:focus-visible{border-color:#d0f6ff;box-shadow:0 0 20px #93ddff50}
-#handle{box-shadow:0 0 7px #f9ffff,0 0 22px #86cfffa8}
+#handle::before{box-shadow:0 0 7px #f9ffff,0 0 22px #86cfffa8}
 #pins button[aria-pressed=true]:before,#pins button[aria-pressed=true]{border-color:var(--lime)}
 #pins button[aria-pressed=true]:before{filter:drop-shadow(0 0 3px #f1ff34)}
 #lens{box-shadow:0 0 0 9px #ddfaff15,0 0 24px #b3edff55}
@@ -892,7 +906,7 @@ dialog:has(.library){padding:42px 20px}
 }
 .receipt .routeName small{position:relative;padding-left:2.2em}
 .receipt .routeName small:before{content:"";position:absolute;left:0;top:50%;translate:0 -50%;width:1.44em;height:1.44em;border-radius:50%;background:conic-gradient(var(--lime) var(--run),#65839b55 0);mask:radial-gradient(circle closest-side,transparent 73%,#000 78%)}
-#view .previousShot{clip-path:inset(0 0 0 var(--cut))}
+.imageSpace .previousShot{clip-path:inset(0 0 0 var(--cut))}
 .swimRows b,.swimRows>div,.axis span,.deptIcon{transition:background-color .55s,color .55s,border-color .55s,box-shadow .55s}
 #examples #nodes button,#swim #jobs button{
  transition:background-color .58s ease-in-out,color .48s ease-in-out,border-color .52s ease,box-shadow .62s ease,transform .24s ease;
@@ -1033,6 +1047,10 @@ dialog:has(.library){padding:42px 20px}
 .execTop span{color:var(--muted)}
 .execDial{position:relative;margin:1.8vh auto;width:min(100%,48vh);text-align:center}
 .execDial svg{display:block;width:100%;overflow:visible}
+#execImpact{font-size:clamp(12px,1em,18px);font-weight:600;color:var(--lime)}
+#execImpact.decrease{color:var(--alert)}
+#cockpit.comparing :is(#execFill,#execPoint){transition:none}
+.execDial b,.execIndicators b{font-variant-numeric:tabular-nums}
 .execDial path{stroke:#314e67;fill:none;stroke-width:6}
 #execFill{stroke:var(--lime);filter:drop-shadow(0 0 6px #f5ff0080);transition:stroke-dasharray .6s}
 .execDial path:nth-child(3){stroke:#d6efff;stroke-width:9;stroke-dasharray:.16 1.84}
@@ -2351,7 +2369,6 @@ header nav a:hover:after{transform:scaleX(1)}
  #toolBack{font-size:11px}
 }
 .threadLight{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mix-blend-mode:screen;transition:opacity 1s}
-#home.chapter .threadLight{opacity:.48;mask-image:linear-gradient(to right,transparent,#000 78%)}
 #contact{position:relative;isolation:isolate;overflow:hidden}
 #contact .threadLight{mask-image:linear-gradient(transparent,#000 25%,#000 60%,transparent 85%)}
 #home .shade{background-color:#00091515}
@@ -2394,7 +2411,6 @@ header nav a:hover:after{transform:scaleX(1)}
  #home .heroControls{inset-inline:4.2%;gap:2.4vw}
  #home .heroLink{font-size:15px}
  .threadLight{opacity:.8}
- #home.chapter .threadLight{mask-image:linear-gradient(#000 35%,transparent 60%)}
 }
 @media(max-width:355px){#rail button{font-size:13px}}
 /* Common controls and the panel edges shared by all chapters. */
@@ -2449,8 +2465,10 @@ dialog:has(#stage) p{color:#bdd3e4;line-height:1.72}
 }
 
 /* The initial state must stay readable even before the cover font has rendered. */
-#home .threadLight,#contact .threadLight{mix-blend-mode:normal;opacity:.96}
-#home.chapter .threadLight{opacity:.86;mask-image:linear-gradient(to right,transparent 3%,#000 62%)}
+#contact .threadLight{mix-blend-mode:normal;opacity:.96}
+#home .threadLight{mix-blend-mode:normal;opacity:0;transition:opacity .4s ease-out}
+#home.inShot .threadLight{opacity:.85;transition:opacity 1.4s ease-in-out .25s}
+#home.chapter .threadLight{mask-image:linear-gradient(to right,transparent 8%,#000 56%)}
 #contact .threadLight{mask-image:linear-gradient(to right,#000 8%,#0000 36%,#0000 64%,#000 92%)}
 #home.inShot .frame{animation-duration:6.8s;--drift:1.092}
 #home .shade{background-color:#00091520}
@@ -2498,7 +2516,7 @@ dialog:has(#stage) p{color:#bdd3e4;line-height:1.72}
  #home #pause{border-radius:var(--radius-sm);flex-direction:column;gap:4px;min-width:52px;padding-inline:6px;font-size:12px}
  #home #pause:before{display:none}
  #home .paused .meter{display:none}
- #home.chapter .threadLight{mask-image:linear-gradient(black 53%,transparent 83%);transform:translateY(-28%)}
+ #home.chapter .threadLight{mask-image:linear-gradient(to right,transparent 16%,#000 78%)}
  #contact .threadLight{mask-image:linear-gradient(to right,black,transparent 28%,transparent 72%,black)}
 }
 @media(max-width:590px){
@@ -2570,7 +2588,7 @@ dialog:has(#stage) p{color:#bdd3e4;line-height:1.72}
 #examples #edges g .pulse{r:4.5;filter:drop-shadow(0 0 7px #edff35)}
 #examples #edges g .activeEdge{stroke-width:3}
 #bench.compareLoop .imageSpace{animation-duration:4.5s}
-#bench #handle{box-shadow:0 0 20px 3px #bcedff99}
+#bench #handle::before{box-shadow:0 0 20px 3px #bcedff99}
 @keyframes sendRing{0%{scale:1;opacity:.84}78%,100%{scale:1.14;opacity:0}}
 .inShot:not([data-manual]) .sysGraph button[aria-pressed=true]:after,
 .inShot:not([data-manual]) .hopCell button[aria-pressed=true]:after{
@@ -2666,22 +2684,25 @@ body:has(.noScript) #home{background:radial-gradient(ellipse at 50% 28%,#224964,
  <div class="tools"><strong>AI 工作台　/　<span id="toolName"></span></strong><div><button id="undo" aria-label="撤销">↶</button><button id="redo" aria-label="重做">↷</button><button class="cta" id="export">导出成品 ↗</button></div></div>
  <div class="editor"><div id="apps"></div>
  <div id="photoDesk">
- <div class="imageSpace"><div id="view"><canvas id="raw"></canvas><canvas id="finish"></canvas></div>
+ <div class="imageSpace">
+  <canvas id="raw" aria-label="原图"></canvas><canvas id="finish" aria-label="效果预览"></canvas>
+  <div id="handle" aria-hidden="true"><i>‹ ›</i></div><input id="wipe" type="range" value="0" aria-label="拖动对比原图，松开查看全景">
+  <div id="view" aria-hidden="true"></div>
  <span>原图</span><span>效果预览</span>
- <div id="handle"><i>‹ ›</i></div><input id="wipe" type="range" value="43" aria-label="原图对比位置">
  <div id="zoom"><button aria-label="缩小">−</button><output>100%</output><button aria-label="放大">＋</button></div></div>
  <div id="film"></div></div>
  <aside id="inspector"><h3>生成设置</h3>
  <label>锁定商品主体<input type="checkbox" checked id="lock"></label>
  <div id="offset" hidden>左右位置<input type="range" value="50" id="shift" aria-label="左右位置"></div>
- 场景<div id="locations"></div>画幅<div id="ratios"></div>
+ <span id="lighting">场景</span><div id="locations"></div>
+ <div class="frameSettings"><div>画幅<output id="frameSize"></output></div><div id="ratios" role="group" aria-label="导出画幅"></div></div>
  细节核对<div id="review"></div>
  <button class="cta" id="generate">生成 4 张预览</button><small>本地合成 · 演示</small></aside>
  <div id="otherTool" hidden></div>
  </div>
 </section>
 <section id="examples" class="screen">
-<div class="tools"><strong><a href="#swim">协作泳道</a>　/　<select id="workflow" aria-label="业务工作流"></select></strong><div><button id="run" data-tour-start>▶ 运行演示</button><button id="restart" data-tour-start aria-label="重播">↻</button></div></div>
+<div class="tools"><strong><a href="#swim">协作泳道</a>　/　<select id="workflow" data-tour-start aria-label="业务工作流"></select></strong><div><button id="run" data-tour-start>▶ 运行演示</button><button id="restart" data-tour-start aria-label="重播">↻</button></div></div>
 <div class="workspace"><div id="network">
 <div id="board"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
 <div class="runFoot"><span id="status" role="status"></span><input type="range" min="0" max="100" value="100" id="seek" aria-label="运行进度"></div>
@@ -2891,6 +2912,11 @@ function show(i){
   rail.children[n].classList.toggle('on',n===i)
   rail.children[n].setAttribute('aria-pressed',String(n===i))
  })
+ // Ease the existing weave through the photo dissolve without restarting its motion.
+ const ribbon=home.querySelector('.threadLight')
+ if(ribbon&&!paused&&!reduced.matches&&home.classList.contains('inShot')){
+  ribbon.animate([{opacity:0,offset:.2,easing:'ease-in-out'}],{duration:1400})
+ }
  home.classList.toggle('chapter',i>=0)
  $('#intro').hidden=i>=0
  $('#story').hidden=i<0
@@ -2960,14 +2986,26 @@ function popup(html){
 $('#more').onclick=()=>flow[current]?.[4]()
 $('#close').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+// Preserve an unfinished brief only until this page is reloaded.
+const briefDraft={}
 function brief(){
- popup('<h2>准备咨询需求</h2><p>生成可转交给曼加塔团队的简报。内容仅在本机处理，不会自动发送。</p><label>业务环节<select id="stage"><option value="">请选择业务环节</option>'+['商品企划','研发打版','采购与排产','渠道上新','品质与售后','库存与补货','成本与利润','组织协同'].map(a=>'<option>'+a+'</option>').join('')+'</select></label><label>想改善的工作<textarea id="need" placeholder="例如，每周上新 30 款，尺码表需要重复录入"></textarea></label><label>优先目标<select id="goal"><option>降低差错率</option><option>缩短交付时间</option><option>降低单款成本</option><option>提高正价售罄率</option><option>改善贡献利润</option><option>减少库存资金占用</option><option>提升准时交付率</option></select></label><button class="cta" id="copy">复制简报</button>　<button class="under" id="save">下载 TXT ↓</button><p id="feedback" role="status"></p>')
- const report=()=>['曼加塔｜试点咨询需求','业务环节　'+($('#stage').value||'待沟通'),'工作现状　'+($('#need').value.trim()||'待沟通'),'优先目标　'+$('#goal').value,'希望共同确定样本范围、当前基线与验收标准。'].join('\n')
- $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('#feedback').textContent='简报已复制，尚未发送。'}catch{$('#feedback').textContent='当前浏览器无法复制，请下载 TXT。'}}
+ const brand=$('header .logo').textContent.trim()
+ popup('<h2>准备咨询需求</h2><p>草稿保留到刷新页面为止，内容仅在本机处理，不会自动发送。</p><label>业务环节<select id="stage"><option value="">请选择业务环节</option>'+['商品企划','研发打版','采购与排产','渠道上新','品质与售后','库存与补货','成本与利润','组织协同'].map(a=>'<option>'+a+'</option>').join('')+'</select></label><label>想改善的工作<textarea id="need" placeholder="例如，每周上新 30 款，尺码表需要重复录入"></textarea></label><label>优先目标<select id="goal"><option>降低差错率</option><option>缩短交付时间</option><option>降低单款成本</option><option>提高正价售罄率</option><option>改善贡献利润</option><option>减少库存资金占用</option><option>提升准时交付率</option></select></label><button class="cta" id="copy">复制简报</button>　<button class="under" id="save">下载 TXT ↓</button><p id="feedback" role="status"></p>')
+ for(const field of ['stage','need','goal']){
+  const el=$('#'+field)
+  if(field in briefDraft)el.value=briefDraft[field]
+  el.oninput=()=>{
+   briefDraft[field]=el.value
+   $('#feedback').textContent=''
+  }
+ }
+ const report=()=>[brand+'｜试点咨询需求','业务环节　'+($('#stage').value||'待沟通'),'工作现状　'+($('#need').value.trim()||'待沟通'),'优先目标　'+$('#goal').value,'希望共同确定样本范围、当前基线与验收标准。'].join('\n')
+ const feedback=$('#feedback')
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());feedback.textContent='简报已复制，尚未发送。'}catch{feedback.textContent='当前浏览器无法复制，请下载 TXT。'}}
  $('#save').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob(['\ufeff',report()],{type:'text/plain;charset=utf-8'}))
-  a.download='曼加塔-咨询需求.txt';a.click()
+  a.download=brand+'-咨询需求.txt';a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
 }
@@ -3000,7 +3038,7 @@ function paint(el,src){
   canvas.setAttribute('aria-hidden','true')
   canvas.className='threadLight'
   panel.append(canvas)
-  let w,h,raf=0,last=0,elapsed=0
+  let w,h,span,base,raf=0,last=0,elapsed=0
   function draw(now){
    raf=requestAnimationFrame(draw)
    if(now-last<22)return
@@ -3009,8 +3047,7 @@ function paint(el,src){
    const t=elapsed*.001
    const narrow=w<740
    ctx.clearRect(0,0,w,h)
-   const span=Math.min(h,w*1.04)
-   const base=cover?(narrow?.721:.714):.465
+   const weight=cover ? .62 : 1
    const samples=narrow?96:160
    const scale=Math.max(.72,Math.min(w/1300,1.45))
    function flare(x,y,r,color,glint){
@@ -3039,8 +3076,10 @@ function paint(el,src){
      const edge=Math.abs(2*u-1)
      const y=.104*sin(6.15*u+phase)+.047*cos(11.8*u-1.21*t+2*band)
      const env=.26+.89*edge
-     centers.push(h*base+span*(env*y+.038*cos(4.3*u+phase*.8)+.028*(1-edge)))
-     radii.push(span*env*(band?.067:.092))
+     const wave=env*y+.038*cos(4.3*u+phase*.8)+.028*(1-edge)
+     // Ease the crests near the controls without flattening the twist.
+     centers.push(base+span*(cover ? .108*Math.tanh(wave/.17) : wave))
+     radii.push(span*env*(band?.067:.092)*(cover ? .42 : 1))
      twists.push(10*u+phase*1.16+band*2)
     }
     function pos(i,k){
@@ -3058,12 +3097,12 @@ function paint(el,src){
     for(let i=0;i<=samples;i++)ctx.lineTo(i*w/samples,pos(i,-1))
     for(let i=samples;i>=0;i--)ctx.lineTo(i*w/samples,pos(i,1))
     ctx.fill()
-    const n=band?18:21
+    const n=cover?(band?10:12):(band?18:21)
     for(let j=0;j<=n;j++){
      const k=j*2/n-1
      const trim=!j||j===n
      ctx.strokeStyle='rgba('+rgb+','+(trim?.92:j%3?.24:.46)+')'
-     ctx.lineWidth=scale*(trim?1.75:.78)
+     ctx.lineWidth=scale*weight*(trim?1.75:.78)
      ctx.beginPath()
      for(let i=0;i<=samples;i++)ctx.lineTo(i*w/samples,pos(i,k))
      ctx.stroke()
@@ -3086,14 +3125,14 @@ function paint(el,src){
       const at=(dir===1?index:index+1)-i*dir
       if(at>=0&&at<=samples)ctx.lineTo(at*w/samples,pos(at,k))
      }
-     ctx.strokeStyle=trail;ctx.lineWidth=scale*2.35;ctx.stroke()
-     flare(x,y,scale*(j===1?27:16),rgb,j===1)
+     ctx.strokeStyle=trail;ctx.lineWidth=scale*weight*2.35;ctx.stroke()
+     flare(x,y,scale*weight*(j===1?27:16),rgb,j===1)
     }
     for(let j=0;j<(narrow?36:72);j++){
      const u=(.61803*j+t*(.11+(j%9)*.009))%1
      const at=Math.floor(u*samples),k=sin(j*537.12)
      const y=pos(at,k)+radii[at]*sin(j*3.74+t*.7)*1.6
-     const radius=scale*(.85+.68*cos(t*3.4+j))
+     const radius=scale*weight*(.85+.68*cos(t*3.4+j))
      ctx.fillStyle='rgba('+rgb+','+(.54+.42*sin(j+t*3))+')'
      ctx.beginPath();ctx.arc(u*w,y,radius,0,TAU);ctx.fill()
     }
@@ -3107,6 +3146,8 @@ function paint(el,src){
    const scale=Math.min(devicePixelRatio,1.4)
    if(w!==panel.clientWidth||h!==panel.clientHeight){
     w=panel.clientWidth;h=panel.clientHeight
+    span=Math.min(h,w*1.04)
+    base=cover?rail.parentElement.offsetTop-.14*span-8:h*.465
     canvas.width=w*scale;canvas.height=h*scale
     ctx.setTransform(scale,0,0,scale,0,0)
    }
@@ -3158,8 +3199,13 @@ function buttons(parent,labels,click){
   root.append(b)
  })
 }
-function jump(name){
+function jump(name,{task=false}={}){
  const dest=$('#'+name)
+ // A specific assignment must stay on its requested step during the scroll.
+ if(task){
+  dest.setAttribute('data-entering','')
+  park(dest)
+ }
  dest.dispatchEvent(new Event('toolvisit',{bubbles:true}))
  // A tool visit has an immediate return button. Finish the jump first so a
  // fast return cannot race an outstanding browser fragment scroll.
@@ -3321,50 +3367,178 @@ const ready=Promise.all(['model','sheet','rooms','studio'].map(async name=>{
  await image.decode();demoImages[name]=image
 }))
 const sizes=['1:1','3:4','9:16'],places=['银白展厅','日光长廊','暗场秀台']
+const photoSpace=$('.imageSpace')
+const outputHeight=1440
+const aspect=i=>{const [w,h]=sizes[i].split(':');return w/h}
+let previewScene=null
 let settings={scene:0,ratio:1,look:0,shift:50,lock:true,zoom:100},undo=[],redo=[],tool=3
+// Paths use the original 1254 × 1254 sheet coordinates. Clip in source
+// space so the same silhouette is used at every aspect, zoom and resolution.
+const sideOutline=new Path2D(`
+ M284 627 Q320 620 350 628 Q375 635 384 647
+ C408 646 425 683 419 717 L418 726 L422 725 L419 735
+ C418 741 427 744 421 755 Q426 770 420 788
+ Q415 806 415 817 Q415 831 403 832 L385 832
+ C370 832 367 848 361 865 Q400 871 389 901
+ L381 928 Q375 947 398 957 L433 971
+ C452 975 461 1013 472 1040 L504 1132 L542 1254
+ H75 L141 1030 Q153 994 161 960 Q167 935 205 930
+ Q236 924 243 912 L243 906 L246 901 L252 857
+ Q252 851 258 853 L273 855 Q275 843 274 834
+ Q257 837 245 828 Q216 837 209 807
+ Q188 795 201 772 C180 759 193 734 208 735
+ Q207 721 220 721 C214 689 246 641 284 627 Z`)
+const backOutline=new Path2D(`
+ M942 637 C922 638 909 654 914 678 Q911 675 912 681
+ L919 697 L919 702 L922 702 L927 711 Q921 714 921 719
+ L918 730 C911 740 884 738 878 751 Q873 760 867 782
+ L838 854 L815 919 C810 937 809 965 828 978
+ C816 1012 793 1069 774 1102 Q770 1107 785 1123
+ L757 1202 Q760 1208 782 1212 L781 1215 L823 1221
+ L821 1231 Q843 1234 879 1228 Q934 1241 952 1231
+ Q963 1226 976 1232 Q1005 1240 1040 1235 L1039 1229
+ Q1111 1227 1146 1198 L1117 1126 L1079 1036 L1035 931
+ L1043 927 L1039 916 Q1076 875 1060 859
+ C1038 828 1021 786 1009 753 Q1006 745 996 743
+ Q969 737 966 730 L963 716 Q962 713 959 712 L963 702
+ L967 702 L966 698 L972 682 L972 677 C978 658 966 637 942 637 Z`)
+const minZoom=look=>look===1?100:70
+function drawProfile(ctx,s,w,h){
+ const back=s.look===2
+ const zoom=s.zoom/100
+ const scale=back?Math.min(h*.87/600,w*.85/390)*zoom:h/623*zoom
+ const x=w*(.5+(s.shift-50)*.006)
+ const y=back?h*.93-600*scale:(h-623*scale)*.24
+ if(back){
+  // Two soft contact shadows under the hem, on the same plane as the floor.
+  ctx.save()
+  ctx.translate(x,y+590*scale)
+  ctx.scale(223*scale,29*scale)
+  const shadow=ctx.createRadialGradient(0,0,0,0,0,1)
+  shadow.addColorStop(0,'#020814ef')
+  shadow.addColorStop(.56,'#020814a0')
+  shadow.addColorStop(1,'#02081400')
+  ctx.fillStyle=shadow
+  ctx.fillRect(-1,-1,2,2)
+  ctx.scale(.81,.53)
+  ctx.fillRect(-1,-1,2,2)
+  ctx.restore()
+ }
+ ctx.save()
+ ctx.translate(x,y)
+ ctx.scale(scale,scale)
+ ctx.translate(back?-951:-311,back?-637:-629)
+ ctx.clip(back?backOutline:sideOutline)
+ ctx.drawImage(demoImages.sheet,0,0)
+ ctx.restore()
+}
 function draw(c,s,original=false,product=false){
- const [a,b]=sizes[s.ratio].split(':').map(Number)
- c.height=product?1440:960
- c.width=product?c.height*a/b:Math.round(c.height*$('#view').clientWidth/Math.max(1,$('#view').clientHeight))
- const ctx=c.getContext('2d'),w=c.width,h=c.height
- function cover(img,x,y,sw,sh){
- const scale=Math.max(w/sw,h/sh)
- ctx.drawImage(img,x,y,sw,sh,(w-sw*scale)/2,(h-sh*scale)/2,sw*scale,sh*scale)
- }
- const {rooms,model,sheet}=demoImages
- const bg=ctx.createLinearGradient(0,0,0,h)
- bg.addColorStop(0,'#82848e');bg.addColorStop(1,'#dedddd')
- ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
- if(!original)cover(rooms,0,rooms.height*s.scene/3+4,rooms.width,rooms.height/3-8)
- const k=s.look-1
- if(k>=0){
- const q=[2,3,0,1][k]
- const side=Math.min(sheet.height,sheet.width)/2-8
- const iw=Math.min(w,h)*.89*s.zoom/100
- ctx.drawImage(sheet,q%2*sheet.width/2+4,Math.floor(q/2)*sheet.height/2+4,side,side,(w-iw)/2,(h-iw)/2,iw,iw)
+ // Work in coordinates of the centered export. Only the editor canvas extends
+ // beyond the crop, so the room, model and shadows use one continuous projection.
+ const h=product?outputHeight:960,w=h*aspect(s.ratio)
+ const stage=Math.max(h,Math.round(h*photoSpace.clientWidth/Math.max(1,photoSpace.clientHeight)))
+ c.height=h
+ c.width=product?w:stage
+ const ctx=c.getContext('2d'),left=(w-c.width)/2
+ ctx.translate(-left,0)
+ ctx.imageSmoothingQuality='high'
+ const {rooms,model}=demoImages
+ if(original){
+  const bg=ctx.createLinearGradient(0,0,0,h)
+  bg.addColorStop(0,'#82848e');bg.addColorStop(1,'#dedddd')
+  ctx.fillStyle=bg;ctx.fillRect(left,0,c.width,h)
  }else{
- const dh=Math.min(h*1.13,w*.99*model.height/model.width)*s.zoom/100
- const dw=dh*model.width/model.height
- ctx.drawImage(model,w*s.shift/100-dw/2,h*.5-dh*.45,dw,dh)
+  const row=rooms.height/3
+  const sh=Math.min(row-8,rooms.width*h/stage),sw=sh*stage/h
+  const pad=s.look===1?h*.016:0
+  if(pad)ctx.filter='blur('+pad/3+'px)'
+  ctx.drawImage(rooms,(rooms.width-sw)/2,row*s.scene+(row-sh)/2,sw,sh,
+   (w-stage)/2-pad,-pad,stage+2*pad,h+2*pad)
+  if(pad)ctx.filter='none'
  }
+ if(s.look===0){
+  // The source portrait ends at the thigh. Keep that cut on the frame edge.
+  const dh=Math.min(h*.96,w*1.05*model.height/model.width)*s.zoom/100
+  const dw=dh*model.width/model.height
+  const top=dh<h?h-dh:(h-dh)*.4
+  ctx.drawImage(model,w*s.shift/100-dw/2,top,dw,dh)
+ }else drawProfile(ctx,s,w,h)
+ if(!original){
+  // A common light wash ties the garment to its surroundings.
+  const light=ctx.createLinearGradient(0,h,w,0)
+  const [shade,highlight]=[['#142c491c','#d9f0ff13'],['#62311920','#ffe6b926'],['#04142b46','#89c8ff1a']][s.scene]
+  light.addColorStop(0,shade)
+  light.addColorStop(.64,'#00000000')
+  light.addColorStop(1,highlight)
+  ctx.fillStyle=light
+  ctx.fillRect(left,0,c.width,h)
+ }
+}
+function showScene(scene){
+ mark('#locations',scene)
+ draw($('#finish'),{...settings,scene})
 }
 function updateEditor(){
- mark('#locations',settings.scene);mark('#ratios',settings.ratio);mark('#film',settings.look)
+ const ratio=aspect(settings.ratio)
+ $('#view').style.setProperty('--ratio',ratio)
+ $('#frameSize').textContent=outputHeight*ratio+' × '+outputHeight+' px'
+ mark('#ratios',settings.ratio);mark('#film',settings.look)
  $('#lock').checked=settings.lock;$('#offset').hidden=settings.lock;$('#shift').value=settings.shift
  $('#zoom output').textContent=settings.zoom+'%'
+ $('#zoom button:first-child').disabled=settings.zoom<=minZoom(settings.look)
+ $('#zoom button:last-child').disabled=settings.zoom>=180
  $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length
- if(demoImages.model&&$('#view').clientWidth){draw($('#raw'),settings,true);draw($('#finish'),settings)}
+ if(demoImages.model&&demoImages.rooms&&demoImages.sheet){
+  draw($('#raw'),settings,true)
+  showScene(previewScene??settings.scene)
+ }
 }
-function change(p){undo.push(settings);redo=[];settings={...settings,...p};updateEditor()}
+function change(p,merge=false){
+ if(Object.keys(p).every(key=>p[key]===settings[key]))return
+ if(!merge)undo.push(settings)
+ redo=[]
+ settings={...settings,...p}
+ updateEditor()
+}
 $('#undo').onclick=()=>{redo.push(settings);settings=undo.pop();updateEditor()}
 $('#redo').onclick=()=>{undo.push(settings);settings=redo.pop();updateEditor()}
-$('#lock').onchange=e=>change({lock:e.target.checked,shift:50,look:0})
-$('#shift').oninput=e=>change({shift:+e.target.value})
-$('#wipe').oninput=e=>$('.imageSpace').style.setProperty('--cut',e.target.value+'%')
-$$('#zoom button').forEach((b,i)=>b.onclick=()=>change({zoom:Math.max(70,Math.min(180,settings.zoom+(i?10:-10)))}))
-buttons('#locations',places.map((t,i)=>'<span class="loc loc'+i+'"></span>'+t),i=>change({scene:i,look:0}))
+$('#lock').onchange=e=>change({lock:e.target.checked,shift:50})
+const shiftControl=$('#shift')
+let shifting=false
+shiftControl.oninput=e=>{
+ change({shift:+e.target.value},shifting)
+ shifting=true
+}
+shiftControl.onchange=shiftControl.onblur=()=>{shifting=false}
+const wipe=$('#wipe')
+function compareAt(value){
+ wipe.value=value
+ photoSpace.style.setProperty('--cut',wipe.value+'%')
+}
+wipe.oninput=()=>compareAt(wipe.value)
+// Touch browsers don't reliably apply :active to native range inputs.
+for(const slider of [wipe,shiftControl]){
+ slider.addEventListener('pointerdown',e=>{
+  if(e.button===0&&e.isPrimary)photoSpace.classList.add('framing')
+ })
+ const release=()=>{
+  photoSpace.classList.remove('framing')
+  if(slider===wipe)compareAt(0)
+ }
+ for(const type of ['pointerup','pointercancel','blur'])slider.addEventListener(type,release)
+}
+wipe.onkeydown=e=>{if(e.key==='Escape')compareAt(0)}
+$$('#zoom button').forEach((b,i)=>b.onclick=()=>change({zoom:Math.max(minZoom(settings.look),Math.min(180,settings.zoom+(i?10:-10)))}))
+function showComposite(patch){
+ compareAt(0)
+ change(patch)
+}
+buttons('#locations',places.map((t,i)=>'<span class="loc loc'+i+'"></span>'+t),i=>showComposite({scene:i}))
 buttons('#ratios',sizes,i=>change({ratio:i}))
-buttons('#film',['正面','侧面','背面','盘扣','刺绣'].map((t,i)=>'<span class="'+(i?'crop tile'+[2,3,0,1][i-1]:'portrait')+'"></span>'+t),i=>change({look:i}))
+buttons('#film',['正面','侧面','背面'].map((t,i)=>'<span class="'+(i?'crop tile'+(i+1):'portrait')+'"></span>'+t),i=>showComposite({look:i,zoom:i===settings.look?settings.zoom:100}))
+new ResizeObserver(()=>{
+ if(tool===3&&photoSpace.clientWidth&&photoSpace.clientHeight)updateEditor()
+}).observe(photoSpace)
 $('#review').innerHTML=features.map(t=>'<label><input type="checkbox" checked>'+t+'</label>').join('')
 $('#review').onchange=()=>{
  const blocked=!!$('#review input:not(:checked)')
@@ -3385,11 +3559,15 @@ $('#export').onclick=async()=>{await ready;const c=document.createElement('canva
 $('#generate').onclick=async()=>{
  await ready
  popup('<h2>云纹系列 · '+sizes[settings.ratio]+'</h2><p>选择主图交给运营</p><div id="previews"></div>')
- for(let i=0;i<4;i++){
- const c=document.createElement('canvas'),b=document.createElement('button')
- draw(c,{...settings,zoom:[90,108,132,158][i]},false,true)
- b.append(c,'选用 0'+(i+1)+' ↗');b.onclick=()=>deliver(c);$('#previews').append(b)
- }
+ const presets=s=>s.look===2?[84,92,106,98]:minZoom(s.look)===100?[108,122,140,156]:[90,108,132,158]
+ const variants=[settings.zoom,...presets(settings).filter(x=>x!==settings.zoom).slice(0,3)]
+ variants.forEach((zoom,i)=>{
+  const c=document.createElement('canvas'),b=document.createElement('button')
+  draw(c,{...settings,zoom},false,true)
+  b.append(c,i?zoom+'% · 选用':'当前构图 · 选用')
+  b.onclick=()=>deliver(c)
+  $('#previews').append(b)
+ })
 }
 const icons=['M5 3h14v18H5z M8 8h8M8 12h8M8 16h5','M3 4h18v13H9l-6 4z M7 9h10M7 13h6','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z','M2 3h20v18H2z M2 16l6-6 4 4 3-3 7 7 M16 7h2','M5 2h10l5 5v15H5z M14 2v6h6M9 12h7M9 16h7']
 // Show example output, its review checklist and acceptance criteria in turn.
@@ -3423,7 +3601,7 @@ function openTool(i){
 }
 buttons('#apps',['详情页','商品问答','评价分析','商品图','文档解析'].map((v,i)=>'<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+v),openTool)
 openTool(3)
-ready.then(()=>new ResizeObserver(updateEditor).observe($('#view')))
+ready.then(updateEditor)
 </script><script>const cases=[
  ['订单明细|165 万','净销目标|94 万','计算达成率|175.5%','播报一致？|165.3 万','回查原表','推送日报',true],
  ['商品资料|云纹立领','搜索词|防水外套','属性匹配|未找到防水依据','有依据？|待核实','移除该词','保留候选',true],
@@ -3564,7 +3742,7 @@ function setCase(i){
  '<div id="answer">'+(isPrice()?'<p>到手价　'+currency(net)+'</p><strong>'+answer+'</strong><div class="reviewLinks"><button class="opJump" data-demo="1">改价 SOP ↗</button><a class="opJump" href="#profit">单件贡献 ↗</a></div>':'<strong>'+['达成率约 175.5% · 待核对','排除无依据的防水词','','缺少防水检测依据','胸宽与胸围需分列','小码袖口偏紧 · 待复核'][i]+'</strong>')+'<button class="cta" id="reviewRoute">'+(isPrice()?(wrong?'返回泳道 · 调价':'送交审批'):'查看处理依据')+' ↗</button></div><p id="pending">等待运行完成…</p><small>模拟数据 · 不写入店铺</small>'
  if(!isPrice())$('#reviewRoute').onclick=()=>popup('<h2>'+route[wrong?4:5]+'</h2><p>'+workflows[i][1]+'</p><p>'+demos[i][1]+'</p><p>'+workflows[i][2]+'</p>')
  if(isPrice()){
- $('#reviewRoute').onclick=()=>{jump('swim');if(!wrong)approve()}
+ $('#reviewRoute').onclick=()=>{jump('swim');if(!wrong&&!batch.discountOK)approve()}
  $('#prices').oninput=()=>{
   resultReady=false;progress=0
   $('#pending').textContent='已修改价格，请重新试算。'
@@ -3591,24 +3769,27 @@ $('#nodes').addEventListener('click',e=>{
  const picked=e.target.closest('button')
  $$('#nodes button').forEach(b=>b.classList.toggle('currentPhase',b===picked))
 },true)
-$('#workflow').onchange=e=>setCase(e.target.selectedIndex)
+$('#workflow').onchange=e=>{
+ workflowPanel.removeAttribute('data-manual')
+ setCase(e.target.selectedIndex)
+}
 $('#run').onclick=()=>playing?pauseWorkflow():workflowPanel.dispatchEvent(new Event('starttour'))
 $('#restart').onclick=()=>{progress=0;workflowPanel.dispatchEvent(new Event('starttour'))}
 $('#seek').oninput=e=>{progress=e.target.value/100;pauseWorkflow()}
 animateRoute($("#edges"))
 setCase(2)
 new ResizeObserver(redrawLines).observe($('#board'))
-function goSop(i){$('#procedure').selectedIndex=i;$('#procedure').onchange({target:$('#procedure')});jump('sop')}
+function goSop(i){$('#procedure').selectedIndex=i;$('#procedure').onchange({target:$('#procedure')});jump('sop',{task:true})}
 dialog.addEventListener('click',e=>{
  if(e.target.id==='related'){
  dialog.close()
- if(proc===1){setCase(2);jump('examples')}else{openTool(proc===0?3:1);jump('bench')}
+ if(proc===1){setCase(2);jump('examples')}else{openTool(proc===0?3:1);jump('bench',{task:proc===0})}
  }
 })
 function goDemo(i){
  if(typeof i==='string'){jump(i);return}
  if(i<3)goSop(i)
- else if(i<8){openTool(i-3);jump('bench')}
+ else if(i<8){openTool(i-3);jump('bench',{task:i===6})}
  else{setCase(i-8);jump('examples');startRun()}
 }
 document.addEventListener('click',e=>{
@@ -3755,6 +3936,14 @@ const plan=[
 const connections=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,7],[7,8],[6,8],[8,10],[9,10],[10,11],[11,8],[10,12],[12,13],[8,14],[14,15],[13,15],[15,16],[16,17]]
 
 const charge=()=>+(values[0]-values[1]).toFixed(2)
+// Clearing the floor unlocks review. Only explicit approval closes the task.
+function priceReview(){
+ const gap=+(charge()-values[2]).toFixed(2)
+ const approved=gap>=0&&batch.discountOK
+ const status=gap<0?'低于底价':approved?'价格已批':'待审批'
+ const summary=gap<0?'低于底价 '+currency(-gap):approved?'价格已批':'达到底价，待审批'
+ return {gap,approved,status,summary}
+}
 function state(){
  const [files,spec,sample]=checks[0]
  const ready=sample&&!!batch.photo, priced=charge()>=values[2],cleared=ready&&batch.planned&&priced&&batch.discountOK
@@ -3790,9 +3979,9 @@ const laneNotes=[
  '核对插单后的产能与交期，确认上新时间。',
  ()=>`标价 ${currency(values[0])}，叠加优惠 ${currency(values[1])}，送财务复核。`,
  ()=>`本款底价 ${currency(values[2])}，低于底价退回运营。`,
- ()=>charge()<values[2]?`到手价低于底价 ${currency(values[2]-charge())}，退回运营。`:'达到底价，转交负责人审批。',
+ ()=>priceReview().summary+(charge()<values[2]?'，退回运营。':'。'),
  ()=>charge()>=values[2]?'已满足底价要求，无需再调整优惠。':values[0]<values[2]?'标价低于底价，需先调整标价。':`将总优惠降至 ${currency(values[0]-values[2])} 以内，再送审。`,
- '核对主图、排产和价格，确认后交店铺上架。',
+ ()=>batch.discountOK?'价格已批，按本次审批金额交店铺上架。':'核对主图、排产和价格，确认后交店铺上架。',
  '按已放行数量发布，隔离品不计入可售库存。',
  '根据核准规格与活动规则准备客服答复。',
  '核对退换条款，记录尺码、订单和批次。',
@@ -3815,7 +4004,7 @@ function showLaneJob(i){
 function renderMap(){
  document.dispatchEvent(new Event("batchchange"))
  const s=state(),at=activeTask(s),net=charge(),under=net<values[2]
- $('#quote').textContent=currency(net)+'　'+(under?'低于底价 '+currency(values[2]-net):'达到底价')
+ $('#quote').textContent=currency(net)+'　'+priceReview().summary
  $('#quote').classList.toggle('priceGap',under)
  refreshTicket()
  const captions={7:batch.planned?'排程已接收':'排产交接',4:checks[0][2]?'已核样衣':'样衣核对',6:batch.photo?'主图已选':'图文交付',8:'优惠 '+currency(values[1]),9:'底价 '+currency(values[2]),10:currency(net),11:under?'调整优惠':'无需调整',12:batch.discountOK?'价格已批':'批准价格',13:batch.listed?'已上架':'店铺上架'}
@@ -3873,7 +4062,7 @@ function drawWires(){
  }).join('')
 }
 function sopView(i){
- proc=0;step=i;$('#procedure').selectedIndex=0;renderStep();jump('sop')
+ proc=0;step=i;$('#procedure').selectedIndex=0;renderStep();jump('sop',{task:true})
 }
 function inspectPhoto(){
  popup('<h2>云纹外套 · 主图</h2><canvas class="chosenPhoto" aria-label="已选商品主图"></canvas><button class="cta" data-demo="6">重新制作 ↗</button>')
@@ -3950,6 +4139,9 @@ function copyPhoto(canvas){
  canvas.getContext('2d').drawImage(batch.photo,0,0)
 }
 function refreshTicket(){
+ if(isPrice()&&$('#reviewRoute')){
+  $('#reviewRoute').textContent=(wrong?'返回泳道 · 调价':batch.discountOK?'已审批 · 查看泳道':'送交审批')+' ↗'
+ }
  for(const tile of [$('#samplePhoto'),$('#result .crop'),$('#nodes .mini')]){
   if(!tile)continue
   if(tile.id!=='samplePhoto'&&!isPrice())continue
@@ -4684,7 +4876,7 @@ Ops.tour('trace',3100,()=>{
    P('.txOpening').classList.toggle('txLoss',gain<0)
    P('.txPrice span').textContent='标价 '+amount(s.price)
    P('.txPrice strong').textContent='成交 '+amount(net)
-   P('.txCheck span').textContent=net<s.floor?'底价 '+amount(s.floor)+'，低 '+amount(s.floor-net):'达到底价 '+amount(s.floor)
+   P('.txCheck span').textContent=net<s.floor?'底价 '+amount(s.floor)+'，低 '+amount(s.floor-net):'底价 '+amount(s.floor)+' · '+priceReview().status
    P('.txCheck').classList.toggle('txLoss',net<s.floor)
    parameters[0].max=s.price
    parameters[0].step=Number.isInteger(s.discount)&&Number.isInteger(s.price)?'1':'0.01'
@@ -4868,12 +5060,13 @@ Ops.tour('trace',3100,()=>{
  tour('stock',3500,()=>focusSku(rotation[(rotation.indexOf(selected)+1)%rotation.length]),2750)
  let lastProfit,lastStock
  function render(){
-   const p=[s.price,s.discount,s.floor,s.cost,s.extra,s.qty,s.fee,s.freight,s.ad,s.loss].join()
+   const p=[s.price,s.discount,s.floor,s.cost,s.extra,s.qty,s.fee,s.freight,s.ad,s.loss,batch.discountOK].join()
    const r=[s.cost,s.lead,s.budget,s.cap].join()
    if(lastProfit!==p){lastProfit=p;renderProfit()}
    if(lastStock!==r){lastStock=r;renderStock()}
  }
  Ops.watch(render)
+ document.addEventListener('batchchange',render)
  render()
 })()
 </script><script>;(()=>{
@@ -4906,7 +5099,7 @@ Ops.tour('trace',3100,()=>{
   [7,'库存交接',()=>`首批已放行 ${s.qty-s.hold} 件，按款色码核对可售数量。`],
   [8,'主图核对','对照实物核对扣位、领型和刺绣，再交付渠道主图。'],
   [9,'活动试算',()=>`标价 ${yuan(s.price)}，优惠 ${yuan(s.discount)}，送财务复核。`],
-  [10,'利润复核',()=>`预计单件贡献 ${yuan(margin())}。${charge()<s.floor?'到手价低于底价，需退回调整。':'到手价符合底价要求，待审批。'}`],
+  [10,'利润复核',()=>`预计单件贡献 ${yuan(margin())}。${priceReview().summary}。`],
   [11,'客服准备','同步确认版尺码表与优惠口径，为后续批次建反馈记录。']
  ],[
   [11,'袖口偏紧','S 码收到 8 条偏紧反馈，按订单行回查出货批次。'],
@@ -4956,7 +5149,7 @@ Ops.tour('trace',3100,()=>{
  <svg class="qWires" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas>
  ${order.map(([dep,n,g],i)=>`<button class="ovNode" style="--row:${i<6?i+1:12-i};--col:${i<6?1:3};--indent:${[0,4,6,6,4,0][i%6]}vw">${svgIcon(g)}<span>${dep}<small>${n}</small></span><b>${String(i+1).padStart(2,'0')}</b></button>`).join('')}
  </div><div class="ovFoot"><strong></strong><span></span><a class="opJump"></a></div>`)
- ov.querySelector('.opRef').outerHTML=`<div class="ovSwitch"><output></output><button>目标下达 ↓</button><button>异常回传 ↑</button></div>`
+ ov.querySelector('.opRef').outerHTML=`<div class="ovSwitch"><output></output><button data-tour-start>目标下达 ↓</button><button data-tour-start>异常回传 ↑</button></div>`
  const nodes=$$('.ovNode'),lines=$('.ovLines')
  const port=i=>i<6?'r':'l'
  const paths=stories.flatMap(story=>story.map(([from],i)=>{
@@ -5010,6 +5203,7 @@ Ops.tour('trace',3100,()=>{
  })
  $$('.ovSwitch button').forEach((b,i)=>b.onclick=()=>{
   startStory(i)
+  ov.dispatchEvent(new Event('starttour'))
   // The controls can be visible before the diagram has entered the viewport.
   if(ov.getBoundingClientRect().top>innerHeight*.4){
    ov.scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
@@ -5123,7 +5317,7 @@ Ops.tour('trace',3100,()=>{
        <path id="execLight" mask="url(#execLimit)" d="M20 202 A180 180 0 0 1 380 202" pathLength="100"/>
        <circle id="execPoint" r="5"/>
      </svg>
-     <div><small>首单贡献目标 ¥30,000</small><b></b><span></span></div>
+     <div><output id="execImpact" hidden></output><small>首单贡献目标 ¥30,000</small><b></b><span></span></div>
     </div>
     <label for="execQty">模拟售出 <strong></strong></label>
     <input id="execQty" type="range" min="0" max="236" value="210">
@@ -5142,40 +5336,99 @@ Ops.tour('trace',3100,()=>{
   $('.execEnd span').textContent=decision
   $('.execEnd a').textContent='查看依据 ↗'
   $('.execEnd a').href='#'+to
-  $$('#execLinks a').forEach(a=>a.classList.toggle('meetingFocus',a.hash==='#'+to))
+  $$('#execLinks a').forEach(a=>a.classList.toggle('meetingFocus',a.dataset.topic===to))
  }
  $$('.execClock button').forEach((b,i)=>b.onclick=()=>meetingAt(i))
  meetingAt(1)
  tour('cockpit',3100,()=>meetingAt((meeting+1)%meetings.length),1950)
- const qty=$('#execQty')
- function earnings(){
-  qty.max=s.qty-s.hold
-  const n=+qty.value,total=n*margin(),progress=total/30000
-  $('.execTrend label strong').textContent=n+' / '+qty.max+' 件可售'
+ const qty=$('#execQty'),impact=$('#execImpact')
+ let report,beforeVisit,roll
+ function dial(total){
+  const progress=total/30000
   $('.execDial b').textContent=yuan(total)
-  $('.execDial span').textContent=(progress*100).toFixed(1)+'%　·　'+(total<30000?'差 '+yuan(30000-total):'超 '+yuan(total-30000))
+  const gap=total===30000?'刚好达标':(total<30000?'差 ':'超 ')+yuan(Math.abs(total-30000))
+  $('.execDial span').textContent=(progress*100).toFixed(1)+'%　·　'+gap
   $('.execTrend').classList.toggle('deficit',total<0)
   const fraction=Math.max(0,Math.min(1,progress))
   $('#execArc').style.strokeDasharray=$('#execFill').style.strokeDasharray=100*fraction+' 101'
   $('#execPoint').setAttribute('cx',200-180*Math.cos(Math.PI*fraction))
   $('#execPoint').setAttribute('cy',202-180*Math.sin(Math.PI*fraction))
-  $('.execIndicators').innerHTML=[['单件贡献',margin()],['模拟成交额',n*(s.price-s.discount)],['未售货值¹',(s.qty-n)*(s.cost+s.extra/s.qty)]].map(([k,v])=>'<span>'+k+'<b>'+yuan(v)+'</b></span>').join('')
  }
+ function earnings(){
+  cancelAnimationFrame(roll)
+  co.classList.remove('comparing')
+  impact.hidden=true
+  qty.max=s.qty-s.hold
+  const n=+qty.value
+  $('.execTrend label strong').textContent=n+' / '+qty.max+' 件可售'
+  report={total:+(n*margin()).toFixed(2),values:[margin(),n*charge(),(s.qty-n)*(s.cost+s.extra/s.qty)]}
+  dial(report.total)
+  $('.execIndicators').innerHTML=['单件贡献','模拟成交额','未售货值¹'].map((k,i)=>'<span>'+k+'<b>'+yuan(report.values[i])+'</b></span>').join('')
+ }
+ // Compare only the two endpoints of this visit, never intermediate slider values.
+ co.addEventListener('toolleave',()=>{beforeVisit=report})
+ co.addEventListener('toolreturn',e=>{
+  const from=beforeVisit
+  beforeVisit=null
+  if(!from)return
+  const delta=+(report.total-from.total).toFixed(2)
+  impact.hidden=!delta
+  if(delta){
+   impact.textContent='本次试算 '+(delta>0?'+':'−')+yuan(Math.abs(delta))
+   impact.classList.toggle('decrease',delta<0)
+  }
+  if(reduced.matches)return
+  reveal(e.detail,'done')
+  $$('.execIndicators b').forEach((el,i)=>{
+   if(report.values[i]!==from.values[i])el.animate([
+    {color:'var(--lime)',transform:'translateY(4px)'},{color:'var(--lime)',offset:.42},{}
+   ],{delay:110+i*65,duration:950,easing:'ease-out'})
+  })
+  if(!delta)return
+  co.classList.add('comparing')
+  const start=performance.now()
+  function count(now){
+   const t=reduced.matches||!co.classList.contains('inShot')?1:Math.min(1,Math.max(0,(now-start)/970))
+   dial(t===1?report.total:Math.round(from.total+delta*(1-(1-t)**3)))
+   if(t<1)roll=requestAnimationFrame(count)
+   else co.classList.remove('comparing')
+  }
+  count(start)
+ })
  function cockpit(){
   earnings()
-  const gap=+(s.price-s.discount-s.floor).toFixed(2)
+  const {gap,approved,summary}=priceReview()
+  const awaiting=gap>=0&&!approved
   const items=[
    ['排程','schedule',s.day<=4?'原单可如期齐货':(s.strategy==='分批'?'分批交付，尾批':'原单延期 ')+(s.day-4)+' 天','计划 · D4',s.day<=4],
    ['质检','quality',s.hold?s.hold+' 件隔离待处理':'首单全部放行','品质 · 入库前',!s.hold],
-   ['活动','profit',gap<0?'到手价低于底价 '+yuan(-gap):'符合底价要求','运营 · 开售前',gap>=0],
+   ['活动','profit',gap<0?'到手价'+summary:summary,awaiting?'财务 · 价格复核':'运营 · 开售前',approved],
    ['追单','stock',s.shortages?s.shortages+' 个规格有缺货风险':'交期内库存充足','商品 · 本周',!s.shortages],
    ['售后','trace',s.fixed?'已复核整改效果':'批次 03 袖口偏紧','版房 · 下批前',s.fixed]
   ]
   // Unresolved issues first, preserving the delivery sequence within each group.
   items.sort((a,b)=>Number(a[4])-Number(b[4]))
   const pending=items.filter(item=>!item[4]).length
-  $('#execCount').textContent=pending?'待处理 '+pending+' / '+items.length:'全部已处理'
-  $('#execLinks').innerHTML=items.map(([n,id,v,d,pass])=>`<a href="#${id}" class="${pass?'settled':''}"><small>${n}</small><strong>${v}</strong><span>${d}</span><b>↗</b></a>`).join('')
+  const count=pending?'待处理 '+pending+' / '+items.length:'全部已处理'
+  if($('#execCount').textContent!==count)$('#execCount').textContent=count
+  const links=$('#execLinks')
+  items.forEach(([n,id,v,d,pass],i)=>{
+   // Keep the original element so that returning to a reordered task restores focus.
+   let link=links.querySelector('[data-topic="'+id+'"]')
+   if(!link){
+    link=document.createElement('a')
+    link.dataset.topic=id
+    link.innerHTML='<small>'+n+'</small><strong></strong><span></span><b>↗</b>'
+   }
+   const review=id==='profit'&&awaiting
+   link.href=review?'#examples':'#'+id
+   if(review)link.dataset.demo='10'
+   else delete link.dataset.demo
+   link.classList.toggle('settled',pass)
+   link.querySelector('strong').textContent=v
+   link.querySelector('span').textContent=d
+   if(links.children[i]!==link)links.insertBefore(link,links.children[i]||null)
+  })
   meetingAt(meeting)
  }
  qty.oninput=earnings
@@ -5269,11 +5522,11 @@ Ops.tour('trace',3100,()=>{
    [5,'成衣报工','巡检记录','quality','车间按件报工，盘扣偏位件需标记并留存返修记录。','quality'],
    [6,'品质放行','隔离登记','quality',()=>s.hold?'隔离 '+s.hold+' 件，交缝制组返修，复检通过再放行。':'复检完成，本批全部放行。','quality',()=>s.hold],
    [7,'成品入库','合格凭证','quality',()=>s.qty-s.hold+' 件取得放行凭证，仓库按批次入库。','quality']]],
-  ['渠道盈利',()=>charge()<s.floor?'低于底价':batch.discountOK?'价格已批':'待审批',()=>charge()<s.floor,[
+  ['渠道盈利',()=>priceReview().status,()=>charge()<s.floor,[
    [8,'主图交付','样衣核对',0,'主图细节与封样一致后，交运营核定活动素材。',6],
    [9,'叠加优惠','改价记录',1,()=> '标价 '+yuan(s.price)+'，优惠 '+yuan(s.discount)+'，到手价 '+yuan(charge())+'。','profit'],
-   [10,'底价复核','价格试算',10,()=>charge()<s.floor?'低于底价 '+yuan(s.floor-charge())+'，退回渠道运营调整。':'符合底价要求，可提交审批。',10,()=>charge()<s.floor],
-   [9,'活动报批','优惠修订',1,()=>batch.discountOK?'负责人已完成模拟审批。':'调整优惠后重新送审，审批前不发布。','swim',()=>!batch.discountOK],
+   [10,'底价复核','价格试算',10,()=>priceReview().summary+(charge()<s.floor?'，退回渠道运营调整。':'。'),10,()=>charge()<s.floor],
+   [9,'活动报批','优惠修订',1,()=>batch.discountOK?'负责人已完成模拟审批。':charge()<s.floor?'调整优惠后重新送审，审批前不发布。':'核对当前价格并送交负责人审批。','swim',()=>!batch.discountOK],
    [7,'可售同步','放行记录','quality',()=> '首单已放行 '+(s.qty-s.hold)+' 件，核对占用库存后再承诺活动量。','stock'],
    [10,'单件贡献','物流费用','profit',()=> '扣除推广费 '+yuan(s.ad)+' 等变动成本后贡献 '+yuan(margin())+'，未扣固定费用和税费。','profit',()=>margin()<0],
    [0,'投放决策','贡献目标','cockpit',()=>charge()<s.floor?'先调整优惠，再按贡献与可售库存确定投放预算。':'对照目标贡献和缺码风险，决定投放与追单规模。','cockpit']]],
@@ -5287,7 +5540,7 @@ Ops.tour('trace',3100,()=>{
    [1,'调整追单','放行条件','quality',()=> '建议追单 '+s.reorder+' 件。下单前核实工艺版本、复检结果与物料。','stock']]]
  ]
  const hand=mount('handoffs','跨部门协作','谁负责，凭什么放行？',`
-  <div class="handoffTabs">${acts.map(([name],i)=>`<button><small>${pad(i+1)}</small><b>${name}</b><span></span></button>`).join('')}</div>
+  <div class="handoffTabs">${acts.map(([name],i)=>`<button data-tour-start><small>${pad(i+1)}</small><b>${name}</b><span></span></button>`).join('')}</div>
   <div class="handoffGrid">${routeLayers}
    ${acts[0][3].map((_,i)=>`<div class="hopCell">
      <button><i></i><b></b><span><small>${pad(i+1)}</small><strong></strong></span><u class="hopIn"></u><u class="hopOut"></u></button>
@@ -5323,11 +5576,16 @@ Ops.tour('trace',3100,()=>{
  }
  actTabs.forEach((button,i)=>button.onclick=()=>{
   openAct(i)
+  hand.dispatchEvent(new Event('starttour'))
  })
  openAct(0)
  function refreshRoutes(){sysRoute.refresh();trip.refresh()}
  watch(refreshRoutes)
- document.addEventListener('batchchange',refreshRoutes)
+ document.addEventListener('batchchange',()=>{
+  refreshRoutes()
+  showRole(position)
+  cockpit()
+ })
  tour('handoffs',3250,()=>{if(!trip.advance())openAct((act+1)%acts.length)},500)
 })()
 </script><script>(()=>{
@@ -5782,7 +6040,7 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
 const section=$('#scene24')
 // A department owns one example and its tool. The same entry drives the map and search.
 const examples=[
- ['促销试算','store','规则校验',()=>charge()<Ops.s.floor?'到手价低于底价 '+currency(Ops.s.floor-charge())+'，退回运营调整优惠。':'到手价 '+currency(charge())+'，符合底价要求，可提交审批。',10,'价格复核'],
+ ['促销试算','store','规则校验',()=>charge()<Ops.s.floor?'到手价低于底价 '+currency(Ops.s.floor-charge())+'，退回运营调整优惠。':'到手价 '+currency(charge())+'，'+priceReview().summary+'。',10,'价格复核'],
  ['讲解卖点','voice','文案生成','从确认版工艺单提炼立领、盘扣与刺绣卖点，交主播复核。',3,'卖点草稿'],
  ['备货预警','pack','缺口测算',()=>Ops.s.shortages+' 个规格有缺货风险，按预算建议追单 '+Ops.s.reorder+' 件。','stock','追单测算'],
  ['渠道日报','trend','数据核验','汇总销售与退货明细，检查日报和文字播报的口径差异。',8,'销售报表'],
@@ -5898,6 +6156,7 @@ function pick(i){
  }
 }
 Ops.watch(describe)
+document.addEventListener('batchchange',describe)
 new ResizeObserver(()=>pick(current)).observe(stage)
 pick(0)
 buttons.forEach((b,i)=>b.onclick=()=>{relay.stop();pick(i)})
@@ -5982,7 +6241,6 @@ $('#exitSearch').onclick=()=>dialog.close()
 })()
 </script><script>// Keep playback eligibility separate from explicit pause, seek and editing.
 const panels=$$('#home,#mapBody>*,footer')
-const photoSpace=$('.imageSpace')
 const tours=new Map()
 function tour(selector,delay,advance,initial=delay){
  const el=$(selector)
@@ -6011,10 +6269,9 @@ tour('#sop',3200,()=>{
 tour('#scene24',5300,()=>$('#scene24').dispatchEvent(new Event('cycle')),1750)
 for(const args of Ops.tours)tour(...args)
 const bench=$('#bench')
-let previewScene=null
 tour('#bench',4250,()=>{
  if(tool!==3)return previewTask()
- if(!demoImages.model||!$('#view').clientWidth)return
+ if(!demoImages.model||!demoImages.rooms||!demoImages.sheet||!$('#view').clientWidth)return
  previewScene=((previewScene??settings.scene)+1)%places.length
  const canvas=$('#finish')
  const prior=document.createElement('canvas')
@@ -6022,17 +6279,19 @@ tour('#bench',4250,()=>{
  prior.getContext('2d').drawImage(canvas,0,0)
  prior.className='previousShot'
  canvas.after(prior)
- draw(canvas,{...settings,scene:previewScene})
- mark('#locations',previewScene)
+ showScene(previewScene)
  const fade=prior.animate([{opacity:1},{opacity:0}],{duration:780,easing:'ease-in-out'})
  fade.onfinish=()=>prior.remove()
  return [3350,3500,3200][previewScene]
 },2000)
-function leavePreview(){
+function leavePreview(keep=false){
  if(previewScene!=null){
+  const scene=previewScene
   previewScene=null
-  $$('#view .previousShot').forEach(el=>el.remove())
-  if(tool===3)updateEditor()
+  $$('.imageSpace .previousShot').forEach(el=>el.remove())
+  // Only a deliberate takeover commits a preview to the editor history.
+  if(keep&&scene!==settings.scene)change({scene})
+  else if(tool===3)updateEditor()
  }
  bench.classList.remove('compareLoop')
  photoSpace.style.setProperty('--cut',$('#wipe').value+'%')
@@ -6043,17 +6302,22 @@ const returnButton=document.createElement('button')
 returnButton.id='toolBack'
 returnButton.hidden=true
 $('header .logo').after(returnButton)
-let excursion
-function clearReturn(){
- if(excursion)excursion.source.removeAttribute('data-inspecting')
- excursion=null
+// A handoff can open another tool. Keep its parent until the viewer returns
+// or leaves the chain using the chapter navigation.
+const visits=[]
+function clearReturn(depth=0){
+ for(const visit of visits.splice(depth))visit.source.removeAttribute('data-inspecting')
  returnButton.hidden=true
+ const top=visits.at(-1)
+ if(top)returnButton.textContent='返回'+Journey.title(top.source.id)
 }
 returnButton.onclick=()=>{
- if(!excursion)return
- const {source,trigger,offset}=excursion
+ if(!visits.length)return
+ const {source,trigger,offset}=visits.at(-1)
+ // A return restores an inspected step, even after an intervening visibility change.
  source.setAttribute('data-entering','')
- clearReturn()
+ park(source)
+ clearReturn(visits.length-1)
  history.replaceState(null,'','#'+source.id)
  const restored=trigger.hash&&source.querySelector('a[href="'+trigger.hash+'"]')
  const focus=trigger.isConnected?trigger:restored||source.querySelector('[aria-pressed=true]')
@@ -6061,6 +6325,7 @@ returnButton.onclick=()=>{
  scrollTo({top:scrollY+source.getBoundingClientRect().top-offset,behavior:'instant'})
  Journey.track()
  syncPlayback()
+ source.dispatchEvent(new CustomEvent('toolreturn',{detail:focus}))
 }
 let visitOrigin
 document.addEventListener('click',e=>{
@@ -6082,13 +6347,24 @@ document.addEventListener('click',e=>{
 },true)
 document.addEventListener('toolvisit',e=>{
  const dest=e.target
- if(!visitOrigin||dest===visitOrigin.source)return
- const {source}=visitOrigin
- clearReturn()
- source.setAttribute('data-inspecting','')
- excursion={...visitOrigin,dest}
+ if(dest===visitOrigin?.source)return
+ const origin=visitOrigin
  visitOrigin=null
- returnButton.textContent='返回'+Journey.title(source.id)
+ if(visits.length&&visits.at(-1).dest!==(origin?.source||Journey.current()))clearReturn()
+ const back=visits.findIndex(v=>v.source===dest)
+ if(back>=0){
+  // Finishing a task may take us directly back to an earlier screen.
+  dest.setAttribute('data-entering','')
+  clearReturn(back)
+ }else if(origin){
+  origin.source.setAttribute('data-inspecting','')
+  park(origin.source)
+  origin.source.dispatchEvent(new Event('toolleave'))
+  visits.push({...origin,dest})
+  returnButton.textContent='返回'+Journey.title(origin.source.id)
+ }else if(visits.length){
+  visits.at(-1).dest=dest
+ }
 })
 // Each screen has one local playback state. A click belongs to the screen
 // that received it, even if it immediately opens a dialog or another tool.
@@ -6109,16 +6385,15 @@ function updateControl(){
  playButton.querySelector('path').setAttribute('d',held?'M7 4l12 8-12 8Z':'M8 6v12M16 6v12')
  playButton.querySelector('span:not(.meter)').textContent=held?'继续':'暂停'
 }
-function park(panel){
+function park(panel,control){
  if(panel.hasAttribute('data-manual'))return
  if(panel===home){setPaused(true);return}
  panel.setAttribute('data-manual','')
  const state=tours.get(panel)
  if(state)state.due=0
  if(panel===bench){
-  const cut=parseFloat(getComputedStyle(photoSpace).getPropertyValue('--cut'))
-  if(tool===3&&Number.isFinite(cut))$('#wipe').value=cut
-  leavePreview()
+  if(control!==wipe)compareAt(0)
+  leavePreview(!control?.closest('#undo,#redo'))
  }
 }
 playButton.onclick=()=>{
@@ -6156,7 +6431,7 @@ for(const panel of panels){
   if(!e.isTrusted||!e.target.closest('button,a,input,select,textarea,summary,[role=button]'))return
   if(e.target.closest('#pause,[data-tour-start]'))return
   if(e.type==='pointerdown'&&(e.pointerType==='touch'||e.button!==0))return
-  park(panel)
+  park(panel,e.target)
  }
  for(const type of ['pointerdown','click','input','change'])panel.addEventListener(type,takeControl,true)
 }
@@ -6171,6 +6446,7 @@ function syncPlayback(){
   const r=el.getBoundingClientRect()
   return Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(top,r.top))/Math.max(1,Math.min(height,r.height))
  }
+ const excursion=visits.at(-1)
  if(excursion){
   returnButton.hidden=visible(excursion.dest)<.35||Journey.current()!==excursion.dest
   if(location.hash!=='#'+excursion.dest.id)clearReturn()

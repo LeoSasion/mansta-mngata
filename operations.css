@@ -126,6 +126,10 @@
 .execTop span{color:var(--muted)}
 .execDial{position:relative;margin:1.8vh auto;width:min(100%,48vh);text-align:center}
 .execDial svg{display:block;width:100%;overflow:visible}
+#execImpact{font-size:clamp(12px,1em,18px);font-weight:600;color:var(--lime)}
+#execImpact.decrease{color:var(--alert)}
+#cockpit.comparing :is(#execFill,#execPoint){transition:none}
+.execDial b,.execIndicators b{font-variant-numeric:tabular-nums}
 .execDial path{stroke:#314e67;fill:none;stroke-width:6}
 #execFill{stroke:var(--lime);filter:drop-shadow(0 0 6px #f5ff0080);transition:stroke-dasharray .6s}
 .execDial path:nth-child(3){stroke:#d6efff;stroke-width:9;stroke-dasharray:.16 1.84}

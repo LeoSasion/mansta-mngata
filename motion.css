@@ -17,7 +17,7 @@
 #nodes button{transition:background .3s,border-color .3s,box-shadow .3s,color .3s}
 #nodes button.lit{box-shadow:0 0 14px #f5ff0024,inset 0 0 18px #f5ff000e}
 #nodes button:hover,#nodes button:focus-visible{border-color:#d0f6ff;box-shadow:0 0 20px #93ddff50}
-#handle{box-shadow:0 0 7px #f9ffff,0 0 22px #86cfffa8}
+#handle::before{box-shadow:0 0 7px #f9ffff,0 0 22px #86cfffa8}
 #pins button[aria-pressed=true]:before,#pins button[aria-pressed=true]{border-color:var(--lime)}
 #pins button[aria-pressed=true]:before{filter:drop-shadow(0 0 3px #f1ff34)}
 #lens{box-shadow:0 0 0 9px #ddfaff15,0 0 24px #b3edff55}

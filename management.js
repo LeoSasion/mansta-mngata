@@ -28,7 +28,7 @@
   [7,'库存交接',()=>`首批已放行 ${s.qty-s.hold} 件，按款色码核对可售数量。`],
   [8,'主图核对','对照实物核对扣位、领型和刺绣，再交付渠道主图。'],
   [9,'活动试算',()=>`标价 ${yuan(s.price)}，优惠 ${yuan(s.discount)}，送财务复核。`],
-  [10,'利润复核',()=>`预计单件贡献 ${yuan(margin())}。${charge()<s.floor?'到手价低于底价，需退回调整。':'到手价符合底价要求，待审批。'}`],
+  [10,'利润复核',()=>`预计单件贡献 ${yuan(margin())}。${priceReview().summary}。`],
   [11,'客服准备','同步确认版尺码表与优惠口径，为后续批次建反馈记录。']
  ],[
   [11,'袖口偏紧','S 码收到 8 条偏紧反馈，按订单行回查出货批次。'],
@@ -78,7 +78,7 @@
  <svg class="qWires" aria-hidden="true"></svg><canvas aria-hidden="true"></canvas>
  ${order.map(([dep,n,g],i)=>`<button class="ovNode" style="--row:${i<6?i+1:12-i};--col:${i<6?1:3};--indent:${[0,4,6,6,4,0][i%6]}vw">${svgIcon(g)}<span>${dep}<small>${n}</small></span><b>${String(i+1).padStart(2,'0')}</b></button>`).join('')}
  </div><div class="ovFoot"><strong></strong><span></span><a class="opJump"></a></div>`)
- ov.querySelector('.opRef').outerHTML=`<div class="ovSwitch"><output></output><button>目标下达 ↓</button><button>异常回传 ↑</button></div>`
+ ov.querySelector('.opRef').outerHTML=`<div class="ovSwitch"><output></output><button data-tour-start>目标下达 ↓</button><button data-tour-start>异常回传 ↑</button></div>`
  const nodes=$$('.ovNode'),lines=$('.ovLines')
  const port=i=>i<6?'r':'l'
  const paths=stories.flatMap(story=>story.map(([from],i)=>{
@@ -132,6 +132,7 @@
  })
  $$('.ovSwitch button').forEach((b,i)=>b.onclick=()=>{
   startStory(i)
+  ov.dispatchEvent(new Event('starttour'))
   // The controls can be visible before the diagram has entered the viewport.
   if(ov.getBoundingClientRect().top>innerHeight*.4){
    ov.scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
@@ -245,7 +246,7 @@
        <path id="execLight" mask="url(#execLimit)" d="M20 202 A180 180 0 0 1 380 202" pathLength="100"/>
        <circle id="execPoint" r="5"/>
      </svg>
-     <div><small>首单贡献目标 ¥30,000</small><b></b><span></span></div>
+     <div><output id="execImpact" hidden></output><small>首单贡献目标 ¥30,000</small><b></b><span></span></div>
     </div>
     <label for="execQty">模拟售出 <strong></strong></label>
     <input id="execQty" type="range" min="0" max="236" value="210">
@@ -264,40 +265,99 @@
   $('.execEnd span').textContent=decision
   $('.execEnd a').textContent='查看依据 ↗'
   $('.execEnd a').href='#'+to
-  $$('#execLinks a').forEach(a=>a.classList.toggle('meetingFocus',a.hash==='#'+to))
+  $$('#execLinks a').forEach(a=>a.classList.toggle('meetingFocus',a.dataset.topic===to))
  }
  $$('.execClock button').forEach((b,i)=>b.onclick=()=>meetingAt(i))
  meetingAt(1)
  tour('cockpit',3100,()=>meetingAt((meeting+1)%meetings.length),1950)
- const qty=$('#execQty')
- function earnings(){
-  qty.max=s.qty-s.hold
-  const n=+qty.value,total=n*margin(),progress=total/30000
-  $('.execTrend label strong').textContent=n+' / '+qty.max+' 件可售'
+ const qty=$('#execQty'),impact=$('#execImpact')
+ let report,beforeVisit,roll
+ function dial(total){
+  const progress=total/30000
   $('.execDial b').textContent=yuan(total)
-  $('.execDial span').textContent=(progress*100).toFixed(1)+'%　·　'+(total<30000?'差 '+yuan(30000-total):'超 '+yuan(total-30000))
+  const gap=total===30000?'刚好达标':(total<30000?'差 ':'超 ')+yuan(Math.abs(total-30000))
+  $('.execDial span').textContent=(progress*100).toFixed(1)+'%　·　'+gap
   $('.execTrend').classList.toggle('deficit',total<0)
   const fraction=Math.max(0,Math.min(1,progress))
   $('#execArc').style.strokeDasharray=$('#execFill').style.strokeDasharray=100*fraction+' 101'
   $('#execPoint').setAttribute('cx',200-180*Math.cos(Math.PI*fraction))
   $('#execPoint').setAttribute('cy',202-180*Math.sin(Math.PI*fraction))
-  $('.execIndicators').innerHTML=[['单件贡献',margin()],['模拟成交额',n*(s.price-s.discount)],['未售货值¹',(s.qty-n)*(s.cost+s.extra/s.qty)]].map(([k,v])=>'<span>'+k+'<b>'+yuan(v)+'</b></span>').join('')
  }
+ function earnings(){
+  cancelAnimationFrame(roll)
+  co.classList.remove('comparing')
+  impact.hidden=true
+  qty.max=s.qty-s.hold
+  const n=+qty.value
+  $('.execTrend label strong').textContent=n+' / '+qty.max+' 件可售'
+  report={total:+(n*margin()).toFixed(2),values:[margin(),n*charge(),(s.qty-n)*(s.cost+s.extra/s.qty)]}
+  dial(report.total)
+  $('.execIndicators').innerHTML=['单件贡献','模拟成交额','未售货值¹'].map((k,i)=>'<span>'+k+'<b>'+yuan(report.values[i])+'</b></span>').join('')
+ }
+ // Compare only the two endpoints of this visit, never intermediate slider values.
+ co.addEventListener('toolleave',()=>{beforeVisit=report})
+ co.addEventListener('toolreturn',e=>{
+  const from=beforeVisit
+  beforeVisit=null
+  if(!from)return
+  const delta=+(report.total-from.total).toFixed(2)
+  impact.hidden=!delta
+  if(delta){
+   impact.textContent='本次试算 '+(delta>0?'+':'−')+yuan(Math.abs(delta))
+   impact.classList.toggle('decrease',delta<0)
+  }
+  if(reduced.matches)return
+  reveal(e.detail,'done')
+  $$('.execIndicators b').forEach((el,i)=>{
+   if(report.values[i]!==from.values[i])el.animate([
+    {color:'var(--lime)',transform:'translateY(4px)'},{color:'var(--lime)',offset:.42},{}
+   ],{delay:110+i*65,duration:950,easing:'ease-out'})
+  })
+  if(!delta)return
+  co.classList.add('comparing')
+  const start=performance.now()
+  function count(now){
+   const t=reduced.matches||!co.classList.contains('inShot')?1:Math.min(1,Math.max(0,(now-start)/970))
+   dial(t===1?report.total:Math.round(from.total+delta*(1-(1-t)**3)))
+   if(t<1)roll=requestAnimationFrame(count)
+   else co.classList.remove('comparing')
+  }
+  count(start)
+ })
  function cockpit(){
   earnings()
-  const gap=+(s.price-s.discount-s.floor).toFixed(2)
+  const {gap,approved,summary}=priceReview()
+  const awaiting=gap>=0&&!approved
   const items=[
    ['排程','schedule',s.day<=4?'原单可如期齐货':(s.strategy==='分批'?'分批交付，尾批':'原单延期 ')+(s.day-4)+' 天','计划 · D4',s.day<=4],
    ['质检','quality',s.hold?s.hold+' 件隔离待处理':'首单全部放行','品质 · 入库前',!s.hold],
-   ['活动','profit',gap<0?'到手价低于底价 '+yuan(-gap):'符合底价要求','运营 · 开售前',gap>=0],
+   ['活动','profit',gap<0?'到手价'+summary:summary,awaiting?'财务 · 价格复核':'运营 · 开售前',approved],
    ['追单','stock',s.shortages?s.shortages+' 个规格有缺货风险':'交期内库存充足','商品 · 本周',!s.shortages],
    ['售后','trace',s.fixed?'已复核整改效果':'批次 03 袖口偏紧','版房 · 下批前',s.fixed]
   ]
   // Unresolved issues first, preserving the delivery sequence within each group.
   items.sort((a,b)=>Number(a[4])-Number(b[4]))
   const pending=items.filter(item=>!item[4]).length
-  $('#execCount').textContent=pending?'待处理 '+pending+' / '+items.length:'全部已处理'
-  $('#execLinks').innerHTML=items.map(([n,id,v,d,pass])=>`<a href="#${id}" class="${pass?'settled':''}"><small>${n}</small><strong>${v}</strong><span>${d}</span><b>↗</b></a>`).join('')
+  const count=pending?'待处理 '+pending+' / '+items.length:'全部已处理'
+  if($('#execCount').textContent!==count)$('#execCount').textContent=count
+  const links=$('#execLinks')
+  items.forEach(([n,id,v,d,pass],i)=>{
+   // Keep the original element so that returning to a reordered task restores focus.
+   let link=links.querySelector('[data-topic="'+id+'"]')
+   if(!link){
+    link=document.createElement('a')
+    link.dataset.topic=id
+    link.innerHTML='<small>'+n+'</small><strong></strong><span></span><b>↗</b>'
+   }
+   const review=id==='profit'&&awaiting
+   link.href=review?'#examples':'#'+id
+   if(review)link.dataset.demo='10'
+   else delete link.dataset.demo
+   link.classList.toggle('settled',pass)
+   link.querySelector('strong').textContent=v
+   link.querySelector('span').textContent=d
+   if(links.children[i]!==link)links.insertBefore(link,links.children[i]||null)
+  })
   meetingAt(meeting)
  }
  qty.oninput=earnings
@@ -391,11 +451,11 @@
    [5,'成衣报工','巡检记录','quality','车间按件报工，盘扣偏位件需标记并留存返修记录。','quality'],
    [6,'品质放行','隔离登记','quality',()=>s.hold?'隔离 '+s.hold+' 件，交缝制组返修，复检通过再放行。':'复检完成，本批全部放行。','quality',()=>s.hold],
    [7,'成品入库','合格凭证','quality',()=>s.qty-s.hold+' 件取得放行凭证，仓库按批次入库。','quality']]],
-  ['渠道盈利',()=>charge()<s.floor?'低于底价':batch.discountOK?'价格已批':'待审批',()=>charge()<s.floor,[
+  ['渠道盈利',()=>priceReview().status,()=>charge()<s.floor,[
    [8,'主图交付','样衣核对',0,'主图细节与封样一致后，交运营核定活动素材。',6],
    [9,'叠加优惠','改价记录',1,()=> '标价 '+yuan(s.price)+'，优惠 '+yuan(s.discount)+'，到手价 '+yuan(charge())+'。','profit'],
-   [10,'底价复核','价格试算',10,()=>charge()<s.floor?'低于底价 '+yuan(s.floor-charge())+'，退回渠道运营调整。':'符合底价要求，可提交审批。',10,()=>charge()<s.floor],
-   [9,'活动报批','优惠修订',1,()=>batch.discountOK?'负责人已完成模拟审批。':'调整优惠后重新送审，审批前不发布。','swim',()=>!batch.discountOK],
+   [10,'底价复核','价格试算',10,()=>priceReview().summary+(charge()<s.floor?'，退回渠道运营调整。':'。'),10,()=>charge()<s.floor],
+   [9,'活动报批','优惠修订',1,()=>batch.discountOK?'负责人已完成模拟审批。':charge()<s.floor?'调整优惠后重新送审，审批前不发布。':'核对当前价格并送交负责人审批。','swim',()=>!batch.discountOK],
    [7,'可售同步','放行记录','quality',()=> '首单已放行 '+(s.qty-s.hold)+' 件，核对占用库存后再承诺活动量。','stock'],
    [10,'单件贡献','物流费用','profit',()=> '扣除推广费 '+yuan(s.ad)+' 等变动成本后贡献 '+yuan(margin())+'，未扣固定费用和税费。','profit',()=>margin()<0],
    [0,'投放决策','贡献目标','cockpit',()=>charge()<s.floor?'先调整优惠，再按贡献与可售库存确定投放预算。':'对照目标贡献和缺码风险，决定投放与追单规模。','cockpit']]],
@@ -409,7 +469,7 @@
    [1,'调整追单','放行条件','quality',()=> '建议追单 '+s.reorder+' 件。下单前核实工艺版本、复检结果与物料。','stock']]]
  ]
  const hand=mount('handoffs','跨部门协作','谁负责，凭什么放行？',`
-  <div class="handoffTabs">${acts.map(([name],i)=>`<button><small>${pad(i+1)}</small><b>${name}</b><span></span></button>`).join('')}</div>
+  <div class="handoffTabs">${acts.map(([name],i)=>`<button data-tour-start><small>${pad(i+1)}</small><b>${name}</b><span></span></button>`).join('')}</div>
   <div class="handoffGrid">${routeLayers}
    ${acts[0][3].map((_,i)=>`<div class="hopCell">
      <button><i></i><b></b><span><small>${pad(i+1)}</small><strong></strong></span><u class="hopIn"></u><u class="hopOut"></u></button>
@@ -445,10 +505,15 @@
  }
  actTabs.forEach((button,i)=>button.onclick=()=>{
   openAct(i)
+  hand.dispatchEvent(new Event('starttour'))
  })
  openAct(0)
  function refreshRoutes(){sysRoute.refresh();trip.refresh()}
  watch(refreshRoutes)
- document.addEventListener('batchchange',refreshRoutes)
+ document.addEventListener('batchchange',()=>{
+  refreshRoutes()
+  showRole(position)
+  cockpit()
+ })
  tour('handoffs',3250,()=>{if(!trip.advance())openAct((act+1)%acts.length)},500)
 })()

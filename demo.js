@@ -10,8 +10,13 @@ function buttons(parent,labels,click){
   root.append(b)
  })
 }
-function jump(name){
+function jump(name,{task=false}={}){
  const dest=$('#'+name)
+ // A specific assignment must stay on its requested step during the scroll.
+ if(task){
+  dest.setAttribute('data-entering','')
+  park(dest)
+ }
  dest.dispatchEvent(new Event('toolvisit',{bubbles:true}))
  // A tool visit has an immediate return button. Finish the jump first so a
  // fast return cannot race an outstanding browser fragment scroll.
@@ -173,50 +178,178 @@ const ready=Promise.all(['model','sheet','rooms','studio'].map(async name=>{
  await image.decode();demoImages[name]=image
 }))
 const sizes=['1:1','3:4','9:16'],places=['银白展厅','日光长廊','暗场秀台']
+const photoSpace=$('.imageSpace')
+const outputHeight=1440
+const aspect=i=>{const [w,h]=sizes[i].split(':');return w/h}
+let previewScene=null
 let settings={scene:0,ratio:1,look:0,shift:50,lock:true,zoom:100},undo=[],redo=[],tool=3
+// Paths use the original 1254 × 1254 sheet coordinates. Clip in source
+// space so the same silhouette is used at every aspect, zoom and resolution.
+const sideOutline=new Path2D(`
+ M284 627 Q320 620 350 628 Q375 635 384 647
+ C408 646 425 683 419 717 L418 726 L422 725 L419 735
+ C418 741 427 744 421 755 Q426 770 420 788
+ Q415 806 415 817 Q415 831 403 832 L385 832
+ C370 832 367 848 361 865 Q400 871 389 901
+ L381 928 Q375 947 398 957 L433 971
+ C452 975 461 1013 472 1040 L504 1132 L542 1254
+ H75 L141 1030 Q153 994 161 960 Q167 935 205 930
+ Q236 924 243 912 L243 906 L246 901 L252 857
+ Q252 851 258 853 L273 855 Q275 843 274 834
+ Q257 837 245 828 Q216 837 209 807
+ Q188 795 201 772 C180 759 193 734 208 735
+ Q207 721 220 721 C214 689 246 641 284 627 Z`)
+const backOutline=new Path2D(`
+ M942 637 C922 638 909 654 914 678 Q911 675 912 681
+ L919 697 L919 702 L922 702 L927 711 Q921 714 921 719
+ L918 730 C911 740 884 738 878 751 Q873 760 867 782
+ L838 854 L815 919 C810 937 809 965 828 978
+ C816 1012 793 1069 774 1102 Q770 1107 785 1123
+ L757 1202 Q760 1208 782 1212 L781 1215 L823 1221
+ L821 1231 Q843 1234 879 1228 Q934 1241 952 1231
+ Q963 1226 976 1232 Q1005 1240 1040 1235 L1039 1229
+ Q1111 1227 1146 1198 L1117 1126 L1079 1036 L1035 931
+ L1043 927 L1039 916 Q1076 875 1060 859
+ C1038 828 1021 786 1009 753 Q1006 745 996 743
+ Q969 737 966 730 L963 716 Q962 713 959 712 L963 702
+ L967 702 L966 698 L972 682 L972 677 C978 658 966 637 942 637 Z`)
+const minZoom=look=>look===1?100:70
+function drawProfile(ctx,s,w,h){
+ const back=s.look===2
+ const zoom=s.zoom/100
+ const scale=back?Math.min(h*.87/600,w*.85/390)*zoom:h/623*zoom
+ const x=w*(.5+(s.shift-50)*.006)
+ const y=back?h*.93-600*scale:(h-623*scale)*.24
+ if(back){
+  // Two soft contact shadows under the hem, on the same plane as the floor.
+  ctx.save()
+  ctx.translate(x,y+590*scale)
+  ctx.scale(223*scale,29*scale)
+  const shadow=ctx.createRadialGradient(0,0,0,0,0,1)
+  shadow.addColorStop(0,'#020814ef')
+  shadow.addColorStop(.56,'#020814a0')
+  shadow.addColorStop(1,'#02081400')
+  ctx.fillStyle=shadow
+  ctx.fillRect(-1,-1,2,2)
+  ctx.scale(.81,.53)
+  ctx.fillRect(-1,-1,2,2)
+  ctx.restore()
+ }
+ ctx.save()
+ ctx.translate(x,y)
+ ctx.scale(scale,scale)
+ ctx.translate(back?-951:-311,back?-637:-629)
+ ctx.clip(back?backOutline:sideOutline)
+ ctx.drawImage(demoImages.sheet,0,0)
+ ctx.restore()
+}
 function draw(c,s,original=false,product=false){
- const [a,b]=sizes[s.ratio].split(':').map(Number)
- c.height=product?1440:960
- c.width=product?c.height*a/b:Math.round(c.height*$('#view').clientWidth/Math.max(1,$('#view').clientHeight))
- const ctx=c.getContext('2d'),w=c.width,h=c.height
- function cover(img,x,y,sw,sh){
- const scale=Math.max(w/sw,h/sh)
- ctx.drawImage(img,x,y,sw,sh,(w-sw*scale)/2,(h-sh*scale)/2,sw*scale,sh*scale)
- }
- const {rooms,model,sheet}=demoImages
- const bg=ctx.createLinearGradient(0,0,0,h)
- bg.addColorStop(0,'#82848e');bg.addColorStop(1,'#dedddd')
- ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
- if(!original)cover(rooms,0,rooms.height*s.scene/3+4,rooms.width,rooms.height/3-8)
- const k=s.look-1
- if(k>=0){
- const q=[2,3,0,1][k]
- const side=Math.min(sheet.height,sheet.width)/2-8
- const iw=Math.min(w,h)*.89*s.zoom/100
- ctx.drawImage(sheet,q%2*sheet.width/2+4,Math.floor(q/2)*sheet.height/2+4,side,side,(w-iw)/2,(h-iw)/2,iw,iw)
+ // Work in coordinates of the centered export. Only the editor canvas extends
+ // beyond the crop, so the room, model and shadows use one continuous projection.
+ const h=product?outputHeight:960,w=h*aspect(s.ratio)
+ const stage=Math.max(h,Math.round(h*photoSpace.clientWidth/Math.max(1,photoSpace.clientHeight)))
+ c.height=h
+ c.width=product?w:stage
+ const ctx=c.getContext('2d'),left=(w-c.width)/2
+ ctx.translate(-left,0)
+ ctx.imageSmoothingQuality='high'
+ const {rooms,model}=demoImages
+ if(original){
+  const bg=ctx.createLinearGradient(0,0,0,h)
+  bg.addColorStop(0,'#82848e');bg.addColorStop(1,'#dedddd')
+  ctx.fillStyle=bg;ctx.fillRect(left,0,c.width,h)
  }else{
- const dh=Math.min(h*1.13,w*.99*model.height/model.width)*s.zoom/100
- const dw=dh*model.width/model.height
- ctx.drawImage(model,w*s.shift/100-dw/2,h*.5-dh*.45,dw,dh)
+  const row=rooms.height/3
+  const sh=Math.min(row-8,rooms.width*h/stage),sw=sh*stage/h
+  const pad=s.look===1?h*.016:0
+  if(pad)ctx.filter='blur('+pad/3+'px)'
+  ctx.drawImage(rooms,(rooms.width-sw)/2,row*s.scene+(row-sh)/2,sw,sh,
+   (w-stage)/2-pad,-pad,stage+2*pad,h+2*pad)
+  if(pad)ctx.filter='none'
  }
+ if(s.look===0){
+  // The source portrait ends at the thigh. Keep that cut on the frame edge.
+  const dh=Math.min(h*.96,w*1.05*model.height/model.width)*s.zoom/100
+  const dw=dh*model.width/model.height
+  const top=dh<h?h-dh:(h-dh)*.4
+  ctx.drawImage(model,w*s.shift/100-dw/2,top,dw,dh)
+ }else drawProfile(ctx,s,w,h)
+ if(!original){
+  // A common light wash ties the garment to its surroundings.
+  const light=ctx.createLinearGradient(0,h,w,0)
+  const [shade,highlight]=[['#142c491c','#d9f0ff13'],['#62311920','#ffe6b926'],['#04142b46','#89c8ff1a']][s.scene]
+  light.addColorStop(0,shade)
+  light.addColorStop(.64,'#00000000')
+  light.addColorStop(1,highlight)
+  ctx.fillStyle=light
+  ctx.fillRect(left,0,c.width,h)
+ }
+}
+function showScene(scene){
+ mark('#locations',scene)
+ draw($('#finish'),{...settings,scene})
 }
 function updateEditor(){
- mark('#locations',settings.scene);mark('#ratios',settings.ratio);mark('#film',settings.look)
+ const ratio=aspect(settings.ratio)
+ $('#view').style.setProperty('--ratio',ratio)
+ $('#frameSize').textContent=outputHeight*ratio+' × '+outputHeight+' px'
+ mark('#ratios',settings.ratio);mark('#film',settings.look)
  $('#lock').checked=settings.lock;$('#offset').hidden=settings.lock;$('#shift').value=settings.shift
  $('#zoom output').textContent=settings.zoom+'%'
+ $('#zoom button:first-child').disabled=settings.zoom<=minZoom(settings.look)
+ $('#zoom button:last-child').disabled=settings.zoom>=180
  $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length
- if(demoImages.model&&$('#view').clientWidth){draw($('#raw'),settings,true);draw($('#finish'),settings)}
+ if(demoImages.model&&demoImages.rooms&&demoImages.sheet){
+  draw($('#raw'),settings,true)
+  showScene(previewScene??settings.scene)
+ }
 }
-function change(p){undo.push(settings);redo=[];settings={...settings,...p};updateEditor()}
+function change(p,merge=false){
+ if(Object.keys(p).every(key=>p[key]===settings[key]))return
+ if(!merge)undo.push(settings)
+ redo=[]
+ settings={...settings,...p}
+ updateEditor()
+}
 $('#undo').onclick=()=>{redo.push(settings);settings=undo.pop();updateEditor()}
 $('#redo').onclick=()=>{undo.push(settings);settings=redo.pop();updateEditor()}
-$('#lock').onchange=e=>change({lock:e.target.checked,shift:50,look:0})
-$('#shift').oninput=e=>change({shift:+e.target.value})
-$('#wipe').oninput=e=>$('.imageSpace').style.setProperty('--cut',e.target.value+'%')
-$$('#zoom button').forEach((b,i)=>b.onclick=()=>change({zoom:Math.max(70,Math.min(180,settings.zoom+(i?10:-10)))}))
-buttons('#locations',places.map((t,i)=>'<span class="loc loc'+i+'"></span>'+t),i=>change({scene:i,look:0}))
+$('#lock').onchange=e=>change({lock:e.target.checked,shift:50})
+const shiftControl=$('#shift')
+let shifting=false
+shiftControl.oninput=e=>{
+ change({shift:+e.target.value},shifting)
+ shifting=true
+}
+shiftControl.onchange=shiftControl.onblur=()=>{shifting=false}
+const wipe=$('#wipe')
+function compareAt(value){
+ wipe.value=value
+ photoSpace.style.setProperty('--cut',wipe.value+'%')
+}
+wipe.oninput=()=>compareAt(wipe.value)
+// Touch browsers don't reliably apply :active to native range inputs.
+for(const slider of [wipe,shiftControl]){
+ slider.addEventListener('pointerdown',e=>{
+  if(e.button===0&&e.isPrimary)photoSpace.classList.add('framing')
+ })
+ const release=()=>{
+  photoSpace.classList.remove('framing')
+  if(slider===wipe)compareAt(0)
+ }
+ for(const type of ['pointerup','pointercancel','blur'])slider.addEventListener(type,release)
+}
+wipe.onkeydown=e=>{if(e.key==='Escape')compareAt(0)}
+$$('#zoom button').forEach((b,i)=>b.onclick=()=>change({zoom:Math.max(minZoom(settings.look),Math.min(180,settings.zoom+(i?10:-10)))}))
+function showComposite(patch){
+ compareAt(0)
+ change(patch)
+}
+buttons('#locations',places.map((t,i)=>'<span class="loc loc'+i+'"></span>'+t),i=>showComposite({scene:i}))
 buttons('#ratios',sizes,i=>change({ratio:i}))
-buttons('#film',['正面','侧面','背面','盘扣','刺绣'].map((t,i)=>'<span class="'+(i?'crop tile'+[2,3,0,1][i-1]:'portrait')+'"></span>'+t),i=>change({look:i}))
+buttons('#film',['正面','侧面','背面'].map((t,i)=>'<span class="'+(i?'crop tile'+(i+1):'portrait')+'"></span>'+t),i=>showComposite({look:i,zoom:i===settings.look?settings.zoom:100}))
+new ResizeObserver(()=>{
+ if(tool===3&&photoSpace.clientWidth&&photoSpace.clientHeight)updateEditor()
+}).observe(photoSpace)
 $('#review').innerHTML=features.map(t=>'<label><input type="checkbox" checked>'+t+'</label>').join('')
 $('#review').onchange=()=>{
  const blocked=!!$('#review input:not(:checked)')
@@ -237,11 +370,15 @@ $('#export').onclick=async()=>{await ready;const c=document.createElement('canva
 $('#generate').onclick=async()=>{
  await ready
  popup('<h2>云纹系列 · '+sizes[settings.ratio]+'</h2><p>选择主图交给运营</p><div id="previews"></div>')
- for(let i=0;i<4;i++){
- const c=document.createElement('canvas'),b=document.createElement('button')
- draw(c,{...settings,zoom:[90,108,132,158][i]},false,true)
- b.append(c,'选用 0'+(i+1)+' ↗');b.onclick=()=>deliver(c);$('#previews').append(b)
- }
+ const presets=s=>s.look===2?[84,92,106,98]:minZoom(s.look)===100?[108,122,140,156]:[90,108,132,158]
+ const variants=[settings.zoom,...presets(settings).filter(x=>x!==settings.zoom).slice(0,3)]
+ variants.forEach((zoom,i)=>{
+  const c=document.createElement('canvas'),b=document.createElement('button')
+  draw(c,{...settings,zoom},false,true)
+  b.append(c,i?zoom+'% · 选用':'当前构图 · 选用')
+  b.onclick=()=>deliver(c)
+  $('#previews').append(b)
+ })
 }
 const icons=['M5 3h14v18H5z M8 8h8M8 12h8M8 16h5','M3 4h18v13H9l-6 4z M7 9h10M7 13h6','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z','M2 3h20v18H2z M2 16l6-6 4 4 3-3 7 7 M16 7h2','M5 2h10l5 5v15H5z M14 2v6h6M9 12h7M9 16h7']
 // Show example output, its review checklist and acceptance criteria in turn.
@@ -275,4 +412,4 @@ function openTool(i){
 }
 buttons('#apps',['详情页','商品问答','评价分析','商品图','文档解析'].map((v,i)=>'<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+v),openTool)
 openTool(3)
-ready.then(()=>new ResizeObserver(updateEditor).observe($('#view')))
+ready.then(updateEditor)

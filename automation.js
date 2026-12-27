@@ -2,7 +2,7 @@
 const section=$('#scene24')
 // A department owns one example and its tool. The same entry drives the map and search.
 const examples=[
- ['促销试算','store','规则校验',()=>charge()<Ops.s.floor?'到手价低于底价 '+currency(Ops.s.floor-charge())+'，退回运营调整优惠。':'到手价 '+currency(charge())+'，符合底价要求，可提交审批。',10,'价格复核'],
+ ['促销试算','store','规则校验',()=>charge()<Ops.s.floor?'到手价低于底价 '+currency(Ops.s.floor-charge())+'，退回运营调整优惠。':'到手价 '+currency(charge())+'，'+priceReview().summary+'。',10,'价格复核'],
  ['讲解卖点','voice','文案生成','从确认版工艺单提炼立领、盘扣与刺绣卖点，交主播复核。',3,'卖点草稿'],
  ['备货预警','pack','缺口测算',()=>Ops.s.shortages+' 个规格有缺货风险，按预算建议追单 '+Ops.s.reorder+' 件。','stock','追单测算'],
  ['渠道日报','trend','数据核验','汇总销售与退货明细，检查日报和文字播报的口径差异。',8,'销售报表'],
@@ -118,6 +118,7 @@ function pick(i){
  }
 }
 Ops.watch(describe)
+document.addEventListener('batchchange',describe)
 new ResizeObserver(()=>pick(current)).observe(stage)
 pick(0)
 buttons.forEach((b,i)=>b.onclick=()=>{relay.stop();pick(i)})

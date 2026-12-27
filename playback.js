@@ -1,6 +1,5 @@
 // Keep playback eligibility separate from explicit pause, seek and editing.
 const panels=$$('#home,#mapBody>*,footer')
-const photoSpace=$('.imageSpace')
 const tours=new Map()
 function tour(selector,delay,advance,initial=delay){
  const el=$(selector)
@@ -29,10 +28,9 @@ tour('#sop',3200,()=>{
 tour('#scene24',5300,()=>$('#scene24').dispatchEvent(new Event('cycle')),1750)
 for(const args of Ops.tours)tour(...args)
 const bench=$('#bench')
-let previewScene=null
 tour('#bench',4250,()=>{
  if(tool!==3)return previewTask()
- if(!demoImages.model||!$('#view').clientWidth)return
+ if(!demoImages.model||!demoImages.rooms||!demoImages.sheet||!$('#view').clientWidth)return
  previewScene=((previewScene??settings.scene)+1)%places.length
  const canvas=$('#finish')
  const prior=document.createElement('canvas')
@@ -40,17 +38,19 @@ tour('#bench',4250,()=>{
  prior.getContext('2d').drawImage(canvas,0,0)
  prior.className='previousShot'
  canvas.after(prior)
- draw(canvas,{...settings,scene:previewScene})
- mark('#locations',previewScene)
+ showScene(previewScene)
  const fade=prior.animate([{opacity:1},{opacity:0}],{duration:780,easing:'ease-in-out'})
  fade.onfinish=()=>prior.remove()
  return [3350,3500,3200][previewScene]
 },2000)
-function leavePreview(){
+function leavePreview(keep=false){
  if(previewScene!=null){
+  const scene=previewScene
   previewScene=null
-  $$('#view .previousShot').forEach(el=>el.remove())
-  if(tool===3)updateEditor()
+  $$('.imageSpace .previousShot').forEach(el=>el.remove())
+  // Only a deliberate takeover commits a preview to the editor history.
+  if(keep&&scene!==settings.scene)change({scene})
+  else if(tool===3)updateEditor()
  }
  bench.classList.remove('compareLoop')
  photoSpace.style.setProperty('--cut',$('#wipe').value+'%')
@@ -61,17 +61,22 @@ const returnButton=document.createElement('button')
 returnButton.id='toolBack'
 returnButton.hidden=true
 $('header .logo').after(returnButton)
-let excursion
-function clearReturn(){
- if(excursion)excursion.source.removeAttribute('data-inspecting')
- excursion=null
+// A handoff can open another tool. Keep its parent until the viewer returns
+// or leaves the chain using the chapter navigation.
+const visits=[]
+function clearReturn(depth=0){
+ for(const visit of visits.splice(depth))visit.source.removeAttribute('data-inspecting')
  returnButton.hidden=true
+ const top=visits.at(-1)
+ if(top)returnButton.textContent='返回'+Journey.title(top.source.id)
 }
 returnButton.onclick=()=>{
- if(!excursion)return
- const {source,trigger,offset}=excursion
+ if(!visits.length)return
+ const {source,trigger,offset}=visits.at(-1)
+ // A return restores an inspected step, even after an intervening visibility change.
  source.setAttribute('data-entering','')
- clearReturn()
+ park(source)
+ clearReturn(visits.length-1)
  history.replaceState(null,'','#'+source.id)
  const restored=trigger.hash&&source.querySelector('a[href="'+trigger.hash+'"]')
  const focus=trigger.isConnected?trigger:restored||source.querySelector('[aria-pressed=true]')
@@ -79,6 +84,7 @@ returnButton.onclick=()=>{
  scrollTo({top:scrollY+source.getBoundingClientRect().top-offset,behavior:'instant'})
  Journey.track()
  syncPlayback()
+ source.dispatchEvent(new CustomEvent('toolreturn',{detail:focus}))
 }
 let visitOrigin
 document.addEventListener('click',e=>{
@@ -100,13 +106,24 @@ document.addEventListener('click',e=>{
 },true)
 document.addEventListener('toolvisit',e=>{
  const dest=e.target
- if(!visitOrigin||dest===visitOrigin.source)return
- const {source}=visitOrigin
- clearReturn()
- source.setAttribute('data-inspecting','')
- excursion={...visitOrigin,dest}
+ if(dest===visitOrigin?.source)return
+ const origin=visitOrigin
  visitOrigin=null
- returnButton.textContent='返回'+Journey.title(source.id)
+ if(visits.length&&visits.at(-1).dest!==(origin?.source||Journey.current()))clearReturn()
+ const back=visits.findIndex(v=>v.source===dest)
+ if(back>=0){
+  // Finishing a task may take us directly back to an earlier screen.
+  dest.setAttribute('data-entering','')
+  clearReturn(back)
+ }else if(origin){
+  origin.source.setAttribute('data-inspecting','')
+  park(origin.source)
+  origin.source.dispatchEvent(new Event('toolleave'))
+  visits.push({...origin,dest})
+  returnButton.textContent='返回'+Journey.title(origin.source.id)
+ }else if(visits.length){
+  visits.at(-1).dest=dest
+ }
 })
 // Each screen has one local playback state. A click belongs to the screen
 // that received it, even if it immediately opens a dialog or another tool.
@@ -127,16 +144,15 @@ function updateControl(){
  playButton.querySelector('path').setAttribute('d',held?'M7 4l12 8-12 8Z':'M8 6v12M16 6v12')
  playButton.querySelector('span:not(.meter)').textContent=held?'继续':'暂停'
 }
-function park(panel){
+function park(panel,control){
  if(panel.hasAttribute('data-manual'))return
  if(panel===home){setPaused(true);return}
  panel.setAttribute('data-manual','')
  const state=tours.get(panel)
  if(state)state.due=0
  if(panel===bench){
-  const cut=parseFloat(getComputedStyle(photoSpace).getPropertyValue('--cut'))
-  if(tool===3&&Number.isFinite(cut))$('#wipe').value=cut
-  leavePreview()
+  if(control!==wipe)compareAt(0)
+  leavePreview(!control?.closest('#undo,#redo'))
  }
 }
 playButton.onclick=()=>{
@@ -174,7 +190,7 @@ for(const panel of panels){
   if(!e.isTrusted||!e.target.closest('button,a,input,select,textarea,summary,[role=button]'))return
   if(e.target.closest('#pause,[data-tour-start]'))return
   if(e.type==='pointerdown'&&(e.pointerType==='touch'||e.button!==0))return
-  park(panel)
+  park(panel,e.target)
  }
  for(const type of ['pointerdown','click','input','change'])panel.addEventListener(type,takeControl,true)
 }
@@ -189,6 +205,7 @@ function syncPlayback(){
   const r=el.getBoundingClientRect()
   return Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(top,r.top))/Math.max(1,Math.min(height,r.height))
  }
+ const excursion=visits.at(-1)
  if(excursion){
   returnButton.hidden=visible(excursion.dest)<.35||Journey.current()!==excursion.dest
   if(location.hash!=='#'+excursion.dest.id)clearReturn()

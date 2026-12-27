@@ -78,22 +78,28 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 #apps button[aria-pressed=true]{border-color:#f4ff4b44;background:linear-gradient(108deg,#f5ff6619,#f5ff6609);color:var(--lime)}
 #apps svg{width:2em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 #photoDesk{display:grid;grid-template-rows:minmax(0,1fr) 19%;min-width:0}
-.imageSpace{--cut:43%;position:relative;overflow:hidden;isolation:isolate}
-#view,#view canvas,#wipe{position:absolute;inset:0;width:100%;height:100%}
+.imageSpace{--cut:0%;position:relative;overflow:hidden;isolation:isolate;container-type:size;background:#071320}
+#view{
+ position:absolute;inset:0;margin:auto;--ratio:.75;width:calc(100cqh * var(--ratio));height:100%;
+ pointer-events:none;opacity:0;transition:opacity .14s;
+ border:1px solid #e7f7ffd9;box-shadow:0 0 0 100vmax #030e1b8f
+}
+.imageSpace.framing #view{opacity:1}
+.imageSpace canvas,#wipe{position:absolute;inset:0;width:100%;height:100%}
 #finish{clip-path:inset(0 0 0 var(--cut))}
-#handle{position:absolute;left:var(--cut);height:100%;width:2px;background:white}
-#bench #handle{box-shadow:0 0 9px #16304880}
-#handle i{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:white;color:black;width:2em;aspect-ratio:1;font:normal 22px Arial;border-radius:50%;box-shadow:0 1px 9px #0005}
+#handle{position:absolute;inset:0;pointer-events:none;z-index:1}
+#handle::before{content:'';position:absolute;left:calc(var(--cut) - 2px);height:100%;width:2px;background:white}
+#handle i{position:absolute;left:clamp(28px,var(--cut),100% - 28px);top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:white;color:black;width:2em;aspect-ratio:1;font:normal 22px Arial;border-radius:50%;box-shadow:0 1px 9px #0005}
 #wipe{opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
 .imageSpace:has(#wipe:focus-visible) #handle i{outline:3px solid #0787cb}
 .imageSpace>span,#zoom{position:absolute;background:#091522bb;backdrop-filter:blur(10px);padding:.4em .7em;border:1px solid #dfedff3b;border-radius:var(--radius-sm,6px);font-size:max(12px,.91em)}
 .imageSpace>span:before{content:'';display:inline-block;width:6px;height:6px;margin:0 .55em .12em 0;border-radius:50%;background:#d4e5f5}
 .imageSpace>span+span:before{background:var(--lime)}
-.imageSpace>span{left:2%;top:3%}.imageSpace>span+span{left:auto;right:2%}
+.imageSpace>span{left:2%;top:3%;pointer-events:none}.imageSpace>span+span{left:auto;right:2%}
 #zoom{right:2%;bottom:3%;padding:0}#zoom button{width:38px;height:38px}
 #film,#locations,#ratios{display:flex;gap:1vw;justify-content:center}
 #film{padding:1.6vh 3vw;background:linear-gradient(#141f2a,#0d151f);border-top:1px solid var(--edge)}
-#film button{width:18%;position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;font-size:max(12px,.86em);color:var(--muted)}
+#film button{width:min(30%,220px);position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;font-size:max(12px,.86em);color:var(--muted)}
 #film button span{min-height:0}
 #film button[aria-pressed=true]{color:var(--lime)}
 #film button span,#locations span{display:block;width:100%;height:100%;border-radius:var(--radius,10px);border:2px solid transparent;transition:border-color .4s,box-shadow .4s}
@@ -112,6 +118,10 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 #locations{gap:7px}#locations button{font-size:max(12px,.8em);width:33%;line-height:1.9}
 #locations span{height:clamp(45px,7.5vh,120px);background:url(rooms.png) center top/cover;background-size:100% 300%}
 #locations .loc1{background-position:center center}#locations .loc2{background-position:center bottom}
+#film .tile2{background-position:0 71%}
+#film .tile3{background-position:100% 81%}
+.frameSettings>div:first-child{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.8em}
+#frameSize{font-size:max(12px,.9em);color:var(--muted);font-variant-numeric:tabular-nums}
 #ratios{border:1px solid var(--edge);background:#070f17;border-radius:var(--radius,10px);padding:3px;gap:2px}
 #ratios button{flex:1;padding:.46em 0;border-radius:var(--radius-sm,6px);transition:background-color .3s,color .3s}#ratios button[aria-pressed=true]{background:var(--lime);color:black}
 #review{display:flex;justify-content:space-between;gap:.45em}
@@ -120,7 +130,9 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 #review input{margin:0;width:1.05em;height:1.05em;cursor:pointer}
 #inspector small,#result small{color:#b0c0ce;font-size:13px}
 #previews{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#previews canvas{display:block;width:100%;margin-bottom:6px;border-radius:var(--radius,10px)}
+#previews button{padding:5px 5px 8px;border:1px solid transparent;border-radius:var(--radius,10px);font-variant-numeric:tabular-nums}
+#previews button:is(:hover,:focus-visible){border-color:var(--ice);background:#b1dbff10}
+#previews canvas{display:block;width:100%;max-height:25svh;object-fit:contain;margin-bottom:6px}
 #otherTool{grid-column:2/-1;background:linear-gradient(90deg,#08111c 10%,transparent),url(studio.png) center/cover;display:flex;align-items:center;padding:5vw}
 #otherTool>div{width:min(94%,34em)}#otherTool h2{margin:2.2vh 0}#otherTool p{line-height:1.7;margin:1.3em 0}
 #sampleResult{min-height:11em;margin-top:1.8em;padding:1.2em 1.5em}
@@ -188,7 +200,6 @@ dialog:has(.library){width:min(94vw,1040px);padding:4vw}dialog .library{padding:
 #bench .tools strong,#examples .tools strong{white-space:nowrap}
 #sTitle{font-size:clamp(24px,3.05vw,72px)}
 #sDetails{font-size:.95em}
-#view{pointer-events:none}
 @media(min-width:801px){
  .sLeft{font-size:min(1em,2.5cqh)}
  #sCount{font-size:clamp(42px,min(4.4vw,7.8cqh),92px)}

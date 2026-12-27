@@ -248,7 +248,6 @@ header nav a:hover:after{transform:scaleX(1)}
  #toolBack{font-size:11px}
 }
 .threadLight{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mix-blend-mode:screen;transition:opacity 1s}
-#home.chapter .threadLight{opacity:.48;mask-image:linear-gradient(to right,transparent,#000 78%)}
 #contact{position:relative;isolation:isolate;overflow:hidden}
 #contact .threadLight{mask-image:linear-gradient(transparent,#000 25%,#000 60%,transparent 85%)}
 #home .shade{background-color:#00091515}
@@ -291,7 +290,6 @@ header nav a:hover:after{transform:scaleX(1)}
  #home .heroControls{inset-inline:4.2%;gap:2.4vw}
  #home .heroLink{font-size:15px}
  .threadLight{opacity:.8}
- #home.chapter .threadLight{mask-image:linear-gradient(#000 35%,transparent 60%)}
 }
 @media(max-width:355px){#rail button{font-size:13px}}
 /* Common controls and the panel edges shared by all chapters. */
@@ -346,8 +344,10 @@ dialog:has(#stage) p{color:#bdd3e4;line-height:1.72}
 }
 
 /* The initial state must stay readable even before the cover font has rendered. */
-#home .threadLight,#contact .threadLight{mix-blend-mode:normal;opacity:.96}
-#home.chapter .threadLight{opacity:.86;mask-image:linear-gradient(to right,transparent 3%,#000 62%)}
+#contact .threadLight{mix-blend-mode:normal;opacity:.96}
+#home .threadLight{mix-blend-mode:normal;opacity:0;transition:opacity .4s ease-out}
+#home.inShot .threadLight{opacity:.85;transition:opacity 1.4s ease-in-out .25s}
+#home.chapter .threadLight{mask-image:linear-gradient(to right,transparent 8%,#000 56%)}
 #contact .threadLight{mask-image:linear-gradient(to right,#000 8%,#0000 36%,#0000 64%,#000 92%)}
 #home.inShot .frame{animation-duration:6.8s;--drift:1.092}
 #home .shade{background-color:#00091520}
@@ -395,7 +395,7 @@ dialog:has(#stage) p{color:#bdd3e4;line-height:1.72}
  #home #pause{border-radius:var(--radius-sm);flex-direction:column;gap:4px;min-width:52px;padding-inline:6px;font-size:12px}
  #home #pause:before{display:none}
  #home .paused .meter{display:none}
- #home.chapter .threadLight{mask-image:linear-gradient(black 53%,transparent 83%);transform:translateY(-28%)}
+ #home.chapter .threadLight{mask-image:linear-gradient(to right,transparent 16%,#000 78%)}
  #contact .threadLight{mask-image:linear-gradient(to right,black,transparent 28%,transparent 72%,black)}
 }
 @media(max-width:590px){
@@ -467,7 +467,7 @@ dialog:has(#stage) p{color:#bdd3e4;line-height:1.72}
 #examples #edges g .pulse{r:4.5;filter:drop-shadow(0 0 7px #edff35)}
 #examples #edges g .activeEdge{stroke-width:3}
 #bench.compareLoop .imageSpace{animation-duration:4.5s}
-#bench #handle{box-shadow:0 0 20px 3px #bcedff99}
+#bench #handle::before{box-shadow:0 0 20px 3px #bcedff99}
 @keyframes sendRing{0%{scale:1;opacity:.84}78%,100%{scale:1.14;opacity:0}}
 .inShot:not([data-manual]) .sysGraph button[aria-pressed=true]:after,
 .inShot:not([data-manual]) .hopCell button[aria-pressed=true]:after{

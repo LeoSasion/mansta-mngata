@@ -34,6 +34,11 @@ function show(i){
   rail.children[n].classList.toggle('on',n===i)
   rail.children[n].setAttribute('aria-pressed',String(n===i))
  })
+ // Ease the existing weave through the photo dissolve without restarting its motion.
+ const ribbon=home.querySelector('.threadLight')
+ if(ribbon&&!paused&&!reduced.matches&&home.classList.contains('inShot')){
+  ribbon.animate([{opacity:0,offset:.2,easing:'ease-in-out'}],{duration:1400})
+ }
  home.classList.toggle('chapter',i>=0)
  $('#intro').hidden=i>=0
  $('#story').hidden=i<0
@@ -103,14 +108,26 @@ function popup(html){
 $('#more').onclick=()=>flow[current]?.[4]()
 $('#close').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+// Preserve an unfinished brief only until this page is reloaded.
+const briefDraft={}
 function brief(){
- popup('<h2>准备咨询需求</h2><p>生成可转交给曼加塔团队的简报。内容仅在本机处理，不会自动发送。</p><label>业务环节<select id="stage"><option value="">请选择业务环节</option>'+['商品企划','研发打版','采购与排产','渠道上新','品质与售后','库存与补货','成本与利润','组织协同'].map(a=>'<option>'+a+'</option>').join('')+'</select></label><label>想改善的工作<textarea id="need" placeholder="例如，每周上新 30 款，尺码表需要重复录入"></textarea></label><label>优先目标<select id="goal"><option>降低差错率</option><option>缩短交付时间</option><option>降低单款成本</option><option>提高正价售罄率</option><option>改善贡献利润</option><option>减少库存资金占用</option><option>提升准时交付率</option></select></label><button class="cta" id="copy">复制简报</button>　<button class="under" id="save">下载 TXT ↓</button><p id="feedback" role="status"></p>')
- const report=()=>['曼加塔｜试点咨询需求','业务环节　'+($('#stage').value||'待沟通'),'工作现状　'+($('#need').value.trim()||'待沟通'),'优先目标　'+$('#goal').value,'希望共同确定样本范围、当前基线与验收标准。'].join('\n')
- $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('#feedback').textContent='简报已复制，尚未发送。'}catch{$('#feedback').textContent='当前浏览器无法复制，请下载 TXT。'}}
+ const brand=$('header .logo').textContent.trim()
+ popup('<h2>准备咨询需求</h2><p>草稿保留到刷新页面为止，内容仅在本机处理，不会自动发送。</p><label>业务环节<select id="stage"><option value="">请选择业务环节</option>'+['商品企划','研发打版','采购与排产','渠道上新','品质与售后','库存与补货','成本与利润','组织协同'].map(a=>'<option>'+a+'</option>').join('')+'</select></label><label>想改善的工作<textarea id="need" placeholder="例如，每周上新 30 款，尺码表需要重复录入"></textarea></label><label>优先目标<select id="goal"><option>降低差错率</option><option>缩短交付时间</option><option>降低单款成本</option><option>提高正价售罄率</option><option>改善贡献利润</option><option>减少库存资金占用</option><option>提升准时交付率</option></select></label><button class="cta" id="copy">复制简报</button>　<button class="under" id="save">下载 TXT ↓</button><p id="feedback" role="status"></p>')
+ for(const field of ['stage','need','goal']){
+  const el=$('#'+field)
+  if(field in briefDraft)el.value=briefDraft[field]
+  el.oninput=()=>{
+   briefDraft[field]=el.value
+   $('#feedback').textContent=''
+  }
+ }
+ const report=()=>[brand+'｜试点咨询需求','业务环节　'+($('#stage').value||'待沟通'),'工作现状　'+($('#need').value.trim()||'待沟通'),'优先目标　'+$('#goal').value,'希望共同确定样本范围、当前基线与验收标准。'].join('\n')
+ const feedback=$('#feedback')
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());feedback.textContent='简报已复制，尚未发送。'}catch{feedback.textContent='当前浏览器无法复制，请下载 TXT。'}}
  $('#save').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob(['\ufeff',report()],{type:'text/plain;charset=utf-8'}))
-  a.download='曼加塔-咨询需求.txt';a.click()
+  a.download=brand+'-咨询需求.txt';a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
 }
@@ -143,7 +160,7 @@ function paint(el,src){
   canvas.setAttribute('aria-hidden','true')
   canvas.className='threadLight'
   panel.append(canvas)
-  let w,h,raf=0,last=0,elapsed=0
+  let w,h,span,base,raf=0,last=0,elapsed=0
   function draw(now){
    raf=requestAnimationFrame(draw)
    if(now-last<22)return
@@ -152,8 +169,7 @@ function paint(el,src){
    const t=elapsed*.001
    const narrow=w<740
    ctx.clearRect(0,0,w,h)
-   const span=Math.min(h,w*1.04)
-   const base=cover?(narrow?.721:.714):.465
+   const weight=cover ? .62 : 1
    const samples=narrow?96:160
    const scale=Math.max(.72,Math.min(w/1300,1.45))
    function flare(x,y,r,color,glint){
@@ -182,8 +198,10 @@ function paint(el,src){
      const edge=Math.abs(2*u-1)
      const y=.104*sin(6.15*u+phase)+.047*cos(11.8*u-1.21*t+2*band)
      const env=.26+.89*edge
-     centers.push(h*base+span*(env*y+.038*cos(4.3*u+phase*.8)+.028*(1-edge)))
-     radii.push(span*env*(band?.067:.092))
+     const wave=env*y+.038*cos(4.3*u+phase*.8)+.028*(1-edge)
+     // Ease the crests near the controls without flattening the twist.
+     centers.push(base+span*(cover ? .108*Math.tanh(wave/.17) : wave))
+     radii.push(span*env*(band?.067:.092)*(cover ? .42 : 1))
      twists.push(10*u+phase*1.16+band*2)
     }
     function pos(i,k){
@@ -201,12 +219,12 @@ function paint(el,src){
     for(let i=0;i<=samples;i++)ctx.lineTo(i*w/samples,pos(i,-1))
     for(let i=samples;i>=0;i--)ctx.lineTo(i*w/samples,pos(i,1))
     ctx.fill()
-    const n=band?18:21
+    const n=cover?(band?10:12):(band?18:21)
     for(let j=0;j<=n;j++){
      const k=j*2/n-1
      const trim=!j||j===n
      ctx.strokeStyle='rgba('+rgb+','+(trim?.92:j%3?.24:.46)+')'
-     ctx.lineWidth=scale*(trim?1.75:.78)
+     ctx.lineWidth=scale*weight*(trim?1.75:.78)
      ctx.beginPath()
      for(let i=0;i<=samples;i++)ctx.lineTo(i*w/samples,pos(i,k))
      ctx.stroke()
@@ -229,14 +247,14 @@ function paint(el,src){
       const at=(dir===1?index:index+1)-i*dir
       if(at>=0&&at<=samples)ctx.lineTo(at*w/samples,pos(at,k))
      }
-     ctx.strokeStyle=trail;ctx.lineWidth=scale*2.35;ctx.stroke()
-     flare(x,y,scale*(j===1?27:16),rgb,j===1)
+     ctx.strokeStyle=trail;ctx.lineWidth=scale*weight*2.35;ctx.stroke()
+     flare(x,y,scale*weight*(j===1?27:16),rgb,j===1)
     }
     for(let j=0;j<(narrow?36:72);j++){
      const u=(.61803*j+t*(.11+(j%9)*.009))%1
      const at=Math.floor(u*samples),k=sin(j*537.12)
      const y=pos(at,k)+radii[at]*sin(j*3.74+t*.7)*1.6
-     const radius=scale*(.85+.68*cos(t*3.4+j))
+     const radius=scale*weight*(.85+.68*cos(t*3.4+j))
      ctx.fillStyle='rgba('+rgb+','+(.54+.42*sin(j+t*3))+')'
      ctx.beginPath();ctx.arc(u*w,y,radius,0,TAU);ctx.fill()
     }
@@ -250,6 +268,8 @@ function paint(el,src){
    const scale=Math.min(devicePixelRatio,1.4)
    if(w!==panel.clientWidth||h!==panel.clientHeight){
     w=panel.clientWidth;h=panel.clientHeight
+    span=Math.min(h,w*1.04)
+    base=cover?rail.parentElement.offsetTop-.14*span-8:h*.465
     canvas.width=w*scale;canvas.height=h*scale
     ctx.setTransform(scale,0,0,scale,0,0)
    }

@@ -234,7 +234,7 @@
 }
 .receipt .routeName small{position:relative;padding-left:2.2em}
 .receipt .routeName small:before{content:"";position:absolute;left:0;top:50%;translate:0 -50%;width:1.44em;height:1.44em;border-radius:50%;background:conic-gradient(var(--lime) var(--run),#65839b55 0);mask:radial-gradient(circle closest-side,transparent 73%,#000 78%)}
-#view .previousShot{clip-path:inset(0 0 0 var(--cut))}
+.imageSpace .previousShot{clip-path:inset(0 0 0 var(--cut))}
 .swimRows b,.swimRows>div,.axis span,.deptIcon{transition:background-color .55s,color .55s,border-color .55s,box-shadow .55s}
 #examples #nodes button,#swim #jobs button{
  transition:background-color .58s ease-in-out,color .48s ease-in-out,border-color .52s ease,box-shadow .62s ease,transform .24s ease;

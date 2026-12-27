@@ -42,14 +42,17 @@
 #apps button{font-size:12px;padding:8px 0;gap:4px}
 
 #apps svg{width:21px}
-#photoDesk{height:55svh;min-height:382px;grid-template-rows:1fr 81px}
+#photoDesk{height:min(55svh,100vw + 81px);min-height:min(382px,100vw + 81px);grid-template-rows:1fr 81px}
 #film{padding:8px 2vw}
 #inspector,#result{padding:20px 5vw;overflow:visible}
 #inspector{gap:9px}
 #inspector label{padding:5px 0}
 #review{gap:8px}
 #review label{padding:.7em 0}
+.frameSettings{order:-1}
+.frameSettings>div:first-child{margin-bottom:6px}
 #ratios button{min-height:40px}
+#inspector h3{margin-top:.8em}
 #otherTool{min-height:530px}#otherTool>div{width:100%}
 #board{height:490px;flex:none}
 #nodes button{width:39%;min-height:65px;font-size:14px}

@@ -24,6 +24,14 @@ const plan=[
 const connections=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,7],[7,8],[6,8],[8,10],[9,10],[10,11],[11,8],[10,12],[12,13],[8,14],[14,15],[13,15],[15,16],[16,17]]
 
 const charge=()=>+(values[0]-values[1]).toFixed(2)
+// Clearing the floor unlocks review. Only explicit approval closes the task.
+function priceReview(){
+ const gap=+(charge()-values[2]).toFixed(2)
+ const approved=gap>=0&&batch.discountOK
+ const status=gap<0?'低于底价':approved?'价格已批':'待审批'
+ const summary=gap<0?'低于底价 '+currency(-gap):approved?'价格已批':'达到底价，待审批'
+ return {gap,approved,status,summary}
+}
 function state(){
  const [files,spec,sample]=checks[0]
  const ready=sample&&!!batch.photo, priced=charge()>=values[2],cleared=ready&&batch.planned&&priced&&batch.discountOK
@@ -59,9 +67,9 @@ const laneNotes=[
  '核对插单后的产能与交期，确认上新时间。',
  ()=>`标价 ${currency(values[0])}，叠加优惠 ${currency(values[1])}，送财务复核。`,
  ()=>`本款底价 ${currency(values[2])}，低于底价退回运营。`,
- ()=>charge()<values[2]?`到手价低于底价 ${currency(values[2]-charge())}，退回运营。`:'达到底价，转交负责人审批。',
+ ()=>priceReview().summary+(charge()<values[2]?'，退回运营。':'。'),
  ()=>charge()>=values[2]?'已满足底价要求，无需再调整优惠。':values[0]<values[2]?'标价低于底价，需先调整标价。':`将总优惠降至 ${currency(values[0]-values[2])} 以内，再送审。`,
- '核对主图、排产和价格，确认后交店铺上架。',
+ ()=>batch.discountOK?'价格已批，按本次审批金额交店铺上架。':'核对主图、排产和价格，确认后交店铺上架。',
  '按已放行数量发布，隔离品不计入可售库存。',
  '根据核准规格与活动规则准备客服答复。',
  '核对退换条款，记录尺码、订单和批次。',
@@ -84,7 +92,7 @@ function showLaneJob(i){
 function renderMap(){
  document.dispatchEvent(new Event("batchchange"))
  const s=state(),at=activeTask(s),net=charge(),under=net<values[2]
- $('#quote').textContent=currency(net)+'　'+(under?'低于底价 '+currency(values[2]-net):'达到底价')
+ $('#quote').textContent=currency(net)+'　'+priceReview().summary
  $('#quote').classList.toggle('priceGap',under)
  refreshTicket()
  const captions={7:batch.planned?'排程已接收':'排产交接',4:checks[0][2]?'已核样衣':'样衣核对',6:batch.photo?'主图已选':'图文交付',8:'优惠 '+currency(values[1]),9:'底价 '+currency(values[2]),10:currency(net),11:under?'调整优惠':'无需调整',12:batch.discountOK?'价格已批':'批准价格',13:batch.listed?'已上架':'店铺上架'}
@@ -142,7 +150,7 @@ function drawWires(){
  }).join('')
 }
 function sopView(i){
- proc=0;step=i;$('#procedure').selectedIndex=0;renderStep();jump('sop')
+ proc=0;step=i;$('#procedure').selectedIndex=0;renderStep();jump('sop',{task:true})
 }
 function inspectPhoto(){
  popup('<h2>云纹外套 · 主图</h2><canvas class="chosenPhoto" aria-label="已选商品主图"></canvas><button class="cta" data-demo="6">重新制作 ↗</button>')
@@ -219,6 +227,9 @@ function copyPhoto(canvas){
  canvas.getContext('2d').drawImage(batch.photo,0,0)
 }
 function refreshTicket(){
+ if(isPrice()&&$('#reviewRoute')){
+  $('#reviewRoute').textContent=(wrong?'返回泳道 · 调价':batch.discountOK?'已审批 · 查看泳道':'送交审批')+' ↗'
+ }
  for(const tile of [$('#samplePhoto'),$('#result .crop'),$('#nodes .mini')]){
   if(!tile)continue
   if(tile.id!=='samplePhoto'&&!isPrice())continue

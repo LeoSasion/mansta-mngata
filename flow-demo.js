@@ -138,7 +138,7 @@ function setCase(i){
  '<div id="answer">'+(isPrice()?'<p>到手价　'+currency(net)+'</p><strong>'+answer+'</strong><div class="reviewLinks"><button class="opJump" data-demo="1">改价 SOP ↗</button><a class="opJump" href="#profit">单件贡献 ↗</a></div>':'<strong>'+['达成率约 175.5% · 待核对','排除无依据的防水词','','缺少防水检测依据','胸宽与胸围需分列','小码袖口偏紧 · 待复核'][i]+'</strong>')+'<button class="cta" id="reviewRoute">'+(isPrice()?(wrong?'返回泳道 · 调价':'送交审批'):'查看处理依据')+' ↗</button></div><p id="pending">等待运行完成…</p><small>模拟数据 · 不写入店铺</small>'
  if(!isPrice())$('#reviewRoute').onclick=()=>popup('<h2>'+route[wrong?4:5]+'</h2><p>'+workflows[i][1]+'</p><p>'+demos[i][1]+'</p><p>'+workflows[i][2]+'</p>')
  if(isPrice()){
- $('#reviewRoute').onclick=()=>{jump('swim');if(!wrong)approve()}
+ $('#reviewRoute').onclick=()=>{jump('swim');if(!wrong&&!batch.discountOK)approve()}
  $('#prices').oninput=()=>{
   resultReady=false;progress=0
   $('#pending').textContent='已修改价格，请重新试算。'
@@ -165,24 +165,27 @@ $('#nodes').addEventListener('click',e=>{
  const picked=e.target.closest('button')
  $$('#nodes button').forEach(b=>b.classList.toggle('currentPhase',b===picked))
 },true)
-$('#workflow').onchange=e=>setCase(e.target.selectedIndex)
+$('#workflow').onchange=e=>{
+ workflowPanel.removeAttribute('data-manual')
+ setCase(e.target.selectedIndex)
+}
 $('#run').onclick=()=>playing?pauseWorkflow():workflowPanel.dispatchEvent(new Event('starttour'))
 $('#restart').onclick=()=>{progress=0;workflowPanel.dispatchEvent(new Event('starttour'))}
 $('#seek').oninput=e=>{progress=e.target.value/100;pauseWorkflow()}
 animateRoute($("#edges"))
 setCase(2)
 new ResizeObserver(redrawLines).observe($('#board'))
-function goSop(i){$('#procedure').selectedIndex=i;$('#procedure').onchange({target:$('#procedure')});jump('sop')}
+function goSop(i){$('#procedure').selectedIndex=i;$('#procedure').onchange({target:$('#procedure')});jump('sop',{task:true})}
 dialog.addEventListener('click',e=>{
  if(e.target.id==='related'){
  dialog.close()
- if(proc===1){setCase(2);jump('examples')}else{openTool(proc===0?3:1);jump('bench')}
+ if(proc===1){setCase(2);jump('examples')}else{openTool(proc===0?3:1);jump('bench',{task:proc===0})}
  }
 })
 function goDemo(i){
  if(typeof i==='string'){jump(i);return}
  if(i<3)goSop(i)
- else if(i<8){openTool(i-3);jump('bench')}
+ else if(i<8){openTool(i-3);jump('bench',{task:i===6})}
  else{setCase(i-8);jump('examples');startRun()}
 }
 document.addEventListener('click',e=>{

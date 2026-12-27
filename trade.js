@@ -87,7 +87,7 @@
    P('.txOpening').classList.toggle('txLoss',gain<0)
    P('.txPrice span').textContent='标价 '+amount(s.price)
    P('.txPrice strong').textContent='成交 '+amount(net)
-   P('.txCheck span').textContent=net<s.floor?'底价 '+amount(s.floor)+'，低 '+amount(s.floor-net):'达到底价 '+amount(s.floor)
+   P('.txCheck span').textContent=net<s.floor?'底价 '+amount(s.floor)+'，低 '+amount(s.floor-net):'底价 '+amount(s.floor)+' · '+priceReview().status
    P('.txCheck').classList.toggle('txLoss',net<s.floor)
    parameters[0].max=s.price
    parameters[0].step=Number.isInteger(s.discount)&&Number.isInteger(s.price)?'1':'0.01'
@@ -271,11 +271,12 @@
  tour('stock',3500,()=>focusSku(rotation[(rotation.indexOf(selected)+1)%rotation.length]),2750)
  let lastProfit,lastStock
  function render(){
-   const p=[s.price,s.discount,s.floor,s.cost,s.extra,s.qty,s.fee,s.freight,s.ad,s.loss].join()
+   const p=[s.price,s.discount,s.floor,s.cost,s.extra,s.qty,s.fee,s.freight,s.ad,s.loss,batch.discountOK].join()
    const r=[s.cost,s.lead,s.budget,s.cap].join()
    if(lastProfit!==p){lastProfit=p;renderProfit()}
    if(lastStock!==r){lastStock=r;renderStock()}
  }
  Ops.watch(render)
+ document.addEventListener('batchchange',render)
  render()
 })()
