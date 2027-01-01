@@ -1,27 +1,27 @@
-const departmentsInFlow=['商品企划','设计版房','生产计划','视觉内容','店铺运营','财务审核','客户服务']
-const stages=['市场洞察','选款打版','样衣确认','素材生产','活动配置','价格复核','渠道上架','反馈迭代']
-const batch={photo:'',discountOK:false,release:false,planned:false,listed:false,feedback:false}
-const plan=[
- [0,0,'趋势洞察',()=>goDemo(5)],
- [1,0,'款式企划',()=>jump('planning')],
- [1,1,'打版归档',()=>sopView(0)],
- [2,1,'规格核定',()=>sopView(1)],
- [2,3,'样衣核对',()=>sopView(2)],
- [3,3,'主图制作',()=>goDemo(6)],
- [4,3,'图文交付',()=>batch.photo?inspectPhoto():goDemo(6)],
- [3,2,'排产交接',capacity],
- [4,4,'活动配置',priceView],
- [4,5,'审批底价',priceView],
- [5,5,'价格复核',priceView],
- [5,4,'调整优惠',priceView],
- [6,5,'批准价格',approve],
- [6,4,'店铺上架',publish],
- [5,6,'问答准备',()=>goDemo(4)],
- [6,6,'售后工单',()=>goSop(2)],
- [7,6,'评价分析',()=>goDemo(13)],
- [7,0,'改款建议',feedback]
+const {teams:departmentsInFlow,phases:stages,links:connections}=LaunchNetwork
+const batch={photo:'',discountOK:false,release:false,planned:false,listed:false,feedback:false,listing:''}
+const salesForBatch=()=>batch.listing?OrderDesk.linked():[]
+const actionsForLane=[
+  ()=>goDemo(5),
+  ()=>jump('planning'),
+  ()=>sopView(0),
+  ()=>sopView(1),
+  ()=>sopView(2),
+  ()=>goDemo(6),
+  ()=>batch.photo?inspectPhoto():goDemo(6),
+  capacity,
+  priceView,
+  priceView,
+  priceView,
+  priceView,
+  approve,
+  publish,
+  ()=>goDemo(4),
+  ()=>salesForBatch().length?OrderDesk.show('listed'):goSop(2),
+  ()=>salesForBatch().length?OrderDesk.show('ledger'):goDemo(13),
+  feedback
 ]
-const connections=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,7],[7,8],[6,8],[8,10],[9,10],[10,11],[11,8],[10,12],[12,13],[8,14],[14,15],[13,15],[15,16],[16,17]]
+const plan=LaunchNetwork.positions.map((row,i)=>[...row,actionsForLane[i]])
 
 // Keep the submitted amount while a platform reply is outstanding, even if
 // someone tries a new quote. Approval alone cannot settle an unknown result.
@@ -38,8 +38,9 @@ function priceReview(){
 }
 function state(){
  const [files,spec,sample]=checks[0]
+ const orders=salesForBatch(),settled=batch.listed&&(orders.length?orders.every(o=>!OrderBook.open(o)):checks[2][3])
  const ready=sample&&!!batch.photo, priced=charge()>=values[2],cleared=ready&&batch.planned&&priceReview().approved
- return [true,true,files,spec,sample,!!batch.photo,ready,batch.planned,ready&&batch.planned,true,priced&&ready&&batch.planned,!priced,cleared,batch.listed,ready,batch.listed&&checks[2][3],batch.listed&&checks[2][3],batch.feedback]
+ return [true,true,files,spec,sample,!!batch.photo,ready,batch.planned,ready&&batch.planned,true,priced&&ready&&batch.planned,!priced,cleared,batch.listed,ready,settled,settled,batch.feedback]
 }
 const activeTask=s=>[2,3,4,5,7,8,10,12,13,15,17].find(i=>!s[i])??-1
 const nextLabel={2:'归档资料',3:'确认参数',4:'核对样衣',5:'制作主图',7:'核对排产',8:'配置活动',10:'调整优惠',12:'审核价格',13:'审核上架',15:'处理退换',17:'回传建议'}
@@ -100,7 +101,12 @@ function renderMap(){
  $('#quote').textContent=currency(net)+'　'+priceReview().summary
  $('#quote').classList.toggle('priceGap',under||!!exception)
  refreshTicket()
- const captions={7:batch.planned?'排程已接收':'排产交接',4:checks[0][2]?'已核样衣':'样衣核对',6:batch.photo?'主图已选':'图文交付',8:'优惠 '+currency(values[1]),9:'底价 '+currency(values[2]),10:currency(net),11:under?'调整优惠':'无需调整',12:exception||(batch.discountOK?'价格已批':'批准价格'),13:batch.listed?'已上架':'店铺上架'}
+ const captions={7:batch.planned?'排程已接收':window.opsReady&&Ops.s.materialHold?'物料待交接':'排产交接',4:checks[0][2]?'已核样衣':'样衣核对',6:batch.photo?'主图已选':'图文交付',8:'优惠 '+currency(values[1]),9:'底价 '+currency(values[2]),10:currency(net),11:under?'调整优惠':'无需调整',12:exception||(batch.discountOK?'价格已批':'批准价格'),13:batch.listed?'已上架':'店铺上架'}
+ if(salesForBatch().length){
+  captions[15]=s[15]?'售后已结':'订单履约'
+  captions[16]='成交复盘'
+  captions[17]='回传反馈'
+ }
  jobEls.forEach((b,i)=>{
   b.className=i===at?'nextJob':s[i]&&i!==11?'jobDone':''
   if((under&&(i===10||i===11))||(exception&&i===12))b.classList.add('alertJob')
@@ -110,10 +116,12 @@ function renderMap(){
  const completed=s.filter((yes,index)=>yes&&index!==11).length
  $('#laneCount').textContent=at===-1?'本轮已完成':'已完成 '+completed+' / '+(s.length-1)
  showLaneJob(at===-1?17:at)
- $('#advance').textContent=at===-1?'新一轮演练 ↻':'待办 · '+(at===12&&exception?exception:nextLabel[at])+' →'
+ $('#advance').textContent=at===-1?(window.opsReady&&Ops.run?.started()?'整款复盘 ↗':'新一轮演练 ↻'):'待办 · '+(at===12&&exception?exception:at===15&&salesForBatch().length?'继续跟单':nextLabel[at])+' →'
  $('#advance').onclick=()=>at===-1?resetBatch():plan[at][3]()
- drawWires()
- positionLane(at===-1?17:at)
+ if($('#swim').classList.contains('inShot')){
+  drawWires()
+  positionLane(at===-1?17:at)
+ }
 }
 function positionLane(i,smooth=false){
  const view=$('#laneViewport')
@@ -167,6 +175,7 @@ function confirmJob(title,line,action,fn){
 }
 function capacity(){
  if(!checks[0][1])return sopView(1)
+ if(Ops.s.materialHold)return SupplyDesk.show()
  jump('schedule')
 }
 function priceView(){setCase(2);jump('examples')}
@@ -178,6 +187,7 @@ function approve(){
   batch.discountOK=true
   checks[1][0]=checks[1][1]=true
   if(proc===1){step=2;renderStep()}
+  if(Ops.run?.started())Ops.run.publish()
  })
 }
 function blocked(){
@@ -186,13 +196,28 @@ function blocked(){
  confirmJob('等待上游交接',departmentsInFlow[plan[at][1]]+' · '+nextLabel[at],'前往处理',()=>plan[at][3]())
 }
 function publish(){
+ if(Ops.run?.started())return Ops.run.publish()
  if(priceReview().exception)return goSop(1)
- if(batch.listed)return confirmJob('模拟上架完成','云纹外套 · '+currency(charge()),'查看售后',()=>goSop(2))
+ if(batch.listed)return OrderDesk.show('listed')
  if(!state()[12])return blocked()
- confirmJob('审核上架','主图已选 · 可售 '+(Ops.s.qty-Ops.s.hold)+' 件 · 到手价 '+currency(charge())+'<br>仅更新演示状态。','模拟上架',()=>{checks[0][3]=true;batch.listed=true;renderStep()})
+ const {available,locked,heldSizes}=OrderDesk.summary()
+ if(!available)return confirmJob('暂无可售库存','先核对已锁件、盘点暂停和首批放行凭证。','核对库存',()=>OrderDesk.show('ledger'))
+ const note=heldSizes.length?heldSizes.join(' / ')+' 码盘点暂停。':locked?'另有 '+locked+' 件已锁库。':'仅更新演示状态。'
+ confirmJob('审核上架','主图已选 · 可售 '+available+' 件 · 到手价 '+currency(charge())+'<br>'+note,'模拟上架',()=>{checks[0][3]=true;batch.listed=true;batch.listing=OrderDesk.token();renderStep()})
 }
 function feedback(){
  if(!state()[16])return blocked()
+ const orders=salesForBatch()
+ if(orders.length){
+  const count=orders.filter(o=>o.claim).length
+  const value=orders.reduce((n,o)=>n+OrderBook.statement(o).contribution,0)
+  const qc=orders.some(o=>o.claim&&o.claim.reason<3)
+  return confirmJob('回传本轮成交结果',orders.length+' 单已结算 · 售后 '+count+' 单<br>合计贡献 '+OrderBook.money(value),qc?'交给品控复查':'交给经营复盘',()=>{
+   batch.feedback=true
+   if(qc)ReviewDesk.open(orders.find(o=>o.claim&&o.claim.reason<3).ref)
+   else jump('cockpit')
+  })
+ }
  if(SopRecord.order.at!==2){
   const shipping=SopRecord.order.at===1
   return confirmJob('履约反馈',shipping?'记录拦截与改派结果，更新客服答复。':'核对停拣回执，回查库存记录。','回传履约团队',()=>{batch.feedback=true;jump(shipping?'scene26':'stock')})
@@ -202,45 +227,57 @@ function feedback(){
 function invalidate(){
  if(batch.listed)SopRecord.resetReturn()
  if(window.opsReady)SopRecord.resetPrice()
- batch.discountOK=false;batch.listed=false;batch.feedback=false;checks[0][3]=false
+ batch.discountOK=false;batch.listed=false;batch.listing='';batch.feedback=false;checks[0][3]=false
 }
 function priceUpdated(){
  invalidate();renderStep()
 }
-function deliver(canvas){
- // Keep the selected preview. Drawing is allowed even when file:// blocks pixel reads.
- batch.photo=canvas
+function setBatchPhoto(next=''){
+ const old=batch.photo
+ if(old===next)return
+ batch.photo=next
+ if(old)old.width=old.height=0
  if(tool===0)Studio.mount(0)
+}
+function deliver(canvas){
+ // Keep the full crop even when file:// blocks pixel reads.
+ setBatchPhoto(canvas)
  invalidate()
- dialog.close();renderStep();renderMap();jump('swim')
+ dialog.close();renderStep();renderMap()
+ if(Ops.run?.started())return Ops.run.publish()
+ jump('swim')
 }
 function resetBatch(){
- batch.photo='';batch.planned=false;invalidate()
+ if(Ops.run?.started())return Ops.run.hub()
+ setBatchPhoto();batch.planned=false;invalidate()
  checks.forEach(c=>c.fill(false));selectedParts.clear()
  Ops.update({price:499,discount:110,floor:399});setCase(2);renderStep();renderMap()
 }
 function handover(p,origin){
  if(origin<0){
-  if(p===0){batch.photo='';batch.planned=false;invalidate()}
+  if(p===0){setBatchPhoto();batch.planned=!!Ops.run?.dispatched();invalidate()}
   if(p===2)batch.feedback=false
   if(p===1)invalidate()
  }
  renderMap()
+ if(p===0&&origin===2&&Ops.run?.started())return Ops.run.hub()
  if(p===0&&origin===2){if(!batch.photo)goDemo(6);else jump('swim')}
  else if(origin===3)jump('swim')
 }
-new ResizeObserver(()=>{
+watchDiagram($('#swim'),$('#laneMap'),()=>{
  drawWires()
  const current=jobEls.findIndex(b=>b.classList.contains('previewJob'))
  if(current>=0)positionLane(current)
-}).observe($('#laneMap'))
+},()=>$('#wires').replaceChildren())
 renderMap()
 
 
-function copyPhoto(canvas){
- canvas.width=batch.photo.width
- canvas.height=batch.photo.height
- canvas.getContext('2d').drawImage(batch.photo,0,0)
+function copyPhoto(canvas,maxWidth=batch.photo.width){
+ canvas.width=Math.min(batch.photo.width,maxWidth)
+ canvas.height=Math.round(batch.photo.height*canvas.width/batch.photo.width)
+ const ctx=canvas.getContext('2d')
+ ctx.imageSmoothingQuality='high'
+ ctx.drawImage(batch.photo,0,0,canvas.width,canvas.height)
 }
 function refreshTicket(){
  if(isPrice()&&$('#reviewRoute')){
@@ -249,12 +286,15 @@ function refreshTicket(){
  }
  for(const tile of [$('#samplePhoto'),$('#result .crop'),$('#nodes .mini')]){
   if(!tile)continue
-  if(tile.id!=='samplePhoto'&&!isPrice())continue
   let preview=tile.querySelector('canvas')
-  if(!batch.photo)preview?.remove()
-  else if(preview?.source!==batch.photo){
+  if(!batch.photo||tile.id!=='samplePhoto'&&!isPrice()){
+   if(preview?.source){preview.width=preview.height=0;preview.remove()}
+   tile.classList.remove('selectedPhoto')
+   continue
+  }
+  if(preview?.source!==batch.photo){
    if(!preview){preview=document.createElement('canvas');tile.append(preview)}
-   copyPhoto(preview)
+   copyPhoto(preview,tile.id==='samplePhoto'?180:480)
    preview.source=batch.photo
   }
   tile.classList.toggle('selectedPhoto',!!batch.photo)

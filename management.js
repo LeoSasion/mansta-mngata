@@ -24,8 +24,8 @@
   [3,'材料核价',()=>`按用料和工价核得单件 ${yuan(s.cost)}，向计划员确认齐套时间。`],
   [4,'交期测算',()=>`同款急单 ${s.rush} 件，预计首单 D${s.day} 齐货。`],
   [5,'工序派工','按裁片包号派工，记录车缝产线和实际产出。'],
-  [6,'成衣终检',()=>s.hold?'抽出 4 件盘扣偏位成衣，返修件单独复检。':'4 件返修品已复检放行，补录入库。'],
-  [7,'库存交接',()=>`首批已放行 ${s.qty-s.hold} 件，按款色码核对可售数量。`],
+  [6,'成衣终检',()=>Ops.run?.awaitingStock()?'首单还在生产，终检后由仓库签收。':s.hold?'首检抽出 4 件扣位偏差，仍有 '+s.hold+' 件待返修复检。':'4 件返修品已复检放行，补录入库。'],
+  [7,'库存交接',()=>Ops.run?.awaitingStock()?'尚未签收入库，不可锁库或出库。':`首批已放行 ${s.qty-s.hold} 件，按款色码核对可售数量。`],
   [8,'主图核对','对照实物核对扣位、领型和刺绣，再交付渠道主图。'],
   [9,'活动试算',()=>`标价 ${yuan(s.price)}，优惠 ${yuan(s.discount)}，送财务复核。`],
   [10,'利润复核',()=>`预计单件贡献 ${yuan(margin())}。${priceReview().summary}。`],
@@ -142,7 +142,8 @@
  watch(()=>showRole(position))
 
  // Season plan. First order is the fixed 240-piece white lot; OTB is reserved for later drops.
- const ratios=[[36,84,84,36],[24,96,96,24],[24,72,96,48]]
+ const ratios=RunBook.mixes
+ Ops.firstPlan=()=>ratios[Ops.s.mix??0].slice()
  const seasons=['沿用历史','加深中码','偏宽松码']
  const stages=[
  ['试销','云白首单','固定首批数量，对比三种尺码深度。','scene10','样衣评审'],
@@ -172,6 +173,7 @@
  </div><div class="ovFoot planEnd"><strong></strong><span></span><a class="opJump"></a></div>`)
  const stack=$$('.planStack>div')
  let wave=0
+ Ops.chooseMix=sizePlan
  function sizePlan(i){
   mark('.planLegend div',i)
   stack.forEach((el,k)=>{
@@ -235,7 +237,8 @@
  const co=mount('cockpit','经营决策','这款外套，离目标还有多远？',`
   <div class="execGrid">
    <div class="execTrend">
-    <div class="execTop">首单 · 贡献利润试算 <button class="opJump">计算口径 ↗</button></div>
+    <div class="execTop"><b id="execLabel">首单贡献试算</b>
+     <button class="opJump">计算口径 ↗</button><button id="execMode" aria-pressed="false">按单复盘 ⇄</button></div>
     <div class="execDial">
      <svg viewBox="0 0 400 224" aria-hidden="true">
        <path d="M20 202 A180 180 0 0 1 380 202" pathLength="100" />
@@ -250,15 +253,83 @@
     </div>
     <label for="execQty">模拟售出 <strong></strong></label>
     <input id="execQty" type="range" min="0" max="236" value="210">
+    <div id="execActual" hidden><span></span><button id="execDaily" class="opJump" data-receipt="day">成交日报 ↗</button></div>
     <div class="execIndicators"></div>
    </div>
-   <div class="execRows"><div class="execTop">跨部门待办 <span id="execCount" role="status"></span></div><div id="execLinks"></div></div>
+   <div class="execRows"><div class="execTop">跨部门待办 <button class="opJump" data-order-open="ledger">成交复盘 ↗</button><span id="execCount" role="status"></span></div><div id="execLinks"></div></div>
   </div>
   <div class="execClock">${meetings.map(([label,name])=>`<button>${label}<b>${name}</b></button>`).join('')}</div>
-  <div class="ovFoot execEnd"><strong></strong><span></span><a class="opJump"></a></div>`)
+  <div class="ovFoot execEnd"><strong></strong><span></span><a class="opJump"></a><button id="execDecision" class="opJump" hidden>核对记录 ↗</button></div>`)
  let meeting=1
+ const modeButton=$('#execMode'),byOrder=$('#execActual')
+ let activeBook=null,chartKind='forecast'
+ function switchChart(kind){
+  if(kind===chartKind)return
+  chartKind=kind
+  const ledger=kind==='orders'
+  co.classList.toggle('usesOrders',ledger)
+  modeButton.setAttribute('aria-pressed',ledger)
+  modeButton.textContent=ledger?'回到试算 ⇄':'按单复盘 ⇄'
+  $('#execLabel').textContent=ledger?'已结贡献':'首单贡献试算'
+  $('.execTop .opJump').textContent=ledger?'贡献构成 ↗':'计算口径 ↗'
+  byOrder.hidden=!ledger
+  qty.hidden=$('.execTrend label').hidden=ledger
+  $('.execEnd a').hidden=ledger
+  $('#execDecision').hidden=!ledger
+  $('#execLinks').replaceChildren()
+  meeting=0
+  beforeVisit=null
+  if(!ledger)activeBook=null
+  const clock=ledger?OrderDesk.trading().tasks.map(([name,dept])=>[name,dept]):meetings
+  const sequence=$('.execClock')
+  sequence.innerHTML=clock.map(([label,name])=>`<button>${label}<b>${name}</b></button>`).join('')
+  bindClock()
+  cockpit()
+ }
+ function ledgerOverview(){
+  const {t,tasks}=activeBook=OrderDesk.trading()
+  cancelAnimationFrame(roll)
+  co.classList.remove('comparing')
+  impact.hidden=true
+  dial(t.contribution/100)
+  byOrder.querySelector('span').textContent='已结 '+t.done+' 单　待结 '+t.live+' 单　已撤 '+(t.count-t.live-t.done)+' 单'
+  $('#execDaily').hidden=!t.done
+  $('.execIndicators').innerHTML=['已结净收入','已结退款','已结应收'].map((k,i)=>'<span>'+k+'<b>'+OrderBook.money([t.net,t.refund,t.due][i])+'</b></span>').join('')
+  const links=$('#execLinks')
+  const pending=tasks.filter(row=>!row[4]).length
+  $('#execCount').textContent=pending?'待处理 '+pending+' / '+tasks.length:'当前无待办'
+  const sorted=tasks.map((row,i)=>i).sort((a,b)=>Number(tasks[a][4])-Number(tasks[b][4]))
+  sorted.forEach((n,index)=>{
+   const [name,,status,hint,done,open]=tasks[n]
+   let row=links.querySelector('[data-group="'+n+'"]')
+   if(!row){
+    row=document.createElement('button')
+    row.dataset.group=n
+    row.innerHTML='<small>'+name+'</small><strong></strong><span></span><b>↗</b>'
+   }
+   row.onclick=()=>{meetingAt(n);open()}
+   row.classList.toggle('settled',done)
+   row.querySelector('strong').textContent=status
+   row.querySelector('span').textContent=hint
+   if(links.children[index]!==row)links.insertBefore(row,links.children[index]||null)
+  })
+  meetingAt(meeting)
+ }
+ Ops.ledgerView=()=>switchChart('orders')
+ modeButton.onclick=()=>switchChart(activeBook?'forecast':'orders')
+ $('#execDaily').onclick=()=>{CaseLab.useLedger(true);goDemo(8)}
+ $('#execDecision').onclick=()=>activeBook.tasks[meeting][5]()
+ document.addEventListener('reviewchange',()=>{if(activeBook)ledgerOverview()})
  function meetingAt(i){
   meeting=i
+  if(activeBook){
+   const [,team,,,,,description]=activeBook.tasks[i]
+   mark('.execClock',i)
+   $('.execEnd strong').textContent=team
+   $('.execEnd span').textContent=description
+   $$('#execLinks button').forEach(row=>row.classList.toggle('meetingFocus',+row.dataset.group===i))
+   return
+  }
   const [,,owner,decision,to]=meetings[i]
   mark('.execClock',i)
   $('.execEnd strong').textContent=owner
@@ -267,14 +338,15 @@
   $('.execEnd a').href='#'+to
   $$('#execLinks a').forEach(a=>a.classList.toggle('meetingFocus',a.dataset.topic===to))
  }
- $$('.execClock button').forEach((b,i)=>b.onclick=()=>meetingAt(i))
+ function bindClock(){$$('.execClock button').forEach((b,i)=>b.onclick=()=>meetingAt(i))}
+ bindClock()
  meetingAt(1)
- tour('cockpit',3100,()=>meetingAt((meeting+1)%meetings.length),1950)
+ tour('cockpit',3100,()=>meetingAt((meeting+1)%(activeBook?.tasks.length||meetings.length)),1950)
  const qty=$('#execQty'),impact=$('#execImpact')
  let report,beforeVisit,roll
  function dial(total){
   const progress=total/30000
-  $('.execDial b').textContent=yuan(total)
+  $('.execDial b').textContent=activeBook?OrderBook.money(Math.round(total*100)):yuan(total)
   const gap=total===30000?'刚好达标':(total<30000?'差 ':'超 ')+yuan(Math.abs(total-30000))
   $('.execDial span').textContent=(progress*100).toFixed(1)+'%　·　'+gap
   $('.execTrend').classList.toggle('deficit',total<0)
@@ -295,7 +367,7 @@
   $('.execIndicators').innerHTML=['单件贡献','模拟成交额','未售货值¹'].map((k,i)=>'<span>'+k+'<b>'+yuan(report.values[i])+'</b></span>').join('')
  }
  // Compare only the two endpoints of this visit, never intermediate slider values.
- co.addEventListener('toolleave',()=>{beforeVisit=report})
+ co.addEventListener('toolleave',()=>{beforeVisit=activeBook?null:report})
  co.addEventListener('toolreturn',e=>{
   const from=beforeVisit
   beforeVisit=null
@@ -325,12 +397,13 @@
   count(start)
  })
  function cockpit(){
+  if(chartKind==='orders')return ledgerOverview()
   earnings()
   const {gap,approved,summary,exception}=priceReview()
   const awaiting=!!exception||gap>=0&&!approved
   const items=[
    ['排程','schedule',s.day<=4?'原单可如期齐货':(s.strategy==='分批'?'分批交付，尾批':'原单延期 ')+(s.day-4)+' 天','计划 · D4',s.day<=4],
-   ['质检','quality',s.hold?s.hold+' 件隔离待处理':'首单全部放行','品质 · 入库前',!s.hold],
+   ['质检','quality',Ops.run?.awaitingStock()?'未签收入库':s.hold?s.hold+' 件隔离待处理':'首单全部放行','品质 · 入库前',!s.hold],
    ['活动','profit',gap<0&&!exception?'到手价'+summary:summary,awaiting?'财务 · 价格复核':'运营 · 开售前',approved],
    ['追单','stock',s.shortages?s.shortages+' 个规格有缺货风险':'交期内库存充足','商品 · 本周',!s.shortages],
    ['售后','trace',s.fixed?'已复核整改效果':'批次 03 袖口偏紧','版房 · 下批前',s.fixed]
@@ -361,7 +434,7 @@
   meetingAt(meeting)
  }
  qty.oninput=earnings
- $('.execTop button').onclick=()=>popup('<h2>首单贡献试算</h2><p>可售上限取本批已放行数量。每件贡献为商家成交收入扣除货品、平台、推广、物流和预计售后成本，未扣固定费用及税费。</p><p>本批模拟售出件数 × 单件贡献，与示例目标 30,000 元比较。百分比按实际比值显示，仪表盘上限为 100%。</p><p>¹ 未售货值按首单剩余件数（含待检）和分摊外协费用后的成本估算。追单和售后待办取自上市后的独立批次。</p><a class="opAction" href="#profit" onclick="this.closest(\'dialog\').close()">核对单件贡献 ↗</a>')
+ $('.execTop button').onclick=()=>activeBook?OrderDesk.breakdown():popup('<h2>首单贡献试算</h2><p>可售上限取本批已放行数量。每件贡献为商家成交收入扣除货品、平台、推广、物流和预计售后成本，未扣固定费用及税费。</p><p>本批模拟售出件数 × 单件贡献，与示例目标 30,000 元比较。百分比按实际比值显示，仪表盘上限为 100%。</p><p>¹ 未售货值按首单剩余件数（含待检）和分摊外协费用后的成本估算。追单和售后待办取自上市后的独立批次。</p><a class="opAction" href="#profit" onclick="this.closest(\'dialog\').close()">核对单件贡献 ↗</a>')
  cockpit();watch(cockpit)
 
  // Follow the documents along the same measured links as the other workstations.
@@ -372,12 +445,33 @@
  function routeFoot(id){
   return `<div class="ovFoot ${id}"><strong></strong><span></span><button class="opJump"></button></div>`
  }
+ const liveNames={make:'车间报工',po:'原料采购',sales:'订单履约',ledger:'成交复盘',cases:'反馈复核',day:'成交日报'}
+ const sales=()=>Ops.salesPulse?.()||{at:0,status:'未建单',records:[],summary:{available:s.qty-s.hold,locked:0,frozen:0,heldSizes:[]}}
+ function wireReceipt(el,key){
+  const jump=valueOf(key)
+  delete el.dataset.demo
+  delete el.dataset.receipt
+  if(Object.hasOwn(liveNames,jump)||String(jump).startsWith('stage-'))el.dataset.receipt=jump
+  else el.dataset.demo=jump
+  return (liveNames[jump]||toolNames[jump]||'核对原单')+' ↗'
+ }
+ document.addEventListener('click',e=>{
+  const el=e.target.closest('#systems [data-receipt],#handoffs [data-receipt]')
+  if(!el)return
+  e.preventDefault()
+  const id=el.dataset.receipt
+  if(id==='make')Ops.run.factory()
+  else if(id==='po')SupplyDesk.show()
+  else if(id==='ledger')OrderDesk.show('ledger')
+  else if(id==='cases')ReviewDesk.queue()
+  else if(id==='day'){CaseLab.useLedger(true);goDemo(8)}
+  else OrderDesk.inspectStage(id.startsWith('stage-')?Number(id.slice(6)):undefined)
+ })
  function explain(foot,i,count,title,note,to){
   foot.querySelector('strong').innerHTML=`<small>${pad(i+1)} / ${pad(count)}</small>${title}`
   foot.querySelector('span').textContent=valueOf(note)
   const jump=foot.querySelector('.opJump')
-  jump.dataset.demo=to
-  jump.textContent=toolNames[to]+' ↗'
+  jump.textContent=wireReceipt(jump,to)
  }
  function routeGraph(root,tabs,links,describe){
   const line=circuit(root,links)
@@ -395,22 +489,29 @@
    line.send(index,()=>show(next),1030)
    return true
   }
-  return {select,advance,refresh:()=>show(index)}
+  return {select,advance,current:()=>index,refresh:()=>show(index)}
  }
 
  // The arrows identify objects exchanged between systems, not integrations in a live account.
  const systems=[
   ['PLM','产品研发','样衣 V3','工艺单','用确认版规格生成 YW-01 物料清单。','scene10'],
-  ['ERP','采购与成本',()=>yuan(s.cost)+' / 件','物料需求',()=>s.qty+' 件首单，基础成本 '+yuan(s.qty*s.cost)+'，外协另计。','cost'],
-  ['APS','排程计划',()=>'交期 D'+s.day,'生产工单',()=>s.rush+' 件插单，原单 D'+s.day+' 齐货。','schedule',()=>s.day>4],
-  ['MES','生产执行','01 批 · 工序报工','报工批次','按工单记录裁剪、车缝和整烫产量，随批送检。','quality'],
-  ['QMS','品质管理',()=>s.hold?s.hold+' 件隔离':'全部合格','放行凭证',()=>s.hold?'隔离 '+s.hold+' 件，待返修复检。':'首单已全部放行。','quality',()=>s.hold],
-  ['WMS','仓储管理',()=>s.qty-s.hold+' 件可入库','可售库存','核对库位和批次，按款色码回传可售量，扣除待检品。','stock'],
-  ['OMS','订单履约','订单行 · 出库批次','订单行','退换时按订单行关联款色码、成交价与出库批次。','scene26'],
-  ['CRM','客户服务',()=>s.fixed?'05 批已回访':'03 批袖口偏紧','售后单',()=>s.fixed?'05 批回访完成，保留同口径反馈数据。':'6 条小码袖口偏紧反馈集中在 03 批。','trace',()=>!s.fixed],
-  ['BI','经营分析',()=>yuan(margin())+' / 件','','汇总销售、库存、质量与单件贡献，复核经营目标。','cockpit',()=>margin()<0]
+  ['ERP','采购与成本',()=>s.materialHold?'物料待交接':yuan(s.cost)+' / 件','物料需求',()=>s.qty+' 件首单，基础成本 '+yuan(s.qty*s.cost)+'，核对余下 180 件备料。','po',()=>s.materialHold],
+  ['APS','排程计划',()=>(s.materialHold?'试排 D':'交期 D')+s.day,'生产工单',()=>s.materialHold?'待原材料齐套发料，暂不能确认排期。':s.rush+' 件插单，原单 D'+s.day+' 齐货。','schedule',()=>s.materialHold||s.day>4],
+  ['MES','生产执行',()=>Ops.run?.started()?Ops.run.productionStatus():'01 批 · 工序报工','报工批次','按工单记录裁剪、车缝和整烫产量，随批送检。',()=>Ops.run?.started()?'make':'quality'],
+  ['QMS','品质管理',()=>Ops.run?.awaitingStock()?'待生产交接':s.hold?s.hold+' 件隔离':'全部合格','放行凭证',()=>Ops.run?.awaitingStock()?'先复核车间报工、终检和分码入库记录。':s.hold?'隔离 '+s.hold+' 件，待返修复检。':'首单已全部放行。','quality',()=>s.hold],
+  ['WMS','仓储管理',()=>sales().summary.heldSizes.length?'部分暂停':sales().summary.available+' 件可售','可售库存',()=>{
+   const {available,locked,heldSizes,frozen}=sales().summary
+   return '首批可售 '+available+' 件，锁库 '+locked+' 件。'+(heldSizes.length?heldSizes.join(' / ')+' 码盘点中，另暂停 '+frozen+' 件。':'核对分码和退件处置。')
+  },'ledger',()=>sales().summary.heldSizes.length],
+  ['OMS','订单履约',()=>sales().status,'订单行',()=>sales().ref?sales().ref+' · '+sales().status+'，查看原单与下一岗。':'按已核准的练习店价格或本轮上架价锁库。','sales',()=>sales().exception],
+  ['CRM','客户服务',()=>Ops.feedbackPulse?.count?'待复核 '+Ops.feedbackPulse.active+' 单':s.fixed?'05 批已回访':'03 批袖口偏紧','售后单',
+   ()=>Ops.feedbackPulse?.count?'共 '+Ops.feedbackPulse.count+' 张复核记录，按原始来源核对纠正和回访。':s.fixed?'05 批回访完成，保留同口径反馈数据。':'6 条小码袖口偏紧反馈集中在 03 批。',
+   ()=>Ops.feedbackPulse?.count?'cases':'trace',()=>Ops.feedbackPulse?.count?Ops.feedbackPulse.active:!s.fixed],
+  ['BI','经营分析',()=>sales().summary.done?'已结 '+sales().summary.done+' 单':yuan(margin())+' / 件','',
+   ()=>sales().summary.done?'已结净收入 '+OrderBook.money(sales().summary.net)+'，贡献 '+OrderBook.money(sales().summary.contribution)+'。':'汇总销售、库存、质量与单件贡献，复核经营目标。',
+   ()=>sales().summary.done?'day':'cockpit',()=>sales().summary.done?sales().summary.contribution<0:margin()<0]
  ]
- const sys=mount('systems','业务系统','一个款号，串起九套系统。',`
+ mount('systems','业务系统','一个款号，串起九套系统。',`
   <div class="sysGraph">${routeLayers}
    ${systems.map(([code,name,,payload],i)=>{
     const row=2*Math.floor(i/3)+1,col=(row===3?2-i%3:i%3)*2+1
@@ -443,20 +544,20 @@
    [10,'成本复核','贡献试算','profit',()=> '核价 '+yuan(s.cost)+' / 件，另核外协费用 '+yuan(s.extra)+'。','cost'],
    [1,'提交首单','选款依据','scene10','核对首发波段、目标客群与配码，提交首单建议。','planning'],
    [0,'批准采购','交期测算','schedule','预算、齐套日期和数量通过评审后，采购锁料。','schedule']]],
-  ['生产交付',()=>s.hold?s.hold+' 件隔离':'全部放行',()=>s.hold,[
-   [3,'面辅料齐套','缺料检查','cost','按物料清单核对布料批次、三副盘扣和同色里布。','cost'],
+  ['生产交付',()=>Ops.run?.awaitingStock()?Ops.run.productionStatus():s.hold?s.hold+' 件隔离':'全部放行',()=>s.hold,[
+   [3,'面辅料齐套','缺料检查','po','核对首批布料、盘扣和里布的用量、到货及退供。','po',()=>s.materialHold],
    [4,'交期承诺','产能校验','schedule',()=>s.rush+' 件插单，原单 D'+s.day+' 齐货。'+(s.day>4?'超出 D4 承诺，需重排。':'符合 D4 承诺。'),'schedule',()=>s.day>4],
    [5,'裁片编号','产线分配','schedule','按尺码发放裁片包，保留布料和生产批次。','quality'],
    [6,'首件签样','封样记录',0,'对照 V3 封样检查首件，偏差退回车间调整。','quality'],
    [5,'成衣报工','巡检记录','quality','车间按件报工，盘扣偏位件需标记并留存返修记录。','quality'],
-   [6,'品质放行','隔离登记','quality',()=>s.hold?'隔离 '+s.hold+' 件，交缝制组返修，复检通过再放行。':'复检完成，本批全部放行。','quality',()=>s.hold],
-   [7,'成品入库','合格凭证','quality',()=>s.qty-s.hold+' 件取得放行凭证，仓库按批次入库。','quality']]],
+   [6,'品质放行','隔离登记','quality',()=>Ops.run?.awaitingStock()?'先在工单上核对首件、报工和成衣终检。':s.hold?'隔离 '+s.hold+' 件，交缝制组返修，复检通过再放行。':'复检完成，本批全部放行。','quality',()=>s.hold],
+   [7,'成品入库','合格凭证','quality',()=>Ops.run?.awaitingStock()?'请按裁片包号和尺码办理签收入库。':s.qty-s.hold+' 件取得放行凭证，仓库按批次入库。','quality']]],
   ['渠道盈利',()=>priceReview().status,()=>!!priceReview().exception||charge()<s.floor,[
    [8,'主图交付','样衣核对',0,'主图细节与封样一致后，交运营核定活动素材。',6],
    [9,'叠加优惠','改价记录',1,()=> '标价 '+yuan(s.price)+'，优惠 '+yuan(s.discount)+'，到手价 '+yuan(charge())+'。','profit'],
    [10,'底价复核','价格试算',10,()=>priceReview().summary+(charge()<s.floor?'，退回渠道运营调整。':'。'),10,()=>charge()<s.floor],
    [9,'活动报批','优惠修订',1,()=>priceReview().exception?'当前'+priceReview().exception+'，先核对原单。':batch.discountOK?'负责人已完成模拟审批。':charge()<s.floor?'调整优惠后重新送审，审批前不发布。':'核对当前价格并送交负责人审批。','swim',()=>!priceReview().approved],
-   [7,'可售同步','放行记录','quality',()=> '首单已放行 '+(s.qty-s.hold)+' 件，核对占用库存后再承诺活动量。','stock'],
+   [7,'可售同步','放行记录','quality',()=> '首批可售 '+sales().summary.available+' 件，另有 '+sales().summary.locked+' 件锁库。','ledger'],
    [10,'单件贡献','物流费用','profit',()=> '扣除推广费 '+yuan(s.ad)+' 等变动成本后贡献 '+yuan(margin())+'，未扣固定费用和税费。','profit',()=>margin()<0],
    [0,'投放决策','贡献目标','cockpit',()=>charge()<s.floor?'先调整优惠，再按贡献与可售库存确定投放预算。':'对照目标贡献和缺码风险，决定投放与追单规模。','cockpit']]],
   ['反馈改进',()=>s.fixed?'已回访':'03 批异常',()=>!s.fixed,[
@@ -468,6 +569,22 @@
    [11,'回访验证','样本范围','trace','比较相同尺码、相同签收天数的偏紧反馈比例。','trace'],
    [1,'调整追单','放行条件','quality',()=> '建议追单 '+s.reorder+' 件。下单前核实工艺版本、复检结果与物料。','stock']]]
  ]
+ const orderStages=[
+  [9,'收款锁库','收款记录','选择本轮已上架价或独立练习店价格，按尺码核对可售。'],
+  [7,'拣货复核','拣货记录','按货位核对尺码与件数，处理发货或撤单。'],
+  [7,'运单跟踪','物流回执','发货后扣除实存，拦截时查询承运商回执。'],
+  [11,'签收确认','签收记录','根据签收结果选择是否申请售后。'],
+  [11,'退换处理','售后记录','验收退件、换码或按原单回查实退。'],
+  [10,'账单核对','账单差额','核对账单净额，确认原单退款与履约费用。'],
+  [0,'成交结案','结案凭证','结算后核查贡献，隔离件单独分拣并复检。']
+ ]
+ acts.push(['订单履约',()=>sales().status,()=>sales().exception,
+  orderStages.map(([who,title,label,hint],i)=>[who,title,label,'stage-'+i,()=>{
+   const {ref,records,at}=sales(),event=records[i]
+   if(!ref)return hint
+   return ref+' · '+(event?event[1]+'，'+event[2]:at>i?'本单跳过这一步。':hint)
+  },'sales',()=>sales().at===i&&sales().exception])
+ ])
  const hand=mount('handoffs','跨部门协作','谁负责，凭什么放行？',`
   <div class="handoffTabs">${acts.map(([name],i)=>`<button data-tour-start><small>${pad(i+1)}</small><b>${name}</b><span></span></button>`).join('')}</div>
   <div class="handoffGrid">${routeLayers}
@@ -486,8 +603,26 @@
    button.querySelector('span').textContent=acts[n][1]()
    button.classList.toggle('exception',!!acts[n][2]?.())
   })
-  roles.forEach((el,n)=>el.classList.toggle('exception',!!jobs[n][6]?.()))
-  explain(hopFoot,i,jobs.length,order[person][0]+'　'+title,note,to)
+  const pulse=act===4?sales():null
+  roles.forEach((el,n)=>{
+   el.classList.toggle('exception',!!jobs[n][6]?.())
+   el.classList.toggle('receiptNow',pulse?.at===n)
+   if(pulse?.at===n)el.setAttribute('aria-current','step')
+   else el.removeAttribute('aria-current')
+   el.classList.toggle('receiptDone',!!pulse?.records[n]&&n<pulse.at)
+   if(pulse){
+    if(n===6){
+     el.querySelector('strong').textContent=pulse.stopped?'订单撤销':'成交结案'
+     const who=order[pulse.stopped?9:0]
+     el.querySelector('b').textContent=who[0]
+     el.querySelector('i').innerHTML=svgIcon(who[2])
+    }
+    const label=pulse.stopped&&n===6?'撤单凭证':jobs[n][2]
+    evidence[n].textContent=(pulse.records[n]?label:pulse.at===n?'继续办理':n<pulse.at?'已跳过':'办理条件')+' ↗'
+   }
+  })
+  const heading=pulse?.stopped&&i===6?'渠道运营　订单撤销':order[person][0]+'　'+title
+  explain(hopFoot,i,jobs.length,heading,note,to)
  })
  function openAct(i){
   act=i
@@ -497,8 +632,8 @@
    node.querySelector('i').innerHTML=svgIcon(glyph)
    node.querySelector('b').textContent=name
    node.querySelector('strong').textContent=title
-   evidence[n].dataset.demo=demo
-   evidence[n].href='#'+({0:'sop',1:'sop',6:'bench',10:'examples',13:'examples'}[demo]||demo)
+   wireReceipt(evidence[n],demo)
+   evidence[n].href='#'+(evidence[n].dataset.receipt?'handoffs':({0:'sop',1:'sop',6:'bench',10:'examples',13:'examples'}[demo]||demo))
    evidence[n].textContent=label+' ↗'
   })
   trip.select(0)
@@ -509,11 +644,28 @@
  })
  openAct(0)
  function refreshRoutes(){sysRoute.refresh();trip.refresh()}
+ Ops.followOrder=()=>{
+  openAct(4)
+  trip.select(sales().at)
+ }
+ for(const name of ['orderview','reviewchange'])document.addEventListener(name,refreshRoutes)
  watch(refreshRoutes)
  document.addEventListener('batchchange',()=>{
   refreshRoutes()
   showRole(position)
   cockpit()
  })
- tour('handoffs',3250,()=>{if(!trip.advance())openAct((act+1)%acts.length)},500)
+ tour('handoffs',3250,()=>{
+  if(act===4){
+   // A recorded transaction may have no return, or have stopped before dispatch.
+   const {ref,at,records}=sales(),i=trip.current()
+   if(ref&&i>=at){openAct(0);return}
+   if(ref&&i+1<at&&!records[i+1]){
+    const next=records.findIndex((row,n)=>row&&n>i)
+    trip.select(next<0?at:next)
+    return
+   }
+  }
+  if(!trip.advance())openAct((act+1)%acts.length)
+ },500)
 })()

@@ -1,0 +1,8 @@
+{
+ "sample_origin": "MNGATA_TRIAL",
+ "data": {"inventorys": [
+  {"sku_id":"T-YW01-S","qty":25,"order_lock":2},
+  {"sku_id":"T-YW01-M","qty":18,"order_lock":1},
+  {"sku_id":"T-YW01-L","qty":12,"order_lock":0}
+ ]}
+}

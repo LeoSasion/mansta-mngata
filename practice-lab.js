@@ -111,13 +111,41 @@ const PracticeLab=(()=>{
   $('#trainingSave').onclick=()=>Studio.download('云纹外套-YW-01-实训记录.txt','岗位实训 / 云纹外套 YW-01（模拟）\n完成 '+complete+' / 4\n\n'+entries.map(([group,title,note,,done,output])=>
    [group+'　'+title,done?'已完成　'+output:'待处理　'+note].join('\n')).join('\n\n'))
  }
+ // Snapshot only when the directory is opened. The next action is read from
+ // the swimlane, which owns the approval checks and their invalidation.
+ function operations(){
+  const s=Ops.s,at=activeTask(state())
+  const label=at<0?'查看经营复盘':at===7&&s.materialHold?'核对备料':at===15&&salesForBatch().length?'继续跟单':at===12&&priceReview().exception||nextLabel[at]
+  const routes=[
+   ['planning','首单配码',s.qty+' 件'],['cost','物料核价',currency(s.cost)+'/件'],['schedule','插单排程',s.materialHold?'物料待交接':'D'+s.day+' 完工'],['quality','生产质检',s.hold?'隔离 '+s.hold+' 件':'已放行'],
+   ['swim','上新泳道',batch.listed?'已上架':priceReview().status],['profit','单件贡献',currency(Ops.margin())],['stock','库存追单',s.reorder+' 件'],['trace','批次追溯','袖口反馈'],
+   ['cockpit','经营复盘','售出 '+$('#execQty').value+' 件'],['handoffs','跨岗交接','五段协作'],['systems','业务系统','九套系统'],['brief','咨询简报','整理需求']
+  ]
+  const sales=OrderDesk.summary(),reviews=ReviewDesk.progress().filter(x=>x.step<4).length
+  return `<div class="operationsShelf" hidden>
+   <div class="shelfResume"><span><span>云纹外套　/　YW-01</span><small>${at<0?'本轮交接完成':'当前待办'}</small></span>
+    <button id="continueBatch">${label} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div>
+   <div class="shelfLinked" aria-label="联动办理">
+    <button data-supply>原料采购<small>${SupplyDesk.status()} ↗</small></button>
+    <button data-order-open="work">${sales.live?'继续跟单':'新建订单'}<small>${sales.live?sales.live+' 单待办':sales.available+' 件可售'} ↗</small></button>
+    <button data-reviews>反馈复核<small>${reviews?reviews+' 单待办':'查看记录'} ↗</small></button>
+    <button data-order-open="ledger">成交复盘<small>${sales.done?'已结 '+sales.done+' 单':'分码库存'} ↗</small></button>
+   </div>
+   <div class="shelfRoutes">${routes.map(([id,title,value])=>`<button data-demo="${id}">${title}<small>${value}</small></button>`).join('')}</div></div>`
+ }
+ function resume(){
+  const at=activeTask(state())
+  dialog.close()
+  if(at===-1)jump('cockpit')
+  else plan[at][3]()
+ }
  function directory(){
   const sets=[
    ['AI 工作台',Studio.names.map((name,i)=>[i===5?'film':i+3,name,Studio.icon(Studio.paths[i])])],
    ['业务工作流',workflows.map(([name],i)=>[i+8,name])],
    ['流程与实训',[['style','款式设计'],[0,'样衣细节核对'],[1,'活动改价 SOP'],[2,'售后退换 SOP'],['pilot','试点验收'],['train','岗位实训'],['settle','退款核算']]]
   ]
-  return `<div class="demoShelf" hidden>${sets.map(([label,items])=>`<div><h3>${label}</h3>${items.map(([to,title,svg],i)=>`<button data-demo="${to}">${svg||'<small>0'+(i+1)+'</small>'}${title}<span>↗</span></button>`).join('')}</div>`).join('')}</div>`
+  return operations()+`<div class="demoShelf" hidden>${sets.map(([label,items])=>`<div><h3>${label}</h3>${items.map(([to,title,svg],i)=>`<button data-demo="${to}">${svg||'<small>0'+(i+1)+'</small>'}${title}<span>↗</span></button>`).join('')}</div>`).join('')}</div>`
  }
  const shortcuts={scene39:['brief','准备咨询简报'],scene10:['style','改款台'],scene12:['train','岗位实训'],scene20:['pilot','试算验收'],scene26:['settle','退款核算'],scene25:['film','分镜预演']}
  for(const [id,[route,label]] of Object.entries(shortcuts)){
@@ -127,5 +155,5 @@ const PracticeLab=(()=>{
   button.dataset.demo=route
   $('#'+id+' .mapRefs').prepend(button)
  }
- return {train,progress,pilot,openPilot,evaluate,directory}
+ return {train,progress,pilot,openPilot,evaluate,directory,resume}
 })()

@@ -37,7 +37,7 @@
    <div class="txCheck"><span></span><button class="opJump" data-demo="10">价格复核 ↗</button></div>
   </div>
  </div>
- <div class="txFoot"><span>按商家承担全部优惠试算，未扣固定费用及税费。</span><a href="#cost" class="opJump">调整货品成本 ↗</a></div>`)
+ <div class="txFoot"><span>按商家承担全部优惠试算，未扣固定费用及税费。</span><button class="opJump" data-order-open="ledger">核对成交贡献 ↗</button><a href="#cost" class="opJump">调整货品成本 ↗</a></div>`)
  const P=q=>profit.querySelector(q)
  const bars=Array.from(profit.querySelectorAll('.txStep'))
  const balances=[]
@@ -163,12 +163,12 @@
  const S=q=>stock.querySelector(q)
  const skuButtons=Array.from(stock.querySelectorAll('.txSku'))
  const stockInputs=Array.from(stock.querySelectorAll('.txParams input'))
- let selected=1,uplift=100,rows=[]
+ let selected=1,uplift=100,rows=[],restock
  function inspectDay(day){
    const r=rows[selected]
-   const value=day<s.lead?r.start-day*r.rate:r.left+r.order-(day-s.lead)*r.rate
+   const value=day<s.lead?r.start-day*r.rate:r.left+restock.delivered(r)-(day-s.lead)*r.rate
    const qty=Math.max(0,value)
-   const level=134-124*qty/Math.max(r.start,r.left+r.order,1)
+   const level=134-124*qty/Math.max(r.start,r.left+restock.delivered(r),1)
    const text='D+'+day+(day===s.lead&&r.order?' 到货后 ':' 预计 ')+fmt(qty,1)+' 件'
    S('#txLead').textContent=text
    S('#txDay').value=day
@@ -205,9 +205,9 @@
    const r=rows[i]
    skuButtons.forEach((b,n)=>b.setAttribute('aria-pressed',i===n))
    S('#txSize').textContent=r.color+' / '+r.size+'　建议追 '+r.order+' 件'
-   S('#txArrival').textContent='在途 '+r.inbound+' 件'
+   S('#txArrival').textContent=restock.signed?'放行 '+restock.delivered(r)+' 件':'在途 '+r.inbound+' 件'
    S('.txDates span').textContent='期初可用 '+r.start+' 件'
-   const before=r.left,after=before+r.order
+   const before=r.left,after=before+restock.delivered(r)
    const y=v=>134-124*v/Math.max(r.start,after,1)
    const x=d=>480*d/14
    const endDay=Math.min(14,s.lead+after/r.rate)
@@ -216,17 +216,20 @@
    S('.txCurve').setAttribute('d',line)
    const sweep=S('.txSweep')
    sweep.setAttribute('d',line)
-   sweep.getAnimations().forEach(animation=>animation.currentTime=0)
+   if(stock.classList.contains('inShot'))sweep.getAnimations().forEach(animation=>animation.currentTime=0)
    S('.txFill').setAttribute('d',line+' V134 H0 Z')
    S('.txOut').setAttribute('d',r.short?`M${x(r.coverage)} 134 H${x(s.lead)}`:'')
    S('.txMarker').setAttribute('d',`M${x(s.lead)} 0 V134`)
    inspectDay(s.lead)
    S('.txSkuNote b').textContent='可供 '+fmt(r.coverage,1)+' 天'
-   S('.txSkuNote span').textContent=r.short?'到货前缺货约 '+fmt(s.lead-r.coverage,1)+' 天，优先调拨':r.target>r.order?'复核可用预算与产能':r.order?'按预测日销 '+fmt(r.rate,1)+' 件补货':'当前无需追单'
-   S('.txSkuNote').classList.toggle('txLoss',r.short)
+   const unresolved=r.order-restock.delivered(r)
+   S('.txSkuNote span').textContent=unresolved?'有 '+unresolved+' 件尚未放行，打开验收明细补收或复检':r.short?'到货前缺货约 '+fmt(s.lead-r.coverage,1)+' 天，优先调拨':r.target>r.order?'复核可用预算与产能':r.order?'按预测日销 '+fmt(r.rate,1)+' 件补货':'当前无需追单'
+   S('.txSkuNote').classList.toggle('txLoss',r.short||unresolved>0)
  }
  function renderStock(){
    allocate()
+   restock=Restock.current(rows,uplift)
+   S('#txLogic').textContent=restock.signed?'验收明细 ↗':'分码明细 ↗'
    const reorder=sum(rows,'order'),shortages=rows.filter(r=>r.short).length
    const inventory=sum(rows,'on'),weekSales=sum(rows,'sales')
    const spend=reorder*s.cost
@@ -259,15 +262,16 @@
  stockInputs[0].oninput=e=>{uplift=+e.target.value;renderStock()}
  for(const input of stockInputs.slice(1))input.oninput=()=>Ops.update({[input.name]:+input.value})
  skuButtons.forEach((b,i)=>b.onclick=()=>focusSku(i))
- function endQty(r){return Math.max(0,r.left+r.order-(14-s.lead)*r.rate)}
+ function endQty(r){return Math.max(0,r.left+restock.delivered(r)-(14-s.lead)*r.rate)}
  function exportOrders(){
-  const head=['款号','颜色','尺码','可售（件）','首日可用在途（件）','近7天销量（件）','预测系数（%）','预测日销（件）','交期（天）','到货前缺货（天）','到货前余量（件）','目标（件）','建议追单（件）','未分配（件）','成本单价（元）','占用金额（元）','第14天预计结余（件）','可用预算（元）','日产能（件）','数据性质']
-  const data=rows.map(r=>['YW-01',r.color,r.size,r.on,r.inbound,r.sales,uplift,r.rate.toFixed(2),s.lead,Math.max(0,s.lead-r.coverage).toFixed(2),r.left.toFixed(2),r.target,r.order,r.target-r.order,s.cost,(r.order*s.cost).toFixed(2),endQty(r).toFixed(2),s.budget,s.cap,'模拟测算'])
+  const head=['款号','颜色','尺码','可售（件）','首日可用在途（件）','近7天销量（件）','预测系数（%）','预测日销（件）','交期（天）','到货前缺货（天）','到货前余量（件）','目标（件）','建议追单（件）','未分配（件）','成本单价（元）','占用金额（元）','验收放行（件）','未放行（件）','第14天预计结余（件）','可用预算（元）','日产能（件）','数据性质']
+  const data=rows.map(r=>['YW-01',r.color,r.size,r.on,r.inbound,r.sales,uplift,r.rate.toFixed(2),s.lead,Math.max(0,s.lead-r.coverage).toFixed(2),r.left.toFixed(2),r.target,r.order,r.target-r.order,s.cost,(r.order*s.cost).toFixed(2),restock.signed?restock.delivered(r):'',restock.signed?r.order-restock.delivered(r):'',endQty(r).toFixed(2),s.budget,s.cap,restock.signed?'模拟验收后预测':'模拟计划预测'])
   Studio.download('YW-01-分码追单.csv',[head,...data].map(row=>row.join(',')).join('\r\n'),'text/csv')
  }
  S('#txLogic').onclick=()=>{
   const target=sum(rows,'target'),allocated=sum(rows,'order')
   const peak=Math.max(1,...rows.map(r=>r.target))
+  const received=restock.signed
   popup(`<div class="exerciseDesk allocationDesk">
    <div class="labHeading"><span>YW-01　/　季中追单 · 模拟测算</span><h2>分到哪一色、哪一码？</h2></div>
    <div class="lotScope">
@@ -283,7 +287,8 @@
      <b>${r.order}</b><span>${amount(r.order*s.cost)}</span></button>`).join('')}
    </div>
    <div class="lotDetail" role="status"></div>
-   <div class="lotFoot"><button class="studioLink" id="lotOpen">查看库存曲线 ↗</button><button class="cta" id="exportOrders">下载分码单 ↓</button></div>
+   <div class="lotFoot"><button class="studioLink" id="lotOpen">库存曲线 ↗</button><button class="studioLink" id="exportOrders">下载分码单 ↓</button>
+   ${allocated?`<button class="cta" id="lotPlan">${restock.label()}</button>`:''}</div>
   </div>`)
   dialog.scrollTop=0
   const picks=$$('.orderBook button')
@@ -292,15 +297,18 @@
    const r=rows[i]
    picks.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
    const available=14-s.lead
-   const msg=!available?'到货时销售期已结束，本季不再追单。':r.short?'到货前预计断码 '+fmt(s.lead-r.coverage,1)+' 天，先核对调拨。':r.target>r.order?'受预算、产能或起订量限制，尚有 '+(r.target-r.order)+' 件未分配。':'到货前库存充足。'
-   $('.lotDetail').innerHTML=`<div><strong>${r.color} ${r.size}</strong><span class="${r.short||r.target>r.order?'lotGap':''}">${msg}</span></div>
-    <p>可售 ${r.on} 件，首日到仓 ${r.inbound} 件。周销 ${r.sales} ÷ 7 × ${uplift}% ≈ 日销 ${fmt(r.rate)} 件。交期 ${s.lead} 天，到货前剩 ${fmt(r.left,1)} 件，第 14 天预计剩 ${fmt(endQty(r),1)} 件。</p>
+   const unresolved=r.order-restock.delivered(r)
+   const msg=unresolved?'待补收或复检 '+unresolved+' 件，按已放行数量预测。':!available?'到货时销售期已结束，本季不再追单。':r.short?'到货前预计断码 '+fmt(s.lead-r.coverage,1)+' 天，先核对调拨。':r.target>r.order?'受预算、产能或起订量限制，尚有 '+(r.target-r.order)+' 件未分配。':'到货前库存充足。'
+   const actual=endQty(r)
+   $('.lotDetail').innerHTML=`<div><strong>${r.color} ${r.size}</strong><span class="${unresolved||r.short||r.target>r.order?'lotGap':''}">${msg}</span></div>
+    <p>可售 ${r.on} 件，首日到仓 ${r.inbound} 件。周销 ${r.sales} ÷ 7 × ${uplift}% ≈ 日销 ${fmt(r.rate)} 件。交期 ${s.lead} 天，到货前剩 ${fmt(r.left,1)} 件，${received?'验收放行 '+restock.delivered(r)+' 件，':''}第 14 天预计剩 ${fmt(actual,1)} 件。</p>
     <p>到货后补足 ${Math.min(7,available)} 天需求，缺货期间损失的销量不补算。每规格 12 件起订，6 件一包，优先分给可售天数最短的规格。</p>
     <p>按每件 ${amount(s.cost)}、每日 ${s.cap} 件和预算 ${amount(s.budget)} 分配，合计需 ${Math.ceil(allocated/s.cap)} 个生产日。交期与空闲产能仍需计划员确认。</p>`
   }
   picks.forEach((b,i)=>b.onclick=()=>inspectRow(i))
   inspectRow(selected)
   $('#exportOrders').onclick=exportOrders
+  if(allocated)$('#lotPlan').onclick=()=>restock.start(S('#txLogic').onclick,renderStock)
   $('#lotOpen').onclick=()=>{
    dialog.close()
    skuButtons[selected].focus({preventScroll:true})

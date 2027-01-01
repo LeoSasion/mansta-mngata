@@ -21,7 +21,7 @@ const lot=Ops.mount('quality','生产质检','这批货，能放行多少件？'
  <div class="qSummary">
   <span>批次 01　/　首检合格率</span>
   <strong>${((qty-4)/qty*100).toFixed(1)}<small>%</small></strong>
-  <div><span class="qGood"></span><span class="qHold"></span></div>
+  <div><span class="qGood"></span><button class="qHold" aria-haspopup="dialog"></button></div>
  </div>
  <div class="qTrack">${wires}
   ${operations.map(([name],i)=>`<button class="qStop" style="--x:${[7,28.5,50,71.5,93,65,91][i]}%" data-stage="${i}">
@@ -49,22 +49,148 @@ function select(i){
  $('.qTrack').querySelectorAll('.qWires path').forEach((path,n)=>path.classList.toggle('qArrived',incoming===n))
  stations.forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
  $('.qNote b').textContent=owner+'　/　'+label
- $('.qNote p').textContent=note
+ updateNote(i,note)
+}
+function updateNote(i,note){
+ $('.qNote p').textContent=Ops.run?.inspectionNote(i)||(i===6&&rounds.length?
+  '已复检 '+rounds.length+' 轮，累计通过 '+(4-Ops.s.hold)+' 件，仍隔离 '+Ops.s.hold+' 件。':note)
 }
 function updateQuality(s){
+ const waiting=Ops.run?.awaitingStock()
+ updateNote(focus,operations[focus][2])
+ const sewing=waiting&&s.productionStage>=4&&s.productionStage<=5
+ $('.qSummary>span').textContent=sewing?'新增 180 件　/　报工合格':waiting?'批次 01　/　入库进度':'批次 01　/　首检合格率'
+ $('.qSummary strong').innerHTML=sewing?s.reported+'<small> / 180</small>':waiting?'0 <small>/ 240</small>':'98.3<small>%</small>'
  $('.qPlan span').textContent='预计 D'+s.day+' 完工 · '+qty+' 件'+(s.external?'（含外协 '+s.external+' 件）':'')
+ if(waiting){
+  $('.qGood').textContent='尚未入库'
+  $('.qHold').textContent='查看工单 ↗'
+  $('.qConfirm span').textContent=Ops.run.productionStatus()
+  $('.qConfirm button').textContent='继续生产 →'
+  $('.qConfirm a').hidden=true
+  return
+ }
  $('.qGood').textContent='已放行 '+(qty-s.hold)+' 件'
- $('.qHold').textContent=s.hold?'隔离 '+s.hold+' 件':'已全部放行'
- $('.qConfirm span').textContent=['4 件待返修','4 件待复检','4 件复检合格','入库 '+qty+' 件'][stage]
- $('.qConfirm button').textContent=['模拟返修 →','查看复检 →','确认放行 →','重新演练 ↻'][stage]
+ $('.qHold').textContent=s.hold?'隔离 '+s.hold+' 件 · 逐件复检 ↗':'全部放行 · 查复检单 ↗'
+ $('.qConfirm span').textContent=['4 件待返修','4 件待复检','4 件复检合格','入库 '+qty+' 件',s.hold+' 件待再修'][stage]
+ $('.qConfirm button').textContent=['模拟返修 →','查看复检 →','确认放行 →','重新演练 ↻','复检剩余件 →'][stage]
+ if(Ops.run?.started())$('.qConfirm button').textContent=stage===3?'查放行单 ↗':'逐件复检 →'
  $('.qConfirm a').hidden=stage!==3
  $('.qConfirm button').className=stage===3?'opJump':'opAction'
  lot.classList.toggle('qReleased',stage===3)
 }
 stations.forEach((b,i)=>b.onclick=()=>{line.stop();select(i)})
+// One snapshot per recheck. A released unit can never be received twice.
+const rounds=[]
+Ops.releaseMask=()=>(rounds.at(-1)||[]).reduce((m,n,i)=>m|(n===1?1<<i:0),0)
+const ids=Array.from({length:4},(_,i)=>'01-'+(qty-3+i))
+const reasons=['待判定','复检合格','扣位偏差','拆线痕迹']
+const exportRecheck=()=>{
+ const records=[['模拟批次','轮次','件号','复检结论','处理','累计放行件数','仍隔离件数']]
+ rounds.forEach((results,k)=>{
+  const held=results.filter(n=>n!==1).length
+  results.forEach((n,i)=>{
+   if(rounds[k-1]?.[i]!==1)records.push(['YW-01/01',k+1,ids[i],reasons[n],n===1?'补录入库':'继续隔离',qty-held,held])
+  })
+ })
+ Studio.download('YW-01-首批复检记录.csv',records.map(r=>r.join(',')).join('\r\n'),'text/csv')
+}
+function recheck(edit=false){
+ if(Ops.run?.awaitingStock())return Ops.run.beforeStock()
+ line.stop()
+ select(6)
+ const last=rounds.at(-1)
+ const locked=!!last&&(!edit||stage===3)
+ const working=ids.map((_,i)=>locked?last[i]:last?.[i]===1||stage===2?1:0)
+ const approved=stage===1||stage===2
+ popup(`<div class="exerciseDesk inspectDesk">
+  <div class="labHeading"><div><span>YW-01　/　首批 · 第 ${rounds.length+Number(!locked)} 轮</span>
+   <h2>${locked?'首批复检记录':'逐件复检 · 盘扣返修'}</h2></div></div>
+  <div class="inspectBody">
+   <div class="iqIntro"><div class="qPart"></div><div><b>按 V3 封样核对扣位与拆线痕迹</b>
+    <p>首检合格 ${qty-4} 件，4 件转返修。仅复检通过的单件可补录入库。</p></div></div>
+   <div class="iqRows">${ids.map((id,i)=>{
+    const fixed=locked||last?.[i]===1
+    return `<div class="iqRow" data-unit="${id}">
+     <b>${id}</b><small>${last?.[i]===1&&!locked?'已入库':last&&!locked?'上轮 · '+reasons[last[i]]:'盘扣偏位'}</small>
+     ${fixed?`<strong class="${working[i]===1?'':'iqHold'}">${reasons[working[i]]} · ${working[i]===1?'已放行':'继续隔离'}</strong>`:
+       `<div role="group" aria-label="件号 ${id}">${reasons.slice(1).map((title,n)=>`<button data-verdict="${n+1}" aria-pressed="${working[i]===n+1}">${title}</button>`).join('')}</div>`}
+    </div>`
+   }).join('')}</div>
+   ${locked?'':`<label class="iqRepair"><input type="checkbox" id="iqRepair" ${approved?'checked':''}>已模拟完成本轮返修并逐件检查</label>`}
+   <output id="iqTotal" aria-live="polite"></output>
+   <div class="iqMeter"><i></i></div>
+  </div>
+  <div class="pilotFoot">
+   <button id="iqExit">← 返回质检</button>
+   ${locked?`<button id="iqCSV">下载复检单 ↓</button><button data-order-open="ledger">核对库存 ↗</button>
+    ${practiceLink('batch/'+last.join(''),'拟本机协作单 ↗','仅传递四件的复检结论代码')}`:''}
+   <button id="iqSave" class="cta">${!locked?'确认本轮结果 →':stage===3?'交给上新团队 →':'复检剩余件 →'}</button>
+  </div>
+ </div>`)
+ dialog.scrollTop=0
+ const q=sel=>dialog.querySelector(sel)
+ const tally=()=>{
+  const pending=working.filter(n=>!n).length
+  const held=working.filter(n=>n>1).length
+  const released=qty-pending-held
+  q('#iqTotal').textContent=(locked?'累计放行 ':'预计放行 ')+released+' 件　·　隔离 '+held+' 件'+(pending?'　·　待判 '+pending+' 件':'')
+  q('.iqMeter i').style.width=(released-qty+4)*25+'%'
+  if(!locked)q('#iqSave').disabled=!!pending||!q('#iqRepair').checked
+ }
+ q('#iqExit').onclick=()=>dialog.close()
+ if(locked)q('#iqCSV').onclick=exportRecheck
+ else{
+  q('#iqRepair').onchange=tally
+  dialog.querySelectorAll('.iqRow').forEach((row,i)=>{
+   const choices=row.querySelectorAll('[data-verdict]')
+   choices.forEach(btn=>btn.onclick=()=>{
+    working[i]=Number(btn.dataset.verdict)
+    choices.forEach(b=>b.setAttribute('aria-pressed',b===btn))
+    tally()
+   })
+  })
+ }
+ tally()
+ q('#iqSave').onclick=()=>{
+  if(locked){
+   if(stage===3){dialog.close();jump('swim')}
+   else recheck(true)
+   return
+  }
+  if(working.includes(0)||!q('#iqRepair').checked)return
+  const hold=working.filter(n=>n!==1).length
+  rounds.push(working.slice())
+  stage=hold?4:3
+  Ops.update({hold})
+  updateQuality(Ops.s)
+  recheck()
+ }
+}
+Ops.inspection={
+ rounds:()=>rounds.map(row=>row.slice()),view:recheck,refresh:()=>updateQuality(Ops.s),
+ restore(rows){
+  let prior
+  for(const row of rows){
+   if(!Array.isArray(row)||row.length!==4||!row.every((n,i)=>[1,2,3].includes(n)&&(prior?.[i]!==1||n===1)))throw Error('复检记录不一致')
+   prior=row
+  }
+  rounds.splice(0,rounds.length,...rows)
+  const hold=prior?prior.filter(n=>n!==1).length:4
+  stage=prior?hold?4:3:0
+  Ops.update({hold})
+  updateQuality(Ops.s)
+ }
+}
+$('.qHold').onclick=()=>recheck()
 $('.qConfirm button').onclick=()=>{
  line.stop()
+ if(Ops.run?.awaitingStock())return Ops.run.beforeStock()
+ if(Ops.run?.started())return recheck(stage===4)
+ if(stage===4)return recheck(true)
  stage=(stage+1)%4
+ if(stage===3)rounds.push([1,1,1,1])
+ if(stage===0)rounds.length=0
  Ops.update({hold:stage===3?0:4})
  updateQuality(Ops.s)
  if(!stage){select(3);return}
@@ -88,7 +214,7 @@ Ops.tour('quality',2100,()=>{
 const lots=cuffLots
 const totalFeedback=lots.reduce((n,l)=>n+l[1],0)
 const trace=Ops.mount('trace','售后追溯','袖口偏紧，该改版吗？',`
- <div class="tScope"><span>S 码　·　签收后 14 天　·　追单批次</span><a class="opJump" href="#quality">生产质检 ↑</a></div>
+ <div class="tScope"><span>S 码　·　签收后 14 天　·　追单批次</span><button class="opJump" data-reviews>复核记录 ↗</button><button class="opJump" data-order-open="quarantine">首批跟单 ↗</button><a class="opJump" href="#quality">生产质检 ↑</a></div>
  <div class="tMap">${wires}
   <div class="tSeries">
    <div class="tHead">反馈 / 签收件数　·　0–20%</div>
@@ -139,6 +265,12 @@ function focusLot(i){
  T('.tResult').innerHTML=['','<span>样衣复测</span><b>13.0 cm</b>','<span>03 批 → 05 批</span><b>15% → 2.5%</b>'][level]
  T('.qConfirm button').textContent=i===1?['模拟整改 →','查看回访 →','重新演练 ↻'][level]:'追溯异常批次 03 →'
 }
+trace.addEventListener('auditlot',e=>{
+ stopTrace()
+ action=e.detail
+ Ops.update({fixed:action===2})
+ focusLot(1)
+})
 trace.addEventListener('focuslot',e=>{stopTrace();focusLot(e.detail)})
 rows.forEach((b,i)=>b.onclick=()=>{
  stopTrace()

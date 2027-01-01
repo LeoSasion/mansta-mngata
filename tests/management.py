@@ -9,7 +9,7 @@ def check(browser,w,h,entry="曼加塔-经营版.html"):
     p.set_default_navigation_timeout(30000)
     errors=[]
     p.on("pageerror",lambda e:errors.append(e.stack))
-    if entry!="index.html":
+    if entry!="prototype.html":
         p.on("request",lambda r:errors.append(r.url) if r.resource_type=="image" and r.url.startswith('file:') else None)
     p.on("console",lambda msg:errors.append(msg.text) if msg.type in ("warning","error") else None)
     p.goto(Path(entry).resolve().as_uri())
@@ -24,7 +24,7 @@ def check(browser,w,h,entry="曼加塔-经营版.html"):
     assert p.locator('#scene12 .twigs>span').count()==27
     assert not p.locator('section#training,section#about').count()
     assert not p.locator('button[title*=undefined]').count()
-    assert '投放余额' not in p.locator('#scene26').inner_text()
+    assert '投放余额' not in p.locator('#scene26').text_content()
     assert not p.evaluate("[...document.links].filter(a=>a.hash&&!document.getElementById(a.hash.slice(1))).map(a=>a.hash)")
     click=p.click
     val=p.evaluate
@@ -38,6 +38,10 @@ def check(browser,w,h,entry="曼加塔-经营版.html"):
     assert val("reduced.matches && !!timer")
     p.locator('#motionMode').click()
     assert val("!reduced.matches && !!timer")
+    # In a capped browser the carousel may have advanced during the checks.
+    click('#pause')
+    if p.locator('#intro').is_hidden():
+        click('#rail button.on')
     click('.heroLink')
     p.wait_for_selector('#nextScreen[href="#planning"]')
     p.wait_for_selector('.ovPerson .fitLine')
@@ -79,7 +83,10 @@ def check(browser,w,h,entry="曼加塔-经营版.html"):
     check_state('Ops.s.day===4 && Ops.margin()===121 && Ops.s.extra===480')
     assert val("document.querySelector('#execLinks a[href=\"#schedule\"]').classList.contains('settled')")
     assert not p.locator('#execLinks .settled ~ a:not(.settled)').count()
-    assert '3 / 5' in p.locator('#execCount').inner_text()
+    # The cockpit is offscreen and may not be painted yet. Check the underlying
+    # text now, then compare it to the rendered text when we actually visit it.
+    count=p.locator('#execCount')
+    assert count.text_content()=='待处理 3 / 5'
     click('#schedule .opAction')
     click('#jobOK')
     check_state("batch.planned")
@@ -107,20 +114,20 @@ def check(browser,w,h,entry="曼加塔-经营版.html"):
     p.locator('#seek').press('End')
     check_state('Ops.s.discount===90 && Ops.margin()===141')
     activity=p.locator('#execLinks [data-topic="profit"]')
-    assert '待审批' in activity.inner_text() and not activity.evaluate("a=>a.classList.contains('settled')")
-    pending=p.locator('#execCount').inner_text()
+    assert '待审批' in activity.text_content() and not activity.evaluate("a=>a.classList.contains('settled')")
+    pending=count.text_content()
     click('#reviewRoute')
     click('#jobOK')
-    assert '价格已批' in activity.inner_text() and 'settled' in activity.get_attribute('class')
-    assert p.locator('#execCount').inner_text()!=pending
-    assert '价格已批' in p.locator('#quote').inner_text()
-    assert '价格已批' in p.locator('.txCheck').inner_text()
+    assert '价格已批' in activity.text_content() and 'settled' in activity.get_attribute('class')
+    assert count.text_content() and count.text_content()!=pending
+    assert '价格已批' in p.locator('#quote').text_content()
+    assert '价格已批' in p.locator('.txCheck').text_content()
     click('#advance')
     click('#jobOK')
     check_state('batch.listed')
     click('#advance')
     # The signed return needs an approved and verified refund before handover.
-    for i in range(3):click('#handoff')
+    for _ in range(3):click('#handoff')
     check_state('proc===2 && step===2 && !checks[2][2] && !batch.feedback')
     click('#refundNext')
     click('#refundNext')
@@ -138,7 +145,12 @@ def check(browser,w,h,entry="曼加塔-经营版.html"):
     check_state('Ops.s.fixed')
     p.locator('#profit [name=discount]').press('Home')
     check_state('Ops.s.discount===0 && !batch.discountOK && !batch.listed && values[1]===0')
-    assert '待审批' in activity.inner_text() and not activity.evaluate("a=>a.classList.contains('settled')")
+    assert '待审批' in activity.text_content() and not activity.evaluate("a=>a.classList.contains('settled')")
+    # Scroll to the status itself before checking what an operator can see.
+    count.scroll_into_view_if_needed()
+    p.locator('#cockpit.inShot').wait_for()
+    assert count.inner_text()==count.text_content() and '待处理' in count.inner_text()
+    assert '待审批' in activity.inner_text()
     click('.execTop button')
     click('#close')
     for i in range(4):
@@ -301,6 +313,15 @@ def check_workstations(browser):
     p.wait_for_function("getComputedStyle(document.querySelector('#view')).opacity==='0' && wipe.value==='0'")
     p.locator('#wipe').press('Home')
     assert p.evaluate("parseFloat(getComputedStyle(photoSpace).getPropertyValue('--cut'))===0")
+    def crop_from_recipe(index=0):
+        return p.locator('#previews canvas').nth(index).evaluate("""c=>{
+            const full=document.createElement('canvas')
+            draw(full,c.recipe,false,true)
+            const result=full.toDataURL('image/jpeg',.94).split(',')[1]
+            full.width=full.height=0
+            return result
+        }""")
+
     for i,width in enumerate([1440,1080,810]):
         p.locator('#ratios button').nth(i).tap()
         assert p.evaluate("""w=>{
@@ -315,9 +336,11 @@ def check_workstations(browser):
         }""",width)
         p.tap('#generate')
         assert p.locator('#previews canvas').count()==4
-        assert p.evaluate("w=>[...document.querySelectorAll('#previews canvas')].every(c=>c.width===w&&c.height===1440)",width)
+        assert p.evaluate("""w=>[...document.querySelectorAll('#previews canvas')].every(c=>
+          c.height>=320 && c.height<1440 && c.width*1440===w*c.height &&
+          c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]===255)""",width)
         if i==2:
-            data=p.locator('#previews canvas').first.evaluate("c=>c.toDataURL('image/jpeg',.94).split(',')[1]")
+            data=crop_from_recipe()
         p.tap('#close')
     with p.expect_download() as output:
         p.tap('#export')
@@ -346,13 +369,23 @@ def check_workstations(browser):
             })
         }""",look),look
         p.tap('#generate')
-        candidate=p.locator('#previews canvas').first.evaluate("c=>c.toDataURL('image/jpeg',.94).split(',')[1]")
+        candidate=crop_from_recipe()
         p.tap('#close')
         with p.expect_download() as exported:
             p.tap('#export')
         assert exported.value.path().read_bytes()==b64decode(candidate)
     p.locator('#film button').nth(2).tap()
     assert p.evaluate("settings.scene===2 && settings.look===2 && settings.zoom===100")
+    # Choosing a different crop must transfer a full-size copy even after
+    # the dialog has released the four smaller previews.
+    p.tap('#generate')
+    expected=crop_from_recipe(2)
+    chosen=p.locator('#previews canvas').nth(2).evaluate("c=>c.recipe")
+    p.locator('#previews button').nth(2).tap()
+    p.locator('#previews').wait_for(state='detached')
+    assert p.evaluate("batch.photo.width===810 && batch.photo.height===1440")
+    assert p.evaluate("batch.photo.recipe")==chosen
+    assert p.evaluate("batch.photo.toDataURL('image/jpeg',.94).split(',')[1]")==expected
     enter('cockpit')
     p.tap('#execLinks [data-topic=profit]')
     p.locator('#profit [name=discount]').fill('90')
@@ -381,7 +414,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(channel='chrome')
     for size in [(1473,1021),(390,844),(820,900),(1280,720)]:
         check(b,*size)
-    check(b,390,844,"index.html")
+    check(b,390,844,"prototype.html")
     check_playback(b)
     check_workstations(b)
     b.close()

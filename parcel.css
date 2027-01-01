@@ -1,0 +1,106 @@
+dialog:has(.parcelDesk){width:min(1040px,95vw)}
+.parcelDesk :is(select,input:not([type=checkbox])){background:#081524;color:#f3f9ff;border:1px solid #5f85a586;border-radius:5px;font:inherit;min-height:42px;min-width:0;max-width:100%;padding:8px 10px}
+.parcelDesk select{cursor:pointer;text-overflow:ellipsis}
+.parcelDesk .odTools{max-width:100%;min-width:0}
+.parcelDesk .odTools select{min-width:200px;max-width:min(18em,100%)}
+.parcelDesk .pkButton{white-space:nowrap;min-height:38px;color:#cae7fb;font-size:.95em;border:1px solid #72a2be59;padding:7px 13px;border-radius:5px;background-color:#4b789524}
+.parcelDesk button:disabled{opacity:.43;cursor:default}
+.parcelDesk :focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.parcelDesk small{font-size:.88em;color:var(--mist)}
+.pkPath,.pkBody{display:grid;grid-template-columns:repeat(4,1fr)}
+.pkPath{background:#071523}
+.pkPath>span{display:flex;align-items:center;justify-content:center;gap:8px;color:#a7bfd5;border-bottom:2px solid #47688366;padding:15px 5px}
+.pkPath i{font:1em Consolas,monospace;color:inherit}
+.pkPath .current{background:linear-gradient(0deg,#edff0014,transparent);color:var(--lime);border-color:var(--lime)}
+.pkPath .past{color:#89e8d1}
+.pkBody{grid-template-columns:1.25fr 1fr;background:radial-gradient(ellipse at 15% 5%,#254361 0%,transparent 60%),#09182b}
+#pkScene,.pkPanel{min-width:0;padding:clamp(20px,2.7vw,34px)}
+#pkScene{background:radial-gradient(#adcdfe28 1px,transparent 1px) center/18px 18px,linear-gradient(165deg,#0b1e35cf,#041424ed),url(factory.png) center/cover}
+.pkPanel{background:linear-gradient(150deg,#19354db0,#071524);border-left:1px solid var(--div);display:flex;flex-direction:column}
+.pkLegend,.pkIdentity,#pkActions,.pkLine,.pkCheck,#pkScan>div{display:flex;align-items:center;justify-content:space-between;gap:.8em}
+.pkIdentity{justify-content:flex-start;border-bottom:1px solid var(--div);padding-bottom:1.1em;margin-bottom:1.1em}
+.parcelDesk .pkIdentity .portrait{width:58px;height:64px;background-image:url(model.png),linear-gradient(124deg,#11283f,#7890a3);background-position:center bottom;background-size:contain;background-repeat:no-repeat;flex:none}
+.pkIdentity b{display:block;font-size:1.15em;margin-top:3px}
+#pkActions{justify-content:flex-end;flex-wrap:wrap;margin-top:auto}
+#pkMsg{color:#b0dff3;font-size:.94em;margin:12px 0;min-height:1.6em;overflow-wrap:anywhere}
+#pkMsg.warn{color:var(--alert)}
+.pkBins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 10px}
+.pkBins button{display:grid;justify-items:center;gap:8px;padding:10px 5px 14px;background:linear-gradient(#0f2136,#203f5b);border:1px solid #6a8cad7d;box-shadow:inset 0 -4px 0 #486985;min-width:0;border-radius:4px}
+.pkBins button[aria-pressed=true]{border-color:var(--lime);color:var(--lime);background:linear-gradient(#1a3343,#242f27);box-shadow:inset 0 -4px 0 var(--lime),0 0 24px #d2fa0020}
+.pkBins strong{font:500 clamp(28px,3vw,46px)/1.15 Consolas,monospace}
+.pkBins b{font-size:.93em}
+.pkBins .pkRack{display:grid;grid-template-columns:repeat(3,1fr);width:95%;gap:5px 3px;border-block:3px solid #5a7894;padding:6px 3px;background:#071422}
+.pkRack i{aspect-ratio:1.15;border:1px solid #40597663;background:#102436}
+.pkRack i.filled{border:1px solid #91b4cd;background:linear-gradient(135deg,#a4c5dd,#476781);box-shadow:inset 0 -3px 0 #08192b4d}
+.pkBins [aria-pressed=true] .filled{border-color:#e3e9be;background:linear-gradient(150deg,#edf8e2,#738990)}
+.pkLabels,.pkEvents{margin-top:16px}
+.pkSerials{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;padding:10px 2px}
+.pkSerials button{font:14px/1.5 Consolas,monospace;border-block:1px solid #6383a0;background:#132c43;color:#c7ddef;padding:10px}
+.pkSerials button[aria-pressed=true]{background:#25504c;color:#96f6d4;border-color:#98f8dc}
+.pkSerials button[aria-pressed=true]:before{content:"✓ "}
+.pkCount b{color:var(--lime);font-size:3.1em;line-height:1.25;font-weight:400}
+.pkBar{height:4px;background:#335376;margin-block:8px 13px}
+.pkBar i{display:block;height:100%;background:var(--lime);box-shadow:0 0 12px #e6fc005e;transition:width .25s}
+#pkScan{margin-top:18px}
+#pkScan>div{margin-top:6px}
+#pkScan input{flex:1;font-family:Consolas,monospace}
+#pkScan input::placeholder{color:#97b7d4}
+.pkLine{display:grid;grid-template-columns:auto 1fr;margin-bottom:1em}
+.pkLine+.pkLegend{border-top:1px solid var(--div);padding-top:14px}
+.pkLegend strong{font-size:1.6em;color:var(--lime)}
+.pkCheck{justify-content:flex-start;margin-top:1.6em;cursor:pointer}
+.pkCheck input{width:19px;height:19px;accent-color:var(--lime)}
+.pkBoxes{display:grid;gap:10px;max-height:min(390px,50vh);margin-top:16px;overflow-y:auto}
+.pkBoxes details{background:#11283ccc;border:1px solid var(--div);padding:14px}
+.pkBoxes summary{display:grid;grid-template-columns:70px 1fr auto;gap:14px;align-items:center;cursor:pointer}
+.pkBoxes strong{display:block;margin:3px 0;font-size:1.15em}
+.pkBoxes p{margin:15px 0 0;word-break:break-word;font:13px/1.8 Consolas,monospace;color:#bcd9ec}
+.pkBoxes summary>span{font-size:.9em;color:var(--lime)}
+.pkCube{position:relative;display:grid;place-items:center;width:48px;height:41px;margin:14px 6px 0;background:linear-gradient(130deg,#dcf0fc,#6f95b8);color:#0b213c;border:1px solid #e3f5fe;transform:skewY(8deg)}
+.pkCube i,.pkCube:before{position:absolute;content:"";background:linear-gradient(90deg,#afbfcf 42%,#f0ff6099 42% 58%,#91aabe 58%);left:0;top:0;width:100%;height:15px;transform:translateY(-100%) skewX(-42deg);transform-origin:bottom}
+.pkCube:before{width:14px;height:100%;left:100%;background:#57799c;transform-origin:left;transform:skewY(-47deg)}
+.pkInside{display:flex;gap:3px}
+.pkInside i{height:5px;width:12px;background:#c7eeff}
+.pkRoute{margin:20px 0 14px;display:grid;gap:12px}
+.pkRoute>div{display:flex;align-items:center;min-height:52px;gap:16px;color:#92aec6;position:relative}
+.pkRoute i{border-radius:50%;border:1px solid #6085a1;background:#0b212f;width:42px;line-height:40px;text-align:center;font-style:normal;z-index:1}
+.pkRoute>div:not(:last-child):before{position:absolute;content:"";left:21px;top:50%;height:125%;width:1px;background:#6085a1}
+.pkRoute .visited{color:#bbdffe}
+.pkRoute .here{color:var(--lime);font-weight:600}
+.pkRoute .here i{background:var(--lime);color:#07121c;border-color:var(--lime);box-shadow:0 0 19px #ecff002e}
+.pkRoute.hold .here{color:#ffbd87}
+.pkRoute.hold .here i{background:#ffbd87;border-color:#ffbd87}
+.pkRoute .here small{margin-left:auto;color:inherit}
+@keyframes pkSignal{from{background-position:0 200%}to{background-position:0 -100%}}
+@media(prefers-reduced-motion:no-preference){.pkRoute:not(.hold)>div.here:not(:last-child):before{background:linear-gradient(transparent 20%,#eaff23 47%,#fff 49%,transparent 50%) 0 200%/100% 180% #5c829a;animation:pkSignal 2.3s linear infinite}}
+.pkEvents{max-height:206px;overflow:auto}
+.pkEvents>div{padding:11px 0;border-top:1px solid var(--div)}
+.pkEvents small{display:block;margin-top:3px}
+@media(max-width:760px){
+ .pkBody{grid-template-columns:minmax(0,1fr)}
+ .pkPath>span{font-size:12px;padding:9px 2px;gap:3px;flex-direction:column}
+ .pkBins{gap:6px;margin-top:10px}
+ .pkBins button{padding:7px 3px 10px;gap:4px}
+ .pkBins strong{font-size:24px}
+ .pkBins b{font-size:12px}
+ .pkBins .pkRack{height:54px;gap:3px;padding:3px}
+ .pkRack i{aspect-ratio:auto}
+ .pkIdentity{margin-bottom:12px;padding-bottom:9px}
+ .parcelDesk .pkIdentity .portrait{height:42px;width:42px}
+ .parcelDesk .odTools{width:100%;gap:6px;flex-wrap:nowrap}
+ .parcelDesk .odTools select{font-size:12px;flex:1;min-width:80px;padding:6px}
+ .parcelDesk .odTools .pkButton{flex:none;padding:5px;border:0;background:transparent}
+ #pkScene,.pkPanel{padding:16px}
+ .pkRoute{gap:4px;margin-top:10px}
+ .pkRoute>div{min-height:36px}
+ .pkRoute i{width:30px;line-height:28px;font-size:12px}
+ .pkRoute>div:not(:last-child):before{left:15px}
+ #pkMsg{min-height:0}
+ .pkLabels,#pkScan{margin-top:9px}
+ .pkBoxes{max-height:226px}
+ #pkActions{gap:7px}
+ .parcelDesk #pkActions button{padding:9px 12px;font-size:.95em}
+ .pkCheck{margin-top:12px}
+ .pkCount b{font-size:2.2em}
+ .pkEvents{max-height:150px}
+}

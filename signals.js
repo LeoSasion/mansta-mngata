@@ -4,23 +4,21 @@ pinLines.id='pinLines'
 pinLines.setAttribute('aria-hidden','true')
 $('.sopCanvas').append(pinLines)
 function alignPins(){
- const base=pinLines.getBoundingClientRect()
- if(!$('#sop').classList.contains('inspect'))return
+ if(!$('#sop').matches('.inspect.inShot'))return
+ const base=pinLines.getBoundingClientRect(),ends=[]
  pinLines.innerHTML=$$('#pins button').map((button,i)=>{
   const bounds=button.getBoundingClientRect(),dot=getComputedStyle(button,'::after')
   const left=bounds.left-base.left,bottom=bounds.bottom-base.top-1
   const x=left+parseFloat(dot.left)+parseFloat(dot.width)/2
   const y=bounds.top-base.top+parseFloat(dot.top)+parseFloat(dot.width)/2
   const d='M'+x+','+y+' L'+left+','+bottom+' H'+(bounds.right-base.left)
+  ends.push([{x,y},{x:bounds.right-base.left,y:bottom}])
   return '<g style="--lag:-'+(i*.67)+'s"><path d="'+d+'"/></g>'
  }).join('')
- $$('#pinLines path').forEach((path,i)=>addBeam(path,'pin-light-'+i,2.15,i*.71))
+ $$('#pinLines path').forEach((path,i)=>addBeam(path,'pin-light-'+i,2.15,i*.71,...ends[i]))
 }
 animateRoute(pinLines)
-const alignment=new ResizeObserver(alignPins)
-alignment.observe($('.sopCanvas'))
-$$('#pins button').forEach(el=>alignment.observe(el))
-alignPins()
+watchDiagram($('#sop'),[$('.sopCanvas'),...$$('#pins button')],alignPins,()=>pinLines.replaceChildren())
 
 const signs={
  trend:'M3 4v17h18M6 16l5-6 4 3 6-9m-6 0h6v6',

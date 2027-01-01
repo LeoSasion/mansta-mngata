@@ -1,7 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>曼斯塔 x MNGATA｜服装企业 AI 经营管理与数字化转型</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23081421'/%3E%3Cpath d='M6 25V7l10 13L26 7v18' stroke='%23f5ff00' stroke-width='4' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>if(/^#office(?:\/|$)/.test(location.hash))document.documentElement.dataset.officeEntry=''</script>
+<!-- preload -->
 <style>
+html[data-office-entry] body>:is(main,header,footer){display:none}
+html[data-office-entry] body:before{content:"曼斯塔  ×  MNGATA";display:grid;place-items:center;height:100dvh;color:#adc6d7;background:#081421;font:600 clamp(16px,2vw,24px) Arial,sans-serif;letter-spacing:.05em}
 :root{--lime:#f5ff00;--radius:10px;--radius-sm:6px;--radius-lg:14px;--ink:#101921;--paper:#edf1f3;--pad:5vw;color:white;background:var(--ink);font:16px Arial,"Microsoft YaHei",sans-serif;scroll-behavior:smooth}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}button,a,input,select,textarea{font:inherit;color:inherit}button,a,summary{cursor:pointer}button{background:none;border:0;padding:0}a{text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #61ccff}
 h2{font-size:clamp(36px,4.15vw,90px);line-height:1.22;letter-spacing:-.025em}
@@ -13,9 +18,33 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:clamp(28px,4vw,
 .frame.panel{position:absolute}
 .panel>div{position:absolute;width:max(102cqw,173cqh);aspect-ratio:1.72;left:50%;top:50%;transform:translate(-50%,-50%);background:url(scenes.png) center/100% auto}
 @media(max-width:800px){.panel>div{left:66%;transform:translate(-66%,-50%)}.photo.panel{height:70vw}.chapter .frame.visible:first-child>div{left:80%;transform:translate(-80%,-50%)}}
-@media(max-width:800px){.frame:nth-child(4)>div{left:54%;transform:translate(-54%,-50%)}} </style><link rel="stylesheet" href="practice.css">
-<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="demo.css"><link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="swim.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="signals.css"><link rel="stylesheet" href="showcase.css"><link rel="stylesheet" href="operations.css"><link rel="stylesheet" href="mill.css"><link rel="stylesheet" href="quality.css"><link rel="stylesheet" href="trade.css"><link rel="stylesheet" href="automation.css">
-<link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="sop-record.css"><link rel="stylesheet" href="labs.css"><link rel="stylesheet" href="task-index.css">
+@media(max-width:800px){.frame:nth-child(4)>div{left:54%;transform:translate(-54%,-50%)}} </style>
+<link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="swim.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="signals.css">
+<link rel="stylesheet" href="showcase.css">
+<link rel="stylesheet" href="operations.css">
+<link rel="stylesheet" href="mill.css">
+<link rel="stylesheet" href="quality.css">
+<link rel="stylesheet" href="trade.css">
+<link rel="stylesheet" href="automation.css">
+<link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="workflow.css">
+<link rel="stylesheet" href="sop-record.css">
+<link rel="stylesheet" href="labs.css">
+<link rel="stylesheet" href="task-index.css">
+<link rel="stylesheet" href="case-desk.css">
+<link rel="stylesheet" href="order-desk.css">
+<link rel="stylesheet" href="parcel.css">
+<link rel="stylesheet" href="run.css">
+<link rel="stylesheet" href="station.css">
+<link rel="stylesheet" href="season.css">
+<link rel="stylesheet" href="office.css">
 <header>
  <a class="logo" href="#home"><b>曼斯塔</b> <span>x</span> MNGATA</a>
  <nav aria-label="业务导航"></nav>
@@ -24,11 +53,14 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:clamp(28px,4vw,
   <button id="pagePlay" hidden aria-label="暂停本页演示"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"/></svg><span>暂停</span></button>
   <a id="previousScreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 5-7 7 7 7M6 12h14"/></svg></a>
   <a id="nextScreen" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5 7 7-7 7M18 12H4"/></svg></a>
+  <button id="officeDoor" data-office-open aria-haspopup="dialog" aria-label="经营工作台"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18m-12 0v11m3-4 2-3 2 2 2-3"/></svg><span>工作台</span></button>
+  <button id="runDoor" data-run-open="hub" aria-haspopup="dialog" aria-label="整款实操"><i></i><span>整款实操</span></button>
   <button id="directory" aria-label="打开全部章节" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>目录</span></button>
  </div>
 </header>
 <main>
 <section id="home">
+<div class="frame factoryView visible" aria-hidden="true"></div>
 <div class="shade"></div>
 <noscript><p class="noScript">此预览未运行 JavaScript。请下载文件后用浏览器打开，观看完整演示。</p></noscript>
 <div id="intro">
@@ -55,7 +87,7 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:clamp(28px,4vw,
    <h3 id="caseTitle" tabindex="-1">岗位任务库</h3>
    <div class="caseFields"><select aria-label="部门" id="department"><option value="">全部部门</option></select>
     <input type="search" id="query" aria-label="按任务、物料或单号搜索" placeholder="搜索任务或单号"></div>
-   <output id="caseCount"></output>
+   <div class="caseTally"><output id="caseCount"></output><button id="caseBook" hidden>练习记录</button></div>
   </div>
   <div id="cases"></div>
  </div>
@@ -77,4 +109,193 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:clamp(28px,4vw,
  </div>
 </footer>
 <dialog><button id="close" aria-label="关闭">×</button><div id="content"></div></dialog>
-<div hidden><img id="asset-rooms" src="rooms.png"><img id="asset-sheet" src="sheet.png"><img id="asset-model" src="model.png"><img id="asset-studio" src="studio.png"></div><script src="light.js"></script><script src="app.js"></script><script src="practice-data.js"></script><script src="practice.js"></script><script src="demo.js"></script><script src="studio.js"></script><script src="workflow-cases.js"></script><script src="flow-demo.js"></script><script src="atlas.js"></script><script src="swim.js"></script><script src="motion.js"></script><script src="signals.js"></script><script src="journey.js"></script><script src="operations.js"></script><script src="sop-record.js"></script><script src="mill.js"></script><script src="quality.js"></script><script src="trade.js"></script><script src="management.js"></script><script src="showcase.js"></script><script src="case-library.js"></script><script src="task-index.js"></script><script src="automation.js"></script><script src="practice-lab.js"></script><script src="refund.js"></script><script src="sample-room.js"></script><script src="playback.js"></script></html>
+<dialog id="workroom" aria-label="曼斯塔服装经营工作台">
+ <div class="ofFrame">
+  <aside class="ofNav" aria-label="工作台导航"></aside>
+  <button type="button" class="ofNavClose" data-of="menu" aria-label="收起导航" hidden></button>
+  <div class="ofBar"></div>
+  <div class="ofStatus" role="status"></div>
+  <div class="ofMain" tabindex="-1"></div>
+ </div>
+ <div class="ofMask" hidden><div class="ofPane" role="dialog" aria-modal="true" aria-labelledby="ofPaneTitle"></div></div>
+ <div class="ofConfirm" hidden></div>
+ <div class="ofToast" role="status" hidden></div>
+</dialog>
+<div hidden><img id="asset-stage" data-src="stage.png" alt=""><img id="asset-rooms" data-src="rooms.png" alt=""><img id="asset-sheet" data-src="sheet.png" alt=""><img id="asset-model" data-src="model.png" alt=""></div>
+<!-- pictures -->
+<script src="light.js"></script>
+<script src="weave.js"></script>
+<script src="app.js"></script>
+<script src="practice-data.js"></script>
+<script src="practice.js"></script>
+<script src="demo.js"></script>
+<script src="studio.js"></script>
+<script src="workflow-cases.js"></script>
+<script src="workflow-detail.js"></script>
+<script src="flow-demo.js"></script>
+<script src="atlas.js"></script>
+<script src="launch-network.js"></script>
+<script src="swim.js"></script>
+<script src="motion.js"></script>
+<script src="signals.js"></script>
+<script src="journey.js"></script>
+<script src="operations.js"></script>
+<script src="sop-record.js"></script>
+<script src="mill.js"></script>
+<script src="quality.js"></script>
+<script src="restock.js"></script>
+<script src="trade.js"></script>
+<script src="order-book.js"></script>
+<script src="run-book.js"></script>
+<script src="management.js"></script>
+<script src="showcase.js"></script>
+<script src="case-library.js"></script>
+<script src="case-checks.js"></script>
+<script src="case-desk.js"></script>
+<script src="task-index.js"></script>
+<script src="automation.js"></script>
+<script src="practice-lab.js"></script>
+<script src="refund.js"></script>
+<script src="sample-room.js"></script>
+<script src="parcel-desk.js"></script>
+<script src="order-desk.js"></script>
+<script src="supply-desk.js"></script>
+<script src="review-desk.js"></script>
+<script src="cash-desk.js"></script>
+<script src="run-scenes.js"></script>
+<script src="run-proof.js"></script>
+<script src="run-queue.js"></script>
+<script src="run-remedy.js"></script>
+<script src="run-follow.js"></script>
+<script src="season-book.js"></script>
+<script src="season-source.js"></script>
+<script src="run-desk.js"></script>
+<script src="station-rules.js"></script>
+<script src="station-book.js"></script>
+<script src="station-sync.js"></script>
+<script src="station-shifts.js"></script>
+<script src="station-visual.js"></script>
+<script src="silent-clip.js"></script>
+<script src="station-media.js"></script>
+<script src="station-relay.js"></script>
+<script src="station-coach.js"></script>
+<script src="station-links.js"></script>
+<script src="station-batch.js"></script>
+<script src="station-team.js"></script>
+<script src="station-support.js"></script>
+<script src="station-desk.js"></script>
+<script src="station-intake.js"></script>
+<script src="season-plan.js"></script>
+<script src="season-relay.js"></script>
+<script src="season-views.js"></script>
+<script src="season-lens.js"></script>
+<script src="season-story.js"></script>
+<script src="season-review.js"></script>
+<script src="season-desk.js"></script>
+<script src="office-product.js"></script>
+<script src="office-voice.js"></script>
+<script src="office-media.js"></script>
+<script src="office-quality.js"></script>
+<script src="office-consult.js"></script>
+<script src="office-promo.js"></script>
+<script src="office-budget.js"></script>
+<script src="office-routing.js"></script>
+<script src="office-carrier.js"></script>
+<script src="office-partner.js"></script>
+<script src="office-research.js"></script>
+<script src="office-workshop.js"></script>
+<script src="office-cut.js"></script>
+<script src="office-making.js"></script>
+<script src="office-lines.js"></script>
+<script src="office-origin.js"></script>
+<script src="office-attribution.js"></script>
+<script src="office-resolution.js"></script>
+<script src="office-signals.js"></script>
+<script src="office-trial.js"></script>
+<script src="office-delay.js"></script>
+<script src="office-broadcast.js"></script>
+<script src="office-horizon.js"></script>
+<script src="office-decision.js"></script>
+<script src="office-council.js"></script>
+<script src="office-memory.js"></script>
+<script src="office-season.js"></script>
+<script src="office-revision.js"></script>
+<script src="office-recovery.js"></script>
+<script src="office-exit.js"></script>
+<script src="office-standards.js"></script>
+<script src="office-group.js"></script>
+<script src="office-retail.js"></script>
+<script src="office-book.js"></script>
+<script src="office-import.js"></script>
+<script src="office-feed.js"></script>
+<script src="office-handoff.js"></script>
+<script src="office-cases.js"></script>
+<script src="office-art.js"></script>
+<script src="office-data.js"></script>
+<script src="office-daily.js"></script>
+<script src="office-coach.js"></script>
+<script src="office-ui.js"></script>
+<script src="office-overview.js"></script>
+<script src="office-design.js"></script>
+<script src="office-plant.js"></script>
+<script src="office-stock.js"></script>
+<script src="office-market.js"></script>
+<script src="office-shop.js"></script>
+<script src="office-orders.js"></script>
+<script src="office-ship.js"></script>
+<script src="office-service.js"></script>
+<script src="office-cash.js"></script>
+<script src="office-exchange.js"></script>
+<script src="office-inbox.js"></script>
+<script src="office-report.js"></script>
+<script src="office-analysis.js"></script>
+<script src="office-meeting.js"></script>
+<script src="office-treasury.js"></script>
+<script src="office-story.js"></script>
+<script src="office-feedback.js"></script>
+<script src="office-reel.js"></script>
+<script src="office-film.js"></script>
+<script src="office-trace.js"></script>
+<script src="office-talk.js"></script>
+<script src="office-campaign.js"></script>
+<script src="office-compare.js"></script>
+<script src="office-targets.js"></script>
+<script src="office-dispatch.js"></script>
+<script src="office-pilot.js"></script>
+<script src="office-waybill.js"></script>
+<script src="office-transport.js"></script>
+<script src="office-supplier.js"></script>
+<script src="office-intent.js"></script>
+<script src="office-agent.js"></script>
+<script src="office-trails.js"></script>
+<script src="office-bridge.js"></script>
+<script src="office-insight.js"></script>
+<script src="office-floor.js"></script>
+<script src="office-remnants.js"></script>
+<script src="office-craft.js"></script>
+<script src="office-impact.js"></script>
+<script src="office-rolls.js"></script>
+<script src="office-diagnosis.js"></script>
+<script src="office-development.js"></script>
+<script src="office-replan.js"></script>
+<script src="office-traffic.js"></script>
+<script src="office-learning.js"></script>
+<script src="office-range.js"></script>
+<script src="office-pattern.js"></script>
+<script src="office-vendor.js"></script>
+<script src="office-clearance.js"></script>
+<script src="office-soplab.js"></script>
+<script src="office-control.js"></script>
+<script src="office-chain.js"></script>
+<script src="office-contract.js"></script>
+<script src="office-counter.js"></script>
+<script src="office-cowork.js"></script>
+<script src="office-live.js"></script>
+<script src="office-brief.js"></script>
+<script src="office-examples.js"></script>
+<script src="office-balance.js"></script>
+<script src="office-allocation.js"></script>
+<script src="office-checklist.js"></script>
+<script src="office-entry.js"></script>
+<script src="playback.js"></script>
+</html>

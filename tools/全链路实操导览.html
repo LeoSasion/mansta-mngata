@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曼斯塔 × MNGATA · 全链路经营实操导览</title>
+<style>
+:root{color-scheme:dark;--page:#06121e;--ink:#f2f8ff;--dim:#b5ccdf;--beam:#effc32;--blue:#89ccff;--line:1px solid #88b7d83a;font:16px/1.6 "Microsoft Yahei UI","PingFang SC",sans-serif;color:var(--ink);background:var(--page)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 72% 50% at 70% 26%,#18324996,transparent 88%)}
+header,main,footer{width:min(1600px,92%);margin:auto}
+a{color:inherit;text-decoration:none}
+button,select{color:inherit;font:inherit;cursor:pointer;background:transparent;border:0;text-align:left}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--beam);outline-offset:3px}
+header,footer,.navigation,.kicker,.links,.screenTitle{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:var(--line);min-height:74px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.01em}
+.brand b{color:var(--beam)}
+.meta{color:var(--dim);font-size:14px;display:flex;align-items:center;gap:24px}
+.meta a:hover,.links a.secondary:hover{color:var(--beam)}
+.banner{display:flex;align-items:baseline;gap:30px;flex-wrap:wrap;padding:clamp(16px,3.6vh,52px) 0 20px}
+h1,h2,p{margin:0;text-wrap:pretty}
+h1{font-size:clamp(30px,3.24vw,60px);line-height:1.3;letter-spacing:-.04em}
+h1 em{color:var(--beam);font:inherit}
+.banner p{font-size:15px;color:var(--dim)}
+.navigation{border-bottom:var(--line);gap:12px}
+#chapters{display:flex;gap:clamp(22px,3vw,70px)}
+#chapters button{position:relative;padding:13px 0 15px;color:var(--dim);font-size:15px;white-space:nowrap}
+#chapters button:hover,.choice:hover{color:white}
+#chapters button[aria-current]{color:var(--beam);font-weight:700}
+#chapters button[aria-current]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:currentColor;box-shadow:0 0 10px #e8ff003a}
+.mono,#index,.choice i{font-family:Consolas,monospace;font-style:normal;font-weight:400;letter-spacing:.035em}
+#chapters .mono{opacity:.84;margin-right:10px}
+.paging{display:flex;align-items:center;gap:10px}
+.paging button,dialog button{width:40px;height:40px;display:grid;place-items:center;border:1px solid #42647c;border-radius:50%;background:#061424;font-size:19px}
+.paging button:hover,dialog button:hover{color:var(--beam);border-color:currentColor}
+#index{font-size:14px;color:var(--dim);white-space:nowrap;margin-right:10px}
+#topics{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding-top:19px}
+.choice{display:flex;align-items:center;gap:14px;color:var(--dim);background:#11263aa6;padding:14px 16px;min-height:56px;border-top:1px solid #8ec9ee28}
+.choice[aria-current]{color:var(--ink);border-color:var(--beam);background:linear-gradient(150deg,#41502e80,#1c342e66);font-weight:700}
+.choice i{font-size:13px}
+.choice[aria-current] i{color:var(--beam)}
+#mobile{display:none}
+.layout{display:grid;grid-template-columns:minmax(306px,.85fr) minmax(0,1.55fr);gap:clamp(28px,4vw,88px);margin:clamp(24px,3.6vh,54px) 0;align-items:center}
+.kicker{justify-content:flex-start;color:var(--beam);font-size:14px;margin-bottom:14px}
+.kicker:before{content:"";width:34px;height:2px;background:currentColor;box-shadow:0 0 13px #eeff0066}
+h2{max-width:14em;line-height:1.31;font-size:clamp(25px,2.37vw,44px);letter-spacing:-.035em}
+.part{margin-top:clamp(14px,2.5vh,30px)}
+.part b{font-size:13px;letter-spacing:.13em;color:var(--blue);font-weight:500}
+.part p{margin-top:4px;font-size:clamp(14px,1.08vw,18px);line-height:1.78;color:#e3f0f9}
+#result{color:var(--dim)}
+.links{justify-content:start;flex-wrap:wrap;margin-top:clamp(20px,3vh,44px)}
+#open{background:var(--beam);color:#111909;padding:12px 23px;border-radius:5px;display:inline-flex;gap:20px;align-items:center;font-weight:700;min-height:48px}
+#open:hover{background:#f6ff7a}
+#extra{font-weight:650;padding:12px 3px;text-decoration:underline;text-underline-offset:5px}
+#extra[hidden]{display:none}
+#next{color:var(--dim);font-size:14px;min-height:44px;padding:0 2px}
+#next:hover{color:var(--beam)}
+.screenTitle{color:#b8cee2;font-size:13px;margin-bottom:10px}
+.screenTitle strong{color:var(--blue);font-weight:400}
+#samples{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#samples:empty{display:none}
+#samples button{color:var(--dim);font-size:14px;padding:5px 12px;min-height:40px;border:1px solid transparent;border-radius:4px}
+#samples button:hover{background:#132d40;color:white}
+#samples button[aria-pressed=true]{border-color:#e4f43672;background:#d7f12912;color:var(--beam)}
+#enlarge{position:relative;display:block;width:100%;aspect-ratio:1.6;overflow:hidden;border:1px solid #75a7ce5c;padding:0;background:#0c1b2b;box-shadow:0 25px 58px #0208135a;cursor:zoom-in}
+#enlarge img{width:100%;height:auto;display:block}
+#enlarge:hover{border-color:#cbecff}
+@media(prefers-reduced-motion:no-preference){
+ #enlarge img{animation:breathe .35s ease-out}
+ @keyframes breathe{from{opacity:.2}to{opacity:1}}
+ .choice,button,a{transition:color .22s,border-color .22s,background-color .22s}
+}
+footer{padding:17px 0 27px;border-top:var(--line);font-size:13px;color:var(--dim)}
+footer a{flex:none;color:var(--blue)}
+dialog{background:#071524;width:min(98vw,1440px);max-width:none;max-height:98dvh;padding:0;border:var(--line)}
+dialog::backdrop{background:#040b14f2}
+.viewer{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:var(--line);font-size:14px}
+.viewer span{flex:1;min-width:0;line-height:1.3}
+#mode{width:auto;padding:0 12px;font:inherit;color:var(--blue);border-radius:4px}
+.viewer button{flex:none}
+.viewArea{max-height:calc(98dvh - 64px);overflow:auto;overscroll-behavior:contain}
+dialog img{display:block;width:100%;margin:auto}
+dialog[data-mobile]{width:min(98vw,450px)}
+dialog[data-mobile] img{width:min(100%,390px)}
+@media(max-width:850px){#samples button{font-size:13px;min-height:42px;padding-inline:8px}}
+#print{display:none}
+@media(max-width:1050px){
+ .layout{grid-template-columns:.85fr 1.2fr;gap:24px}
+ .choice{gap:7px;font-size:14px;padding:9px 8px}
+ .banner{gap:8px 15px}
+ #chapters{gap:19px}
+ .links{gap:6px 16px}
+}
+@media(max-width:850px){
+ .layout{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+ .words{display:contents}
+ .headline{order:0}
+ .shot{order:1}
+ .part{order:2;margin-top:0}
+ .links{order:3;margin-top:6px}
+ h2{max-width:none}
+ .kicker{margin-bottom:6px}
+ .shot{margin:6px 0}
+ #topics,.meta span,#chapters{display:none}
+ #mobile{display:block;min-width:0;min-height:45px;max-width:68%;border:1px solid #43657e;background:#0b1c2e;padding:4px 8px;border-radius:4px}
+ .navigation{padding-bottom:13px}
+ .meta a,.screenTitle,footer{font-size:12px}
+ .paging{gap:6px}.paging button{width:42px;height:42px}
+ #index{display:none}
+ .brand{font-size:17px}
+ header{min-height:56px}
+ h1{font-size:25px}
+ .banner{padding:22px 0 16px}.banner p{font-size:13px}
+ .part p{font-size:15px}
+ .layout{margin:20px 0}
+ footer{align-items:start;flex-direction:column;gap:8px}
+ .links{display:flex;justify-content:space-between}
+ dialog:not([data-mobile]) img{width:1240px}
+ .viewer{font-size:13px}
+}
+@media(max-width:420px){.meta a:first-of-type{display:none}h1{font-size:24px}.links{gap:5px}.links a{font-size:14px}}
+@media print{body{color:black;background:white}header,main,footer,dialog{display:none}#print{display:block}article{break-inside:avoid;margin-bottom:16pt}article p{font-size:10pt;margin:2pt 0}article h2{font-size:14pt}}
+</style>
+<header><a class="brand" href="#01">曼斯塔 <b>×</b> MNGATA</a><div class="meta"><span>全链路经营实操导览</span><a href="../曼加塔-经营版.html#office/scenario" target="_blank" rel="noopener">情境选择 ↗</a><a href="../曼加塔-经营版.html#office/home" target="_blank" rel="noopener">经营工作台 ↗</a></div></header>
+<main>
+ <div class="banner"><h1>一件外套，<em>20</em> 个经营决定。</h1><p>跟着云纹外套 YW-01 从样衣走到回款，穿插风衣和夹克的生产实例。</p></div>
+ <div class="navigation">
+  <nav id="chapters" aria-label="流程分组"></nav>
+  <select id="mobile" aria-label="选择经营问题"></select>
+  <div class="paging"><span id="index"></span><button id="prev" aria-label="上一个问题">←</button><button id="forward" aria-label="下一个问题">→</button></div>
+ </div>
+ <nav id="topics" aria-label="本组问题"></nav>
+ <section class="layout">
+  <div class="words" aria-live="polite">
+   <div class="headline"><div class="kicker" id="owner"></div><h2 id="question"></h2></div>
+   <div class="part"><b>试一试</b><p id="action"></p></div>
+   <div class="part"><b>核对结果</b><p id="result"></p></div>
+   <div class="links"><a id="open" target="_blank" rel="noopener"><span>开始实操</span><span aria-hidden="true">↗</span></a><a id="extra" class="secondary" target="_blank" rel="noopener" hidden></a><button id="next"></button></div>
+  </div>
+  <div class="shot"><div class="screenTitle"><span id="caption"></span><strong>点击放大</strong></div>
+   <button id="enlarge" aria-label="放大操作示例"></button>
+   <nav id="samples" aria-label="操作示例步骤"></nav>
+  </div>
+ </section>
+</main>
+<footer><span>本机合成数据 · 点击实操会另开标签页。连续办理请留在同一工作台，关页前可在「进度与交接」下载备份。</span><a href="../曼加塔-经营版.html#office/coach/0/plan" target="_blank" rel="noopener">观看经营带练 ↗</a></footer>
+<dialog id="zoom" aria-label="操作示例">
+ <div class="viewer"><span id="screen" aria-live="polite"></span><button id="mode"></button><button id="dismiss" aria-label="关闭放大图" autofocus>×</button></div>
+ <div class="viewArea"><img alt=""></div>
+</dialog>
+<div id="print"></div>
+<script>
+const routes=[
+["一款全景","一件外套牵动哪些岗位？","chain/1",[["chain-start","云纹外套"],["chain-supply","另一款的到料异常"]],"选中「渠道销售」，从本批待办打开拣货原单。返回全景切到「服务改进」，再点「全部环节」。","YW-01 云白外套的可售、锁库和售后数量跟随原单。点选时停在当前环节，取消选择后恢复自动演示。","商品企划 · 仓配 · 售后"],
+["可承诺库存","华南仓能接 44 件 M 码吗？","meeting/1",[["council-plan","四案对照"],["advisor-normal","问助理"],["advisor-late","到料延后"]],"点「经营助理」里的「试算这款」，再选「到料延后 7 天」。试着追问「如果改到 D14 呢？」。点「带入产销表」，核对四个方案。","D12 常规备货可筹齐 44 件，其中本仓 5 件、调入 24 件、追单 15 件。延后 7 天时只能备 29 件，活动移到 D14 可重新筹齐。","商品企划 · 仓配"],
+["产销会签","多接的订单会挤掉哪一款？","meeting/1/line",[["council-countersign","岗位会签"],["council-dispatch","调拨与委托"],["council-closed","复盘"]],"先看「两款抢线」下夹克少卖 24 件的影响。修改少卖件数，观察建议怎样改变。恢复「常规备货」后提交会签，再由主管签发。","能回到调拨单和追单委托。调拨短收后须查缺件，追单仍需采购审批。未签发的试算不占库存。","生产计划 · 财务 · 经营主管"],
+["订单贡献","一单有两种码，费用怎么摊？","cause/1/1",[["cause-profit","按原购码分摊"]],"打开云纹外套的首笔原单，按原购码看金额，核对销售额、优惠、投放、发货运费和留件成本。","每笔分摊加总与原单一致。查收付记录可分清已经结算的贡献和实际到账。","财务 · 经营主管"],
+["异常与交接","交班时先处理哪笔异常？","control",[["control-control","按款查异常"],["control-revised","重核限额"],["erp-missing","定位缺页"],["erp-match","条码核对"],["erp-posted","登记去向"]],"选择款批，查受影响的原单、岗位和到期日。另开「ERP 对单」，补取第 2 页，对照发运联和条码联分别选择华东总仓、M 码。","重复页和旧版本不重复锁货。撤销单只留档，按新号接单。本批新增 4 单共 7 件，部分退款还需另查原号。","经营主管 · 各岗负责人"],
+["上市波段","预算有限，首单要下多深？","season",[["season-rack","核预算"],["season-confirmed","查签发结果"]],"查看 4 款共 96 件的组合。试改首单量、配色或追单预留，观察预算与排期。恢复默认方案后提交主管复核。","初始预算 2 万元，预留 25% 用于追单。签发后有 3 笔采购待审，新增颜色进入打样。","商品总监 · 采购 · 版房"],
+["需求回测","如果回到上周，还会这样备货吗？","meeting/1/backtest",[["council-backtest","对照预测偏差"]],"选一个已结束的营业日，先填写人工估计，再点「查看偏差」。比较历史日均、近期加权和剔除活动日的结果。","只使用回测区间之前的可售记录。区间内缺货、未签收或售后未完时暂不评偏差。后来的退款不会改写当时的预测。","商品计划 · 数据分析"],
+["封样变更","胸围放宽 4 厘米，旧版怎么办？","start/pattern",[["pattern-change","变更影响"],["pattern-renew","旧版再报工"]],"打开 EC-137。对照 M 码 108 和 112 厘米，逐岗核查旧版在制、库存和渠道。经办过程中可回生产页新增一次报工。","旧版实物保留原标识。报工改变在制数后，已经核过的相关岗位需要重签，其他核对结果保留。","设计版房 · 品质 · 渠道运营"],
+["验布与裁床","一卷布最后去了哪里？","floor/2/cut",[["making-inspect","夹克验布"],["making-cloth","补料与复验"],["making-cut","风衣余布"],["fabric-roll","按卷追单"],["fabric-dye","同缸合查"]],"核对风衣预填的每扎 8 件、主码优先。确认前序数量，签发后第一扎领扎开工，在「实耗与余布」按裁片 1,676、裁损 10、可退 60 厘米填报。","仓库点收 60 厘米，版房领走 22 厘米，余 38 厘米。另开「追查色差」，第一卷关联 2 件，按同缸查到 6 件。2 件缺工票，仍需核对。","生产计划 · 仓配 · 版房"],
+["瓶颈与外发","绣片晚回厂，哪一扎不能报工？","floor/2",[["making-pace","工序产能"],["making-outside","绣片复检"],["delay-quote","晚交试算"],["delay-approved","转线交接"]],"确认分扎并领扎，选择外发。登记收回数量和 1 件不合格，送回返工后再复检。还可从「工序与验布」查看其他款的工时与日产量。","整扎合格才能报工。另开「比较交期」，8 件绣片晚两天，顺延影响估算 192 元。选择厂内换线，工厂确认后精工组 D4 可用工位从 36 减至 28。","工厂跟单 · 生产质检"],
+["售后追因","退款未明，客服能先结案吗？","cause/1/3",[["cause-signals","线索分布"],["cause-order","退件原单"],["cause-verify","改进核验"],["signals-batch","批次对照"],["signals-store","渠道对照"],["signals-fit","版型对照"]],"由扣位问题发起改进，选择客服处理，在原单记录顾客沟通，填写结果后请主管核验。试一次退回补证。","完成回访后仍要按原请求号查退款。另开「同版反馈」，在 16 笔 M 码签收单中，扣位集中于首批，手感反馈集中于直播间，胸围反馈跨两批。","售后 · 品质 · 主管"],
+["素材复盘","点击更多，为什么赚得更少？","start/creative",[["traffic-compare","贡献对照"],["traffic-proof","核对来源"]],"对照两张海报，查 A 组的两笔订单与尺码退货。把签收观察期从 7 天改为 14 天，再查看比较结果。","各曝光 1.2 万次。A 组退 3 件，已结贡献 275.52 元。B 组未退货，已结贡献 1,064.80 元。另 1 单未确认来源，单列。","渠道运营 · 财务"],
+["选码接续","顾客习惯叠穿，该选哪个码？","shop/1/0",[["fitting-comparison","尺寸对照"],["fitting-exchange","换码接续"]],"选择云纹外套，发起尺码咨询。先追问常穿外套的尺寸，再用模拟尺寸对照。让顾客决定是否接受建议。","接受建议只更新咨询中的尺码。确认结算才锁定库存。换码时能核对另一仓是否有货。","顾客 · 售后 · 仓配"],
+["资金预测","盈利时也可能缺现金吗？","horizon",[["horizon-cash","每周余额"],["horizon-scheduled","改期后"]],"在 13 周图上点开第一周，查供应商应付。把模拟约定日改到 D24，再比较正常收款和回款延后。","付款所在周随单据调整。未知收款暂不算可用资金，待查的对外支付保留占款。","出纳 · 财务复核"],
+["库存退出","退回的外套能重新出售吗？","exit/1",[["clearance-stock","退件整修"],["clearance-offer","折价复核"]],"先按原号查回退款，再核验退件成色。模拟整修费 8 元，审核后复售。比较原价、跨仓和折价三种方案。","待检件不计可售。整修费只记一次。折价方案核准后仍待财务复核实际渠道价格。","商品企划 · 仓配 · 财务"],
+["供货差异","25 米面料被退，谁承担加急费？","recovery/4",[["recovery-payment","赔付到账"],["recovery-closed","改善复核"]],"按到料原单核对异常，登记额外加急费 50 元。模拟供方同意赔付 30 元，先收 20 元，再收 10 元。","实际额外净支出为 20 元。补料和赔付分开核对，复核后续供货合格才能完成改善。","采购 · 工厂跟单 · 财务"],
+["经营记忆","下一场追单，还用原来的假设吗？","start/portfolio",[["memory-history","对照实绩"],["memory-reuse","下一场试用"],["tryout-compare","参考样对照"],["tryout-wear","退修回验"]],"选 PS-121，对照签发、接单结束、当前退货和到账。提取经验，填写适用条件和有效期，经主管确认后再用于下一次推演。","已签收 4 件、退 1 件，已结贡献 613.28 元，待收 167.50 元。另开「换料回验」对照新旧样，M 码胸围由 108 改到 112 厘米。试穿退修后要重新测量。","商品企划 · 经营主管"],
+["验布标准","把缩水上限降到 2%，会误退几卷？","start/standard",[["standards-trial","旧单回测"],["standards-issued","试行标准"]],"把缩水上限从 3% 调为 2%，先看历史样本中哪些结论会改变。完成岗位练习，检查误退后再提议试行。","示例少漏检 1 卷，多误退 1 卷。主管须明确接受新增误退。回退时保留试行期间各卷的验收依据。","品质 · 生产计划 · 主管"],
+["团体订货","24 件分两批交，何时收款？","start/trade",[["group-bid","报价"],["group-orders","分批锁库"],["group-cancel","撤单"],["group-new","重报"],["group-production","专批"]],"核对 GC-124，由客户确认、财务签字。可试客户改期后重新报价，也可在仓库拣货前整单撤销。","两批各 12 件，现货可售量从 98 变为 74。分别签收和验收，账期各算 15 天。撤销时两批同时解锁，回执分开核对。","可选业务 · 团体订货"],
+["门店试穿","店内缺 XL，能否从另一仓发货？","start/retail",[["retail-visit","试穿记录"],["retail-depot","异仓发货"]],"查看 VT-123。撤回回访授权，切换到有货的华东总仓，再由顾客确认选购。另查 VT-121 的拒绝回访记录。","撤回授权会移除回访待办，顾客仍可购买。线上与门店只锁一件货，能核对试穿门店与发货仓。","可选业务 · 门店零售"]
+]
+const chapters=['经营与协同','企划与生产','渠道与履约','复盘与拓展']
+const $=id=>document.getElementById(id),num=n=>String(n+1).padStart(2,'0')
+const docURL=path=>'../曼加塔-经营版.html#office/'+path
+const frame=(key,width=1440)=>'guide-images/'+key.replace('-','-'+width+'-')+'.png'
+const pick=n=>location.hash=num((n+routes.length)%routes.length)
+const chooser=(id,n,topic,group=false)=>{
+ const b=document.createElement('button')
+ b.className=group?'chapter':'choice'
+ b.innerHTML='<i class="mono">'+num(n)+'</i>'+topic
+ b.onclick=()=>pick(group?n*5:n)
+ $(id).append(b)
+}
+chapters.forEach((title,i)=>chooser('chapters',i,title,true))
+routes.forEach(([label,q,path,shot,task,expect],n)=>{
+ chooser('topics',n,label)
+ $('mobile').add(new Option(num(n)+'　'+label,n))
+ const a=document.createElement('article')
+ a.innerHTML='<h2>'+num(n)+'　'+q+'</h2><p>'+task+'</p><p>'+expect+'</p>'
+ $('print').append(a)
+})
+let n=0,step=0,phone=matchMedia('(max-width:650px)').matches
+function preview(i){
+ const [title,,,steps]=routes[n], [key,caption]=steps[i]
+ step=i
+ const p=document.createElement('img')
+ p.src=frame(key);p.alt=title+' · '+caption+'的模拟操作界面';p.width=1440;p.height=900
+ $('enlarge').replaceChildren(p)
+ $('enlarge').setAttribute('aria-label','放大'+title+' · '+caption)
+ for(const [j,b] of Array.from($('samples').children).entries())b.setAttribute('aria-pressed',String(i===j))
+ if($('zoom').open)zoomImage()
+}
+function render(){
+ const v=Number(location.hash.slice(1))
+ n=Number.isInteger(v)&&v>=1&&v<=routes.length?v-1:0
+ const [title,q,path,steps,task,expect,owner]=routes[n],group=Math.floor(n/5)
+ for(const [k,t] of Object.entries({question:q,owner,action:task,result:expect,caption:num(n)+'　'+title+' · 操作示例',index:num(n)+' / 20',next:'下一项　'+routes[(n+1)%routes.length][0]+' →'}))$(k).textContent=t
+ $('mobile').value=n
+ $('open').href=docURL(path)
+ const more={'control':['erp','ERP 对单'],'floor/2/cut':['fabric','追查色差'],'floor/2':['delay','比较交期'],'cause/1/3':['signals','同版反馈'],'start/portfolio':['tryout','换料回验']}[path]
+ $('extra').hidden=!more
+ if(more){$('extra').href=docURL(more[0]==='erp'?'erp':'start/'+more[0]);$('extra').textContent=more[1]+' ↗'}
+ $('samples').replaceChildren()
+ if(steps.length>1)steps.forEach(([,caption],i)=>{
+  const b=document.createElement('button')
+  b.textContent=caption;b.onclick=()=>preview(i)
+  $('samples').append(b)
+ })
+ preview(0)
+ for(const [idx,el] of Array.from($('chapters').children).entries())idx===group?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current')
+ for(const [idx,el] of Array.from($('topics').children).entries()){
+  el.hidden=Math.floor(idx/5)!==group
+  el.style.display=el.hidden?'none':''
+  if(idx===n)el.setAttribute('aria-current','step')
+  else el.removeAttribute('aria-current')
+ }
+ document.title=num(n)+' · '+title+' — 曼斯塔 × MNGATA'
+}
+function zoomImage(){
+ const [key,label]=routes[n][3][step],box=$('zoom'),full=box.querySelector('img')
+ box.toggleAttribute('data-mobile',phone)
+ $('screen').textContent=routes[n][0]+' · '+label
+ $('mode').textContent=phone?'看桌面版':'看手机版'
+ full.src=frame(key,phone?390:1440)
+ full.alt=$('enlarge').firstChild.alt+(phone?' · 手机版':' · 桌面版')
+ box.querySelector('.viewArea').scrollTo(0,0)
+}
+$('mode').onclick=()=>{phone=!phone;zoomImage()}
+$('enlarge').onclick=()=>{zoomImage();$('zoom').showModal()}
+$('zoom').onclose=()=>$('zoom').querySelector('img').removeAttribute('src')
+$('dismiss').onclick=()=>$('zoom').close()
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
+$('mobile').onchange=e=>pick(Number(e.target.value))
+$('prev').onclick=()=>pick(n-1)
+$('forward').onclick=$('next').onclick=()=>pick(n+1)
+window.addEventListener('hashchange',render)
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault()
+  const offset=e.key==='ArrowRight'?1:-1, count=routes[n][3].length
+  if($('zoom').open&&count>1)preview((step+offset+count)%count)
+  else pick(n+offset)
+ }
+})
+render()
+</script>
+</html>

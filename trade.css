@@ -328,3 +328,88 @@
  .allocationDesk .labHeading{position:sticky;top:0;z-index:2;background-color:#0c1a29}
  .allocationDesk .lotRow{scroll-margin-top:100px}
 }
+
+/* Seasonal reorder. The receiving check and the posted quantities share a grid. */
+.roSteps{display:grid;grid-template-columns:repeat(4,1fr);padding:.7em var(--unit);font-size:.95em;color:var(--mist);margin:0;list-style:none}
+.roSteps li{position:relative;display:flex;align-items:center;gap:.7em}
+.roSteps li:before{content:"";width:7px;height:7px;transform:rotate(45deg);border:1px solid #84adc9}
+.roSteps li+li{padding-left:1em}
+.roSteps li:not(:last-child):after{content:"";height:1px;background:#42617a;flex:1}
+.roSteps li[aria-current]{color:var(--lime)}
+.roSteps li[aria-current]:before,.roSteps .past:before{border-color:var(--lime);background:var(--lime)}
+.roSteps li[aria-current]:before{box-shadow:0 0 12px #f5ff0099}
+.roBuild{display:grid;grid-template-columns:1fr 1fr;gap:3.2em;padding:1.25em var(--unit)}
+.roBuild h3,.roBill>div,.roTuning{display:flex;justify-content:space-between;gap:.7em;align-items:baseline}
+.roBuild h3{font-size:1.08em;margin:0 0 .75em}
+.roBuild span,.roLine span,.roHeader,.roTuning{color:var(--mist)}
+.roBuild h3 span{font-size:.86em;font-weight:400}
+.roBill>div{padding:.73em 0;position:relative;border-top:1px solid var(--div)}
+.roBill>div:before{content:"";position:absolute;left:0;top:-1px;width:var(--share);height:1px;background:var(--lime)}
+.roBill>div span{margin-left:auto}
+.roBill b{width:4.8em;text-align:right}
+#roTimeline{display:flex;gap:.4em;min-height:132px;padding-bottom:.4em}
+#roTimeline div{display:grid;flex:1;grid-template-rows:1.6em 1fr 1.6em;min-width:0;text-align:center;font-size:13px}
+#roTimeline i{position:relative;background:#203449}
+#roTimeline i:after{content:"";position:absolute;inset:auto 0 0;height:var(--level);background:linear-gradient(#f1ff36,#809840aa);transition:height .25s ease}
+#roTimeline span{margin-top:.4em}
+.roTuning label{display:flex;align-items:center;gap:.7em;margin:.7em 0 0}
+.roDesk input{appearance:textfield;min-width:0;width:5em;min-height:42px;padding:.45em;border:1px solid #497395;text-align:center;background:#071420;color:white;border-radius:4px;font-size:16px}
+.roDesk input:invalid{border-color:var(--alert)}
+.roGrid{padding:.6em var(--unit)}
+.roLine{display:grid;grid-template-columns:1.35fr repeat(4,minmax(0,1fr));align-items:center;gap:.55em;text-align:center;padding:.48em 0}
+.roLine input{max-width:100%}
+.roLine strong,.roLine>:first-child{text-align:left}
+.roLine+.roLine{border-top:1px solid var(--div)}
+.roLine b,#roVerdict:not(.lotGap){color:var(--lime)}
+.roDesk .lotDetail{margin-top:0}
+#roVerdict{font-size:1.06em;line-height:1.7;font-weight:620}
+#roVerdict>span{display:flex;align-items:center;gap:.75em}
+#roVerdict>span+span:before{content:"";height:1em;width:1px;background:var(--div)}
+.roDesk button:disabled{color:#c2d0df;background:#283f52;cursor:not-allowed}
+.lotFoot button{min-height:42px}
+@media(max-width:840px){
+ .roBuild{grid-template-columns:1fr;gap:1.5em}
+ .roSteps li+li{padding-left:.5em}
+ .roSteps li{gap:.38em}
+ .roLine{gap:.2em;font-size:13px}
+ .roSteps{font-size:13px}
+}
+@media(max-width:510px){
+ .roLine{grid-template-columns:1.4fr .8fr 1.02fr 1.02fr 1fr}
+ .roDesk input{width:100%;padding:.35em .12em}
+ .roTuning label{display:grid;gap:.4em;width:48%}
+ .roSteps li:before{width:5px;height:5px;flex:none}
+ .roSteps li{justify-content:center;gap:.3em}
+ .roDesk .roSteps{padding-inline:7px}
+ .roSteps li:not(:last-child):after{display:none}
+ .roSteps li+li{padding-left:0}
+ .roSteps{font-size:12px}
+ .roBill>div{gap:.4em}
+ .lotFoot:has(>button:nth-child(3)){display:grid;grid-template-columns:1fr 1fr;gap:.3em .6em}
+ .lotFoot:has(>button:nth-child(3)) .cta{grid-column:1/-1}
+ .roDesk{--unit:14px}
+ #roTimeline {gap:3px}
+ .roDesk h3{font-size:1em}
+ .roHeader{font-size:12px}
+ .roDesk #roVerdict{font-size:14px;gap:.35em .9em}
+ .roDesk #roVerdict>span+span:before{display:none}
+ .roLine .lotSwatch{display:none}
+ .roLine input::-webkit-inner-spin-button{appearance:none}
+}
+
+.roAfter{display:flex;align-items:center;justify-content:space-between;gap:1em;margin:0 var(--unit);border-top:1px solid var(--div);padding:.35em 0;flex-wrap:wrap}
+.roAfter a,.roAfter button,.roAfter>b{display:flex;align-items:center;min-height:44px}
+.roAfter a,.roAfter>b{color:#b9d9e9}
+#roFollow{color:var(--lime);font-weight:600}
+.roAfter a:hover{text-decoration:underline;text-underline-offset:.35em}
+.roRecount .roGrid{padding-top:1.5em}
+.roRecount .roLine{grid-template-columns:1.3fr repeat(4,minmax(0,1fr))}
+.roRecount .roLine input{justify-self:center}
+.roRecount input:disabled{background:#152530;color:#8ea1ac;opacity:.68}
+.roRecount .roLine small{display:block;color:var(--mist);font-weight:400;margin-top:.25em}
+@media(max-width:720px){
+ .roAfter{gap:0 1em;font-size:13px}
+ .roRecount .roLine{grid-template-columns:1.4fr .86fr 1fr 1fr .9fr}
+ .roRecount .roHeader{font-size:12px}
+ .roRecount .roLine small{font-size:11px}
+}

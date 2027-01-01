@@ -178,10 +178,18 @@ const demoImages={}
 const mediaNotice=document.createElement('div')
 mediaNotice.className='mediaNotice'
 mediaNotice.setAttribute('role','status')
-let mediaState='loading'
+let mediaState='idle',mediaPending
+let editorNearby=false
+function ensureMedia(){
+ if(mediaState==='idle')loadMedia()
+}
+function loadMedia(){
+ if(mediaState==='loading')return mediaPending
+ return mediaPending=decodeMedia()
+}
 // Both canvases need the same three images. The room background used on
 // other screens can still be loading when someone opens the workbench.
-async function loadMedia(){
+async function decodeMedia(){
  const retry=mediaState==='failed'
  mediaState='loading'
  mediaNotice.textContent='正在载入样衣与场景…'
@@ -189,7 +197,7 @@ async function loadMedia(){
  const decoded=await Promise.allSettled(['model','sheet','rooms'].map(async name=>{
   if(demoImages[name])return
   const image=document.getElementById('asset-'+name)
-  if(retry)image.src=image.src
+  if(retry||!image.src)image.src=image.dataset.src
   await image.decode()
   demoImages[name]=image
  }))
@@ -202,8 +210,9 @@ async function loadMedia(){
  }else{
   mediaState='ready'
   mediaNotice.remove()
-  if(tool===3)updateEditor()
-  if(tool===5)Studio.renderFilm()
+  if(window.opsReady)Ops.run?.media()
+  if(editorNearby&&tool===3)updateEditor()
+  if(editorNearby&&tool===5)Studio.renderFilm()
  }
  $('#review').onchange()
 }
@@ -273,14 +282,22 @@ function drawProfile(ctx,s,w,h){
  ctx.drawImage(demoImages.sheet,0,0)
  ctx.restore()
 }
-function draw(c,s,original=false,product=false,aspectOverride=0){
+// Preview density follows the physical screen with headroom for the cut
+// and fades. Production crops and downloadable variants keep their full size.
+function previewHeight(displayHeight,max=960,min=480){
+ const pixels=displayHeight*Math.min(2,devicePixelRatio)*1.18
+ return Math.min(max,Math.max(min,Math.ceil(pixels/16)*16))
+}
+function draw(c,s,original=false,product=false,aspectOverride=0,screenHeight=product?outputHeight:960){
  // Work in coordinates of the centered export. Only the editor canvas extends
  // beyond the crop, so the room, model and shadows use one continuous projection.
- const h=product?outputHeight:960,w=h*aspect(s.ratio)
+ const h=screenHeight,w=h*aspect(s.ratio)
  const stage=Math.max(h,Math.round(h*(aspectOverride||photoSpace.clientWidth/Math.max(1,photoSpace.clientHeight))))
- c.height=h
- c.width=product?w:stage
+ if(c.height!==h)c.height=h
+ if(c.width!==(product?w:stage))c.width=product?w:stage
  const ctx=c.getContext('2d'),left=(w-c.width)/2
+ ctx.resetTransform()
+ ctx.clearRect(0,0,c.width,h)
  ctx.translate(-left,0)
  ctx.imageSmoothingQuality='high'
  const {rooms,model}=demoImages
@@ -317,7 +334,22 @@ function draw(c,s,original=false,product=false,aspectOverride=0){
 }
 function showScene(scene){
  mark('#locations',scene)
- draw($('#finish'),{...settings,scene})
+ drawPreview($('#finish'),{...settings,scene},false)
+}
+// Comparing a new room only changes the composite, not the original image.
+function drawPreview(c,s,original){
+ const {clientWidth:width,clientHeight:height}=photoSpace
+ if(!width||!height)return
+ const ratio=width/height,h=previewHeight(height)
+ const key=[h,ratio,s.ratio,s.look,s.shift,s.zoom,original?'':s.scene].join('/')
+ if(c.width&&c.previewKey===key)return
+ draw(c,s,original,false,ratio,h)
+ c.previewKey=key
+}
+function releaseEditor(){
+ for(const c of [$('#raw'),$('#finish')]){
+  if(c.width)c.width=c.height=0
+ }
 }
 function updateEditor(){
  const ratio=aspect(settings.ratio)
@@ -329,8 +361,11 @@ function updateEditor(){
  $('#zoom button:first-child').disabled=settings.zoom<=minZoom(settings.look)
  $('#zoom button:last-child').disabled=settings.zoom>=180
  $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length
- if(mediaState==='ready'){
-  draw($('#raw'),settings,true)
+ paintEditor()
+}
+function paintEditor(){
+ if(editorNearby&&tool===3&&mediaState==='ready'){
+  drawPreview($('#raw'),settings,true)
   showScene(previewScene??settings.scene)
  }
 }
@@ -339,15 +374,19 @@ function change(p,merge=false){
  if(!merge)undo.push(settings)
  redo=[]
  settings={...settings,...p}
- updateEditor()
+ if(!merge)return updateEditor()
+ // A drag has only one undo record. Use its latest position at paint time.
+ if(!shiftFrame)shiftFrame=requestAnimationFrame(()=>{shiftFrame=0;paintEditor()})
 }
 $('#undo').onclick=()=>{redo.push(settings);settings=undo.pop();updateEditor()}
 $('#redo').onclick=()=>{undo.push(settings);settings=redo.pop();updateEditor()}
 $('#lock').onchange=e=>change({lock:e.target.checked,shift:50})
 const shiftControl=$('#shift')
-let shifting=false
+let shifting=false,shiftFrame=0
 shiftControl.oninput=e=>{
- change({shift:+e.target.value},shifting)
+ const shift=+e.target.value
+ if(shift===settings.shift)return
+ change({shift},shifting)
  shifting=true
 }
 shiftControl.onchange=shiftControl.onblur=()=>{shifting=false}
@@ -377,9 +416,32 @@ function showComposite(patch){
 buttons('#locations',places.map((t,i)=>'<span class="loc loc'+i+'"></span>'+t),i=>showComposite({scene:i}))
 buttons('#ratios',sizes,i=>change({ratio:i}))
 buttons('#film',['正面','侧面','背面'].map((t,i)=>'<span class="'+(i?'crop tile'+(i+1):'portrait')+'"></span>'+t),i=>showComposite({look:i,zoom:i===settings.look?settings.zoom:100}))
-new ResizeObserver(()=>{
- if(tool===3&&photoSpace.clientWidth&&photoSpace.clientHeight)updateEditor()
+new ResizeObserver(([box])=>{
+ if(editorNearby&&tool===3&&box.contentRect.width&&box.contentRect.height)updateEditor()
 }).observe(photoSpace)
+// Spend decode time on approach. Retain the recipe, not the two large
+// backing stores or film stills, when scrolling far away from this tool.
+let benchInRange=false
+function syncEditor(){
+ const needed=benchInRange&&!document.hidden&&!$('#workroom').open&&!$('#workSuite')?.open
+ if(needed===editorNearby)return
+ editorNearby=needed
+ if(!needed){
+  releaseEditor()
+  if(tool===5)Studio.releaseFilm()
+ }else if(tool===3||tool===5){
+  ensureMedia()
+  if(tool===3)updateEditor()
+  else Studio.renderFilm()
+ }
+}
+// A full-screen workroom covers the editor without moving its scroll position.
+new IntersectionObserver(entries=>{
+ benchInRange=entries.at(-1).isIntersecting
+ syncEditor()
+},{rootMargin:'180px 0px'}).observe($('#bench'))
+new MutationObserver(syncEditor).observe($('#workroom'),{attributes:true,attributeFilter:['open']})
+document.addEventListener('visibilitychange',syncEditor)
 $('#review').innerHTML=features.map(t=>'<label><input type="checkbox" checked>'+t+'</label>').join('')
 $('#review').onchange=()=>{
  const blocked=!!$('#review input:not(:checked)')
@@ -389,22 +451,41 @@ $('#review').onchange=()=>{
 function photoExportError(){
  popup('<h2>无法导出预览图</h2><p>浏览器限制了本地图片的导出。请在同目录的单文件版中重新选择场景和画幅，再生成图片。当前页面的设置会保留在这里。</p><a class="cta" href="曼加塔-经营版.html#bench" target="_blank" rel="noopener">打开单文件工作台 ↗</a>')
 }
-function saveImage(c,n){
- const a=document.createElement('a')
- try{a.href=c.toDataURL('image/jpeg',.94)}
- catch(error){if(error.name==='SecurityError')return photoExportError();throw error}
- a.download='云纹外套-'+n+'.jpg';a.click()
+async function saveImage(c,n){
+ try{
+  const blob=await Studio.encodeTemp(c,'image/jpeg',.94)
+  if(!blob)return photoExportError()
+  Studio.saveBlob('云纹外套-'+n+'.jpg',blob)
+ }catch(error){if(error.name==='SecurityError')return photoExportError();throw error}
 }
-$('#export').onclick=()=>{const c=document.createElement('canvas');draw(c,settings,false,true);saveImage(c,Date.now())}
+function productPhoto(recipe,stageRatio=0,height=outputHeight){
+ const c=document.createElement('canvas')
+ c.recipe={...recipe}
+ draw(c,c.recipe,false,true,stageRatio,height)
+ return c
+}
+$('#export').onclick=()=>saveImage(productPhoto(settings),Date.now())
+dialog.addEventListener('close',()=>{
+ if(dialog.open)return
+ const previews=$('#previews')
+ if(!previews)return
+ for(const c of previews.querySelectorAll('canvas'))c.width=c.height=0
+ previews.remove()
+})
 $('#generate').onclick=()=>{
  popup('<h2>云纹外套 · '+sizes[settings.ratio]+'</h2><p>选择主图交给运营</p><div id="previews"></div>')
  const presets=s=>s.look===2?[84,92,106,98]:s.look===1?[108,122,140,156]:[90,108,132,158]
  const variants=[settings.zoom,...presets(settings).filter(x=>x!==settings.zoom).slice(0,3)]
- variants.forEach((zoom,i)=>{
-  const c=document.createElement('canvas'),b=document.createElement('button')
-  draw(c,{...settings,zoom},false,true)
+ // Keep the room framing fixed if the window changes during selection.
+ // Only the chosen crop needs a full-resolution delivery canvas.
+ const stageRatio=photoSpace.clientWidth/Math.max(1,photoSpace.clientHeight)
+ const height=previewHeight(innerHeight/4,outputHeight,320)
+ const choices=variants.map((zoom,i)=>{
+  const b=document.createElement('button')
+  const c=productPhoto({...settings,zoom},stageRatio,height)
   b.append(c,i?zoom+'% · 选用':'当前构图 · 选用')
-  b.onclick=()=>deliver(c)
-  $('#previews').append(b)
+  b.onclick=()=>deliver(productPhoto(c.recipe,stageRatio))
+  return b
  })
+ $('#previews').append(...choices)
 }

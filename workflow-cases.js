@@ -2,7 +2,7 @@
 // from a single evaluation. These samples run entirely in the browser.
 const CaseLab=(()=>{
  const {safe,download}=Studio
- const daily={units:null}
+ const daily={units:null,ledger:false,reported:null}
  const title={words:new Set([0,1,3])}
  const copy={text:'云纹立领外套，100% 防水。',fromDraft:false}
  const compare={item:0}
@@ -16,7 +16,44 @@ const CaseLab=(()=>{
  const example=(id,text)=>`<button type="button" data-preset="${id}">${text}</button>`
  const rmb=n=>Number(n.toFixed(2)).toLocaleString('zh-CN',{maximumFractionDigits:2})
  const ref=(to,label)=>`<button class="opJump" data-demo="${to}">${label} ↗</button>`
+ function useLedger(on){
+  daily.ledger=!!on
+  daily.reported=null
+ }
+ function actualReport(){
+  const t=OrderDesk.reportData()
+  const {units,net}=daily.reported||{units:t.qty,net:t.net}
+  const delta=units-t.qty,diff=net-t.net,bad=delta!==0||diff!==0
+  const money=OrderBook.money
+  const details=[delta?'渠道'+(delta>0?'多报':'少报')+Math.abs(delta)+' 件':'',diff?'净收入'+(diff>0?'多计':'少计')+money(Math.abs(diff)):''].filter(Boolean)
+  const basis=t.done+' 单原单发货 '+t.qty+' 件，退款 '+money(t.refund)+'，净收入 '+money(t.net)+'，贡献 '+money(t.contribution)+'。'
+  const correct=()=>{daily.reported={units:t.qty,net:t.net}}
+  return {
+   title:'核对已结订单',tag:'成交复盘',
+   route:['已结原单|'+t.qty+' 件','渠道报送|'+units+' 件','净收入|'+money(t.net),'两项一致？|'+(bad?'有差异':'已对齐'),'复核原单','生成日报',bad],
+   notes:['仅取本标签页已结算的 '+t.done+' 单，按首次发货件数合计。换货补发不重复计销量，撤单与未结单不计。','渠道报送 '+units+' 件，净收入 '+money(net)+'。可修改报表测试漏报和未扣退款。',basis,
+    '逐项比对原单发货量与退款后的净收入。'+details.join('，'),'先按原单核查数量与退款。模拟更正只改渠道报表，不重记订单。','按逐单实际费用与退件回收成本汇总，不套用首单试算单价。'],
+   fields:pair('本批已结',t.done+' 单 · '+t.qty+' 件')+
+    row('渠道件数',num('units',units,0,999999))+
+    row('渠道净收入（元）',`<input name="net" type="number" required min="0" max="999999999999" step="0.01" inputmode="decimal" value="${(net/100).toFixed(2)}">`)+
+    `<div class="odPresets">${example('short','模拟漏报')+example('forecast','改看试算')}</div>`,
+   apply:f=>{daily.reported={units:Number(f.get('units')),net:Math.round(Number(f.get('net'))*100)}},
+   preset:key=>{if(key==='forecast')useLedger(false);else daily.reported={units:t.qty-t.items[0].n,net:t.net-t.items[0].net}},
+   headline:bad?'渠道报表有差异':'已结贡献 '+money(t.contribution),
+   detail:bad?details.join('，')+'。按原单核对后取回更正报表。':basis,
+   link:'<button class="opJump" data-order-open="ledger">回查已结订单 ↗</button>',
+   action:bad?'取回模拟更正报表':'下载成交日报',
+   deliver:()=>{
+    if(bad){correct();return true}
+    download('YW-01-成交日报.txt',['云纹外套 YW-01　/　已结订单（模拟）',basis,
+     ...t.items.map(o=>o.ref+'　'+o.size+' × '+o.n+'　退款 '+money(o.refund)+'　净收入 '+money(o.net)+'　贡献 '+money(o.contribution)),
+     '按首次发货件数统计，未结单与撤单不计，换货补发不重复登记。'].join('\n'))
+   }
+  }
+ }
  function report(){
+  const hasSales=OrderDesk.summary().done>0
+  if(daily.ledger&&hasSales)return actualReport()
   const sold=+$('#execQty').value
   const n=daily.units??sold+1
   const delta=n-sold,bad=delta!==0
@@ -35,6 +72,7 @@ const CaseLab=(()=>{
    headline:bad?'差异 '+Math.abs(delta)+' 件':'贡献达成 '+progress,
    detail:delta<0?'渠道少报 '+(-delta)+' 件，请回查漏传的订单行。':msg,
    link:ref('cockpit','调整售出件数'),
+   switchToLedger:hasSales,
    action:bad?'对齐订单并重算':'下载模拟日报',
    deliver:()=>{if(bad){daily.units=sold;return true}
     download('YW-01-经营日报.txt','云纹外套 YW-01　/　经营日报（模拟）\n'+info+'\n'+msg+'\n贡献未扣固定费用及税费。')
@@ -49,7 +87,7 @@ const CaseLab=(()=>{
   const result=ok.join('')+'外套'
   const absent=denied.join('、')
   return {
-   title:'筛选标题用词',tag:'标题选词',
+   title:'筛选标题用词',tag:'标题选词',picked,denied,
    route:['商品档案|样衣 V3','搜索词表|'+picked.length+' 个词','属性匹配|'+ok.length+' 项有据','都有依据？|'+(bad?'待处理':'已匹配'),'剔除疑点','使用标题',bad],
    notes:['工艺单确认立领和盘扣，图案单确认云纹。面料以复核后的检测报告为准。','从演示搜索词表手动选取候选词，搜索热度不能代替事实依据。',
     '将用词与当前款的资料匹配，未核实词不进入候选标题。','防水性能没有对应报告。羊毛成分需在文档解析中核实。','仅保留有样衣或检测依据的词。','生成标题草稿，交给编辑核对。'],
@@ -102,7 +140,10 @@ const CaseLab=(()=>{
    link:ref(7,'核实依据'),
    action:bad?(exact?'返回详情修改':'改用已核实卖点'):exact?(pending?'查看详情草稿':'交给运营复核'):'下载待审文案',
    deliver:()=>{
-    if(exact){if(!bad)Studio.draft.approved=source;goDemo(3);return}
+    if(exact){
+     if(!bad){Studio.draft.approved=source;if(Ops.run?.started())return Ops.run.publish()}
+     goDemo(3);return
+    }
     if(bad){copy.text='云纹立领外套，门襟用三副盘扣收合。';copy.fromDraft=false;return true}
     download('YW-01-待审文案.txt',source+'\n\n模拟检查 · 待编辑复核')
    }
@@ -155,7 +196,7 @@ const CaseLab=(()=>{
  // A side trip can change the source of a completed check. Locally edited
  // text stays independent until the operator explicitly reloads the draft.
  function inputs(i){
-  if(i===0)return [$('#execQty').value,charge(),Ops.margin()].join('/')
+  if(i===0)return daily.ledger?'ledger/'+OrderDesk.reportData().version:[$('#execQty').value,charge(),Ops.margin(),OrderDesk.summary().done].join('/')
   if(i===1)return Studio.draft.verified
   if(i===3)return JSON.stringify([Studio.draft.verified,copy.fromDraft&&Studio.copyText(),Studio.draft.approved])
   return null
@@ -166,11 +207,11 @@ const CaseLab=(()=>{
  }
  function render(c){
   const result=$('#result')
-  result.innerHTML=`<div class="caseTop"><span>YW-01　/　模拟数据</span><h3>${c.title}</h3></div>
+  result.innerHTML=`<div class="caseTop"><button class="wsFlowLink" data-ws-from="workflow" data-ws-open="">岗位实操 ↗</button><span>YW-01　/　模拟数据</span><h3>${c.title}</h3></div>
    <form id="caseFields">${c.fields}${c.auto?'':'<button type="submit">重新核对 ↻</button>'}</form>
    <div id="answer"><strong>${c.headline}</strong><p>${c.detail}</p><button id="reviewRoute" class="cta">${c.action} →</button></div>
    <p id="pending" role="status" hidden>数据已修改，请重新核对。</p>
-   <div class="caseEnd">${c.link}<small>本地演示</small></div>`
+   <div class="caseEnd">${c.link}${c.switchToLedger?'<button class="opJump" id="useLedger">用已结订单 ↗</button>':'<small>本地演示</small>'}</div>`
   const form=$('#caseFields')
   if(c.hits?.length){
    const labels=$('#answer strong')
@@ -195,6 +236,8 @@ const CaseLab=(()=>{
    result.scrollTop=recent
    runChangedCase()
   }
+  const view=result.querySelector('#useLedger')
+  if(view)view.onclick=()=>{useLedger(true);refresh()}
   form.oninput=e=>{
    if(e.target.tagName==='TEXTAREA')e.target.setCustomValidity(e.target.value.trim()?'':'请输入待检查的文案。')
    if(!c.auto)pendingResult('已修改，请重新核对。')
@@ -213,5 +256,16 @@ const CaseLab=(()=>{
   form.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{c.preset(b.dataset.preset);refresh()})
   $('#reviewRoute').onclick=()=>{if(c.deliver()===true)refresh()}
  }
- return {inputs,evaluate,render,loadDraft,copy,report,compare,survey}
+ function reportSnapshot(){
+  const orders=OrderDesk.reportData()
+  if(daily.ledger&&orders.done){
+   const {units,net}=daily.reported||{units:orders.qty,net:orders.net}
+   if(net!==orders.net)return {id:'12-07',x:{due:orders.net/100,bank:net/100},note:'日报净额差异 · 仅带入核对金额'}
+   const price=orders.qty?Math.round(orders.net/orders.qty)/100:0
+   return {id:'04-01',x:{n:orders.qty,report:units,price},note:'已结订单 · 按退款后净额折合单价'}
+  }
+  const n=+$('#execQty').value
+  return {id:'04-01',x:{n,report:daily.units??n,price:charge()},note:'经营日报 · 试算口径'}
+ }
+ return {inputs,evaluate,render,loadDraft,copy,report,compare,survey,useLedger,reportSnapshot}
 })()

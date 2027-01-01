@@ -42,7 +42,19 @@ const Journey=(()=>{
   byId.get(id).el.prepend(anchor)
  }
  const previous=$('#previousScreen'),next=$('#nextScreen'),directory=$('#directory')
- let active=-1
+ let active=-1,covered=null
+ // Keep a covered chapter in view when the underlying page changes height.
+ // Do this on resize only. A deliberate navigation on close must still win.
+ function cover(open){
+  covered=open?(covered||items[active]?.el||home):null
+ }
+ function reflow(){
+  if(covered&&document.querySelector('dialog[open]')){
+   const line=readingLine(),box=covered.getBoundingClientRect()
+   if(box.top>line||box.bottom<=line)covered.scrollIntoView({behavior:'instant'})
+  }
+  track()
+ }
  function point(link,item,label){
   link.hidden=!item
   if(!item)return
@@ -51,7 +63,7 @@ const Journey=(()=>{
   link.title=label+' · '+item.title
   if(link===next)link.querySelector('span').textContent=item.title
  }
- const readingLine=()=>header.offsetHeight+(innerHeight-header.offsetHeight)*.45
+ const readingLine=()=>header.offsetHeight*.55+innerHeight*.45
  function restore(el,offset){
   // A visible link may belong to the next chapter, or the viewport may
   // have changed while the user was in a tool. Keep that chapter in control.
@@ -63,7 +75,14 @@ const Journey=(()=>{
  }
  function track(){
   const line=readingLine()
-  let index=items.findLastIndex(({el})=>el.getBoundingClientRect().top<=line)
+  // Chapters are in document order. Search for the last heading above
+  // the reading line without measuring every lower chapter during a scroll.
+  let index=-1,end=items.length
+  while(index+1<end){
+   const mid=(index+end)>>1
+   if(items[mid].el.getBoundingClientRect().top<=line)index=mid
+   else end=mid
+  }
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)index=items.length-1
   header.classList.toggle('dense',scrollY>28)
   if(index===active||index<0)return
@@ -91,15 +110,19 @@ const Journey=(()=>{
     <button aria-pressed="true" data-shelf="0">全部章节</button>
     <button aria-pressed="false" data-shelf="1">功能演示</button>
     <button data-demo="train">实训 ${count}/4 ↗</button>
-    <span>云纹外套　/　YW-01</span>
+    <button class="odStart" data-order-open aria-haspopup="dialog">订单履约 ↗</button>
    </div>
-   <button class="taskShortcut" data-catalog="" aria-haspopup="dialog"><b>岗位任务库 ↗</b><span>${departments.length} 个部门　/　${caseLibrary.flat().length} 项任务</span></button>
+   <button class="ofDoor" data-office-open aria-haspopup="dialog"><b>经营工作台　↗</b><span>多款建档 · 排产 · 店铺试购 · 结账</span></button>
+   <div class="snEntryRow">${Ops.run?.entry()||""}${SeasonDesk.entry()}</div>
+   <div class="wsDoors"><button data-ws-open="" class="wsStartButton" aria-haspopup="dialog"><b>岗位实操 ↗</b><span>协作单 · 流程 · 联调</span></button><button class="wsShiftEntry" data-ws-open="" data-screen="shift" aria-haspopup="dialog"><b>接班演练 ↗</b><span>4 个班次 · 24 个目标</span></button><button class="taskShortcut" data-catalog="" aria-haspopup="dialog"><b>岗位任务库 ↗</b><span>${departments.length} 个部门 · ${caseLibrary.flat().length} 项任务</span></button><button data-ws-open="" data-screen="load" class="wsProgressEntry" aria-haspopup="dialog"><b>进度与接续 ↗</b><span>${Ops.run?.started()?'整机交接':'接班样例'} · 进度文件</span></button></div>
+   ${StationLinks.directory()}
    <div class="opDirectory">${html}</div>${PracticeLab.directory()}`)
   const choose=i=>{
-   $('.opDirectory').hidden=!!i;$('.demoShelf').hidden=!i
+   $('.opDirectory').hidden=!!i;$('.demoShelf').hidden=!i;$('.operationsShelf').hidden=!i
    $$('[data-shelf]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
    dialog.scrollTop=0
   }
+  $('#continueBatch').onclick=PracticeLab.resume
   $$('[data-shelf]').forEach((b,j)=>b.onclick=()=>choose(j))
   dialog.scrollTop=0
   const selected=$('.opDirectory [aria-current]')
@@ -120,9 +143,10 @@ const Journey=(()=>{
   jump(id)
  })
  addEventListener('scroll',track,{passive:true})
- addEventListener('resize',track)
+ addEventListener('resize',reflow)
  addEventListener('pageshow',track)
+ // The first resize notification runs before paint. Reading positions here
+ // while the remaining chapters are being built would force a partial layout.
  new ResizeObserver(track).observe(pages)
- track()
- return {track,restore,current:()=>items[active]?.el||home,number:id=>byId.get(id).number,title:id=>byId.get(id).title}
+ return {track,restore,cover,openDirectory,current:()=>items[active]?.el||home,number:id=>byId.get(id).number,title:id=>byId.get(id).title}
 })()

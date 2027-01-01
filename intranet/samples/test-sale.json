@@ -1,0 +1,12 @@
+{
+ "sample_origin": "MNGATA_TRIAL",
+ "orders":[
+  {"shop_id":"T-商店","so_id":"TEST-001","order_date":"2026-10-10 12:10:18","status":"Sent","freight":10,"pay_amount":808,"free_amount":200,
+   "items":[{"oi_id":"001-A","sku_id":"T-YW01-S","qty":1,"price":499,"amount":499,"cost_price":186},
+            {"oi_id":"001-B","sku_id":"T-YW01-M","qty":1,"price":499,"amount":499,"cost_price":186}]},
+  {"shop_id":"T-商店","so_id":"TEST-002","order_date":"2026-10-12 09:11:06","status":"Sent",
+   "items":[{"oi_id":"002-A","sku_id":"T-YW01-L","qty":3,"amount":1347,"cost_price":186}]},
+  {"shop_id":"T-商店","so_id":"TEST-003","order_date":"2026-10-12 10:20:00","status":"WaitPay",
+   "items":[{"oi_id":"003-A","sku_id":"T-YW01-L","qty":1,"price":499}]}
+ ]
+}

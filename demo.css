@@ -118,8 +118,16 @@ header.dense{background:#090f16;border-bottom:1px solid var(--edge)}
 #locations{gap:7px}#locations button{font-size:max(12px,.8em);width:33%;line-height:1.9}
 #locations span{height:clamp(45px,7.5vh,120px);background:url(rooms.png) center top/cover;background-size:100% 300%}
 #locations .loc1{background-position:center center}#locations .loc2{background-position:center bottom}
-#film .tile2{background-position:0 71%}
-#film .tile3{background-position:100% 81%}
+/* Let one square of the 2×2 photo sheet cover any thumbnail ratio.
+   The slight bleed stays inside the chosen square, even at fractional zoom. */
+:is(#film,#result) .crop,.reviewCrop.crop{position:relative;overflow:hidden;background-image:none}
+:is(#film,#result) .crop::before,.reviewCrop.crop::before{
+ content:'';position:absolute;top:-.5%;left:-.5%;width:202%;height:202%;
+ background:url(sheet.png) 25% 25%/cover no-repeat;pointer-events:none
+}
+.reviewCrop.tile1::before{left:auto;right:-.5%;background-position:75% 25%}
+#film .tile2::before,.reviewCrop.tile2::before{top:auto;bottom:-.5%;background-position:25% 68%}
+#film .tile3::before{inset:auto -.5% -.5% auto;background-position:75% 74%}
 .frameSettings>div:first-child{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.8em}
 #frameSize{font-size:max(12px,.9em);color:var(--muted);font-variant-numeric:tabular-nums}
 #ratios{border:1px solid var(--edge);background:#070f17;border-radius:var(--radius,10px);padding:3px;gap:2px}

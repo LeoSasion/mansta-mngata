@@ -11,11 +11,11 @@
  <div id="steps" class="scrub"></div>
 </section>
 <section id="bench" class="screen">
- <div class="tools"><strong>AI 工作台　/　<span id="toolName"></span></strong><div><button id="undo" aria-label="撤销">↶</button><button id="redo" aria-label="重做">↷</button><button class="cta" id="export">导出成品 ↗</button></div></div>
+ <div class="tools"><strong>AI 工作台　/　<span id="toolName"></span></strong><button data-ws-open="" data-ws-from="bench" class="wsBenchLink" aria-haspopup="dialog">岗位实操 ↗</button><div><button id="undo" aria-label="撤销">↶</button><button id="redo" aria-label="重做">↷</button><button class="cta" id="export">导出成品 ↗</button></div></div>
  <div class="editor"><div id="apps"></div>
  <div id="photoDesk">
  <div class="imageSpace">
-  <canvas id="raw" aria-label="原图"></canvas><canvas id="finish" aria-label="效果预览"></canvas>
+  <canvas id="raw" width="0" height="0" aria-label="原图"></canvas><canvas id="finish" width="0" height="0" aria-label="效果预览"></canvas>
   <div id="handle" aria-hidden="true"><i>‹ ›</i></div><input id="wipe" type="range" value="0" aria-label="拖动对比原图，松开查看全景">
   <div id="view" aria-hidden="true"></div>
  <span>原图</span><span>效果预览</span>
@@ -26,7 +26,7 @@
  <div id="offset" hidden>左右位置<input type="range" value="50" id="shift" aria-label="左右位置"></div>
  <span id="lighting">场景</span><div id="locations"></div>
  <div class="frameSettings"><div>画幅<output id="frameSize"></output></div><div id="ratios" role="group" aria-label="导出画幅"></div></div>
- 细节核对<div id="review"></div>
+ <span id="reviewTitle">细节核对</span><div id="review" role="group" aria-labelledby="reviewTitle"></div>
  <button class="cta" id="generate">生成 4 张预览</button><small>本地合成 · 演示</small></aside>
  <div id="otherTool" hidden></div>
  </div>

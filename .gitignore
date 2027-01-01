@@ -13,3 +13,20 @@ __pycache__/
 *.py[cod]
 .env
 .env.*
+
+# Intranet application. Local runtime, model, database and uploaded files never ship to Pages.
+/.venv/
+/local-runtime/
+/intranet/var/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+server.key
+service.lock
+*.pem
+*.pfx
+*.p12
+/.mngata-build-*/
+.ruff_cache/
+.pytest_cache/

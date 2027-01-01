@@ -224,7 +224,7 @@ dialog:has(.exerciseDesk) #close{float:right;position:sticky;z-index:4;top:14px;
 }
 
 /* Shared dark review surface for confirmations, source notes and approvals. */
-dialog:not(#searchCase):not(:has(.exerciseDesk,.library,.mapGuide,.opDirectory)){
+dialog:not(#searchCase,#workSuite,.wsSheet,.wiBridge,#workroom):not(:has(.exerciseDesk,.library,.mapGuide,.opDirectory)){
  border:1px solid #bddbf33d;
  color:#f3f8ff;background:linear-gradient(145deg,#182e44,#0a1827 77%);
  padding:clamp(32px,3.2vw,56px);scrollbar-color:#4b6781 #102236;
@@ -268,4 +268,72 @@ dialog:has(#previews){width:min(720px,94vw)}
 }
 @media(max-width:385px){
  .briefForm{grid-template-columns:100%}
+}
+
+/* Management tools in operating order. Use the open trial values, including exceptions. */
+.operationsShelf{padding:0 var(--gutter);background:linear-gradient(#102539,#0b1927)}
+.shelfResume,.shelfRoutes button,.shelfResume button{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+.shelfResume{padding:.65em 0;font-size:14px;color:#bedef3}
+.shelfResume>span{display:flex;align-items:center;flex-wrap:wrap;gap:.25em .9em}
+.shelfResume small{font-size:inherit}
+.shelfResume button{min-height:42px;padding:.5em 1em;gap:.75em;border-radius:var(--radius-sm);background:var(--lime);color:#091522;font-weight:700}
+.shelfResume button:hover{background:white}
+.shelfResume svg{width:1.4em;height:1.4em;stroke:currentColor;stroke-width:1.6;fill:none}
+.shelfRoutes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:clamp(15px,1.8vw,32px);font-variant-numeric:tabular-nums}
+.shelfRoutes button{min-height:45px;border-top:1px solid var(--edge);text-align:left;font-size:15px}
+.shelfRoutes small{color:#abcce5;font-size:13px}
+.shelfRoutes button:hover,.shelfRoutes button:hover small{color:var(--lime)}
+#content :is(.operationsShelf,.demoShelf) button:focus-visible{outline:2px solid #c0eeff;outline-offset:-2px}
+@media (min-width:801px){
+ .operationsShelf+.demoShelf{padding-block:20px 22px;gap:2.6vw}
+ .operationsShelf+.demoShelf h3{margin-bottom:.65em}
+ .operationsShelf+.demoShelf button{min-height:clamp(44px,5.35svh,70px);font-size:15px}
+}
+@media (max-width:990px){
+ .shelfRoutes{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:800px){
+ .shelfResume{font-size:13px}
+ .shelfResume button{gap:.35em;padding-inline:.8em;flex:none}
+ .shelfRoutes{grid-template-columns:1fr 1fr;column-gap:14px}
+ .shelfRoutes button{font-size:14px;flex-wrap:wrap;row-gap:3px;padding-block:.4em;min-height:46px}
+ .shelfRoutes small{font-size:12px}
+}
+@media (max-width:390px){
+ .operationsShelf{padding-inline:15px}
+ .shelfRoutes button{font-size:13px}
+}
+
+/* V4 · keep the pattern and the linked review in the same field of view. */
+.revisionLayout{display:grid;grid-template-columns:1fr 48%;background:#091827}
+.reviewPanel{display:flex;flex-direction:column;justify-content:center;padding:1.5em var(--unit);background:#102233;border-left:1px solid var(--div)}
+.reviewPanel>div{display:flex;justify-content:space-between;padding-bottom:.75em;border-bottom:1px solid var(--div)}
+.reviewPanel output,.reviewPanel>a{color:var(--lime)}
+.reviewPanel>a{margin-top:.4em;padding:.65em;text-align:center}
+.reviewPanel p{font-size:.92em;line-height:1.75;color:var(--mist);margin:1.1em 0}
+.specCheck{display:flex;align-items:center;gap:1em;cursor:pointer;margin:0;border-bottom:1px solid var(--div);padding:.82em 0}
+.specCheck input{margin:0;accent-color:var(--lime);width:1.25em;height:1.25em;flex:none}
+.specCheck small{display:block;color:var(--mist);font-size:.9em;margin-top:.25em}
+.specCheck:has(input:checked) b{color:var(--lime)}
+.specCheck:has(input:disabled){cursor:default}
+#styleSubmit:disabled,#styleImpact:disabled{color:var(--mist);background:#203a4f;cursor:default}
+#exportStyle{color:var(--lime)}
+@media(max-width:720px){
+ .revisionLayout{grid-template-columns:1fr}
+ .revisionLayout .sampleView svg{max-height:min(23svh,180px)}
+ .reviewPanel{padding-block:1.1em;border-top:1px solid var(--div);border-left:0}
+ .specCheck{padding:.57em 0}
+ .reviewPanel p{margin:.72em 0}
+ .reviewPanel>a{margin-top:.2em}
+ .revisionDesk .pilotFoot{padding-block:.38em}
+ .sampleRoom .pilotFoot{flex-wrap:wrap;gap:.1em .8em}
+ .sampleRoom .pilotFoot>span{order:3;width:100%}
+ .revisionDesk .pilotFoot{font-size:12px}
+}
+@media(min-width:721px) and (max-height:800px){
+ .revisionDesk .labHeading{padding-block:1em}
+ .revisionDesk .pilotFoot{padding-block:.5em}
+ .reviewPanel{padding-block:1em}
+ .specCheck{padding:.62em 0}
+ .reviewPanel p{margin:.72em 0}
 }

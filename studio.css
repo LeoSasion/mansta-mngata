@@ -151,8 +151,6 @@
 .reviewScale{display:flex;gap:.65em;align-items:center;font-size:.9em;color:var(--mist)}
 .reviewScale i{width:1em;height:1em}
 .reviewScale span{margin-left:auto;color:white}
-.reviewCrop.tile0{background-position:0 18%}
-.reviewCrop.tile2{background-position:0 80%}
 .reviewCrop.sleeve,.evidencePhoto.sleeve{background:url(model.png) 12% 78%/175% auto no-repeat,linear-gradient(150deg,#93acbe,#202f3c)}
 #otherTool .reviewQuote blockquote{font-size:1.24em;line-height:1.65;margin:.6em 0}
 .reviewActions{text-align:center}
@@ -355,3 +353,10 @@
  #otherTool .chatSlip strong{letter-spacing:0;padding-bottom:.4em}
  .chatProofBody>b{overflow-wrap:anywhere}
 }
+
+.chatTurns.chatReviewed{gap:clamp(9px,1.6vh,18px);padding:.4em 0}
+.chatTurns.chatReviewed>div{font-size:clamp(14px,1.1vw,20px);max-width:87%}
+.chatTurns.chatReviewed small{margin-bottom:.25em}
+.chatTurns.chatReviewed p{padding:.65em 1em}
+.chatProofBody:has([data-return-chat])>b{font-size:1.15em;line-height:1.55}
+.chatProofBody:has([data-return-chat])>span{overflow-wrap:anywhere}

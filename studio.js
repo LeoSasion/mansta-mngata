@@ -25,12 +25,20 @@ const Studio=(()=>{
  function choose(group,index){
   Array.from(get(group).children).forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
  }
- function download(name,text,type='text/plain'){
+ function saveBlob(name,blob){
+  const url=URL.createObjectURL(blob)
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob(['\ufeff',text],{type:type+';charset=utf-8'}))
+  a.href=url
   a.download=name
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  try{a.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),10000)}
+ }
+ function download(name,text,type='text/plain'){
+  saveBlob(name,new Blob(['\ufeff',text],{type:type+';charset=utf-8'}))
+ }
+ // Only use for private export canvases. Editor and delivery canvases stay live.
+ async function encodeTemp(canvas,type='image/png',quality){
+  try{return await new Promise(done=>canvas.toBlob(done,type,quality))}
+  finally{canvas.width=canvas.height=0}
  }
  function revealPart(node){
   if(!reduced.matches&&el.closest('.inShot'))node.animate(
@@ -46,15 +54,18 @@ const Studio=(()=>{
   ['面料成分','面料含 80% 羊毛、20% 聚酯纤维。','报告第 3 页','面料']
  ]
  const draft={channel:0,title:'云纹立领外套',include:[true,true,true,false],verified:false,message:'',approved:'',active:0}
- function copyLines(){
-  return facts.filter((_,i)=>draft.include[i]&&(i!==3||draft.verified)).map(f=>f[1])
+ function copyLines(source){
+  return facts.filter((_,i)=>source.include[i]&&(i!==3||source.verified)).map(f=>f[1])
+ }
+ function productText(source,price){
+  return [source.title.trim(),...copyLines(source),'云白 · S / M / L / XL','标价 '+currency(price)].join('\n')
  }
  function copyText(){
-  const lines=copyLines()
+  if(!draft.channel)return productText(draft,values[0])
+  const lines=copyLines(draft)
   const title=draft.title.trim()
   if(draft.channel===2)return [title,...lines.map((line,i)=>'镜头 '+(i+1)+'　'+line),(priceReview().approved?'已审批到手价 ':'试算到手价 ')+currency(charge())+(priceReview().approved?'，以结算页为准。':'，以活动审核为准。')].join('\n')
   if(draft.channel===1)return [title,'近看细节，也看看转身时的轮廓。',...lines,'#中式穿搭 #云纹外套'].join('\n')
-  return [title,...lines,'云白 · S / M / L / XL','标价 '+currency(values[0])].join('\n')
  }
  function creative(){
   el.innerHTML=`<div class="copyStage">
@@ -76,7 +87,7 @@ const Studio=(()=>{
   </aside>`
   if(batch.photo){
    const canvas=document.createElement('canvas')
-   copyPhoto(canvas)
+   copyPhoto(canvas,Math.min(1080,Math.max(540,Math.ceil(innerWidth*.42*devicePixelRatio))))
    get('.copyCurrent').append(canvas)
    get('.copyVisual').classList.add('hasPhoto')
   }
@@ -124,7 +135,7 @@ const Studio=(()=>{
   ['面料成分是什么？','检测报告 · 第 3 页','','','文档解析',7,/成分|材质|面料|羊毛/],
   ['洗过了还能退吗？','售后规则 · 例外复核','需核实订单与商品状态','请提供订单号和商品情况，我会请售后同事结合下单时的条款核实处理方案。','退换工单',2,/退货|退换|退款|能退|赔偿|退了多少|换货|到账/,true]
  ]
- const chat={index:0,custom:'',history:new Map(),pending:''}
+ const chat={index:0,custom:'',history:new Map(),pending:'',review:null}
  function matchQuestion(text){
   const q=text.normalize('NFKC').toLowerCase()
   const styles=q.match(/[a-z]{2,6}[- ]?\d+[\da-z]*/g)||[]
@@ -206,7 +217,10 @@ const Studio=(()=>{
    <div class="chatProofBody"></div>
    <div><p class="chatStatus" role="status"></p><button class="cta"></button></div>
   </aside>`
-  bind('.chatQueue',i=>{chat.index=i;chat.custom='';renderChat()})
+  bind('.chatQueue',i=>{
+   if(chat.review)StationDesk.releaseTrip()
+   chat.index=i;chat.custom='';renderChat()
+  })
   const form=get('.askBox'),input=form.querySelector('input')
   input.value=chat.pending
   input.oninput=()=>chat.pending=input.value
@@ -214,21 +228,46 @@ const Studio=(()=>{
    e.preventDefault()
    const text=input.value.trim()
    if(!text){input.focus();return}
+   if(chat.review)StationDesk.releaseTrip()
    chat.index=matchQuestion(text);chat.custom=text;chat.pending=input.value=''
    renderChat()
   }
   get('.chatProof .cta').onclick=()=>{
-   const {key,manual}=reply()
+   const {key,manual}=chat.review||reply()
    if(chat.history.has(key))chat.history.delete(key)
    else chat.history.set(key,manual?'已转人工 · 待接手':'已采用 · 保存在本次演示')
    renderChat()
   }
   renderChat()
  }
+ function reviewedChat(rec){
+  const status=chat.history.get(rec.key),answer=get('.chatTurns')
+  const turn=(role,label,text)=>`<div class="${role}"><small>${label}</small><p>${safe(text)}</p></div>`
+  const response=status?'客服 · 已采用':'客服 · 已审拟答'
+  answer.classList.add('chatReviewed')
+  answer.innerHTML=turn('visitor','顾客',rec.question)+
+   (rec.first?turn('operator','客服 · 初次答复',rec.first):'')+
+   (rec.follow?turn('visitor','顾客 · 追问',rec.follow):'')+
+   turn('operator',response,rec.second||rec.body)
+  answer.scrollTop=answer.scrollHeight
+  get('.chatProof .stRow span').textContent='岗位回执'
+  get('.chatProofBody').innerHTML=`<div class="evidencePhoto chatSlip">
+   <strong>模拟复核记录</strong><div>任务<em>${safe(rec.id)}</em></div>
+   <div>款号<em>YW–01</em></div></div>
+   <span>${safe(rec.label)}　·　${safe(rec.receipt)}</span><b>${safe(rec.proof)}</b>
+   <button type="button" class="studioLink" data-return-chat>回到原会话 ↗</button>`
+  get('[data-return-chat]').onclick=()=>StationDesk.releaseTrip()
+  get('.chatStatus').textContent=status||'待客服采用　·　仅限模拟会话'
+  get('.chatProof .cta').textContent=status?'撤销采用':'采用已审答复'
+  choose('.chatQueue',-1)
+  revealPart(answer.lastElementChild)
+ }
  function renderChat(){
+  if(chat.review)return reviewedChat(chat.review)
   const {question,source,value,body,action,url,manual,key}=reply()
   const status=chat.history.get(key)
   const answer=get('.chatTurns')
+  answer.classList.remove('chatReviewed')
   answer.innerHTML=`<div class="visitor"><small>顾客</small><p>${safe(question)}</p></div>
     <div class="operator"><small>${manual?'客服接待建议':status?'客服回复':'客服助手 · 建议回复'}</small><p>${body}</p></div>`
   answer.scrollTop=answer.scrollHeight
@@ -257,7 +296,7 @@ const Studio=(()=>{
    <div class="reviewScale"><i></i>一格代表一件　·　每批 40 件<span></span></div>
   </div>
   <aside class="stPanel reviewPanel">
-   <div class="stRow"><h3>回看原话</h3><span>模拟评价</span></div>
+   <div class="stRow"><h3>回看原话</h3><button class="studioLink" data-reviews>复核记录 ↗</button></div>
    <div class="reviewQuote"></div><div class="reviewActions"></div>
   </aside>`
   bind('.reviewFilters',i=>{
@@ -289,11 +328,7 @@ const Studio=(()=>{
   get('.reviewActions .cta').onclick=()=>{
    reviews.log.add(k)
    get('.reviewActions .cta').textContent='查看复核单'
-   const plan=['核对纸样版本，平量袖口宽度并记录公差。','复核门襟盘扣的牢度和定位，保留复检记录。','对照封样，在同一光源下重拍核色。'][topic]
-   popup(`<h2>${label} · 复核单</h2>
-    <p>YW-01　/　${id} 批　·　S 码　·　${topic===2?'视觉团队':line+'质检'}</p>
-    <p>签收 ${n} 件，收到 ${count} 件同类反馈。${plan}</p>
-    <p>模拟工单 RV-${id}-0${topic+1}　·　待复核</p>${jumpBtn(route,action,'cta')}`)
+   ReviewDesk.open(k)
   }
   revealPart(get('.reviewQuote'))
  }
@@ -411,21 +446,39 @@ const Studio=(()=>{
    get('.filmOutput p').textContent=subtitle+' 段字幕 · '+duration()+' 秒'
   }
   if(!clip.edited)shots[0].caption=draft.title.trim()||'云纹外套'
+  filmSize.observe(get('.filmMonitor'))
   project()
   seek(clip.time,true)
  }
  function renderFilm(){project();syncFilm()}
+ let projection=''
+ const filmSize=new ResizeObserver(()=>{if(tool===5&&editorNearby)project()})
+ function releaseFilm(){
+  projection=''
+  for(const c of el.querySelectorAll('.filmFrames canvas,.filmCuts canvas')){
+   if(c.width)c.width=c.height=0
+  }
+ }
  function project(){
-  get('.filmMonitor').classList.toggle('vertical',!!clip.vertical)
-  if(mediaState!=='ready')return
+  const monitor=get('.filmMonitor')
+  if(!monitor)return
+  monitor.classList.toggle('vertical',!!clip.vertical)
+  if(mediaState!=='ready'||!editorNearby||!monitor.clientHeight)return
+  // Tall cuts also provide the source for a wide thumbnail strip.
+  const height=clip.vertical?900:previewHeight(monitor.clientHeight,900,288)
+  const key=[settings.scene,clip.vertical,height].join('/')
+  if(projection===key)return
   const still=document.createElement('canvas')
+  const frames=el.querySelectorAll('.filmFrames canvas'),cuts=el.querySelectorAll('.filmCuts canvas')
   for(const [i,id] of [0,1,3,4,2].entries()){
-   const c=el.querySelectorAll('.filmFrames canvas')[i],thumb=el.querySelectorAll('.filmCuts canvas')[i]
-   c.height=900;c.width=clip.vertical?506:1600
+   const c=frames[i],thumb=cuts[i]
+   const width=clip.vertical?506:Math.round(height*16/9)
+   if(c.height!==height)c.height=height
+   if(c.width!==width)c.width=width
    const ctx=c.getContext('2d')
    if(id<3){
     // Use the room at full width, with the subject centered in both formats.
-    draw(still,{...settings,look:id,shift:50,zoom:100,ratio:1},false,false,16/9)
+    draw(still,{...settings,look:id,shift:50,zoom:100,ratio:1},false,false,16/9,clip.vertical?960:height)
     const w=still.width,h=still.height
     const rw=c.width/c.height,sw=Math.min(w,h*rw),sh=sw/rw
     ctx.drawImage(still,(w-sw)/2,id===1?0:(h-sh)/2,sw,sh,0,0,c.width,c.height)
@@ -433,9 +486,12 @@ const Studio=(()=>{
     const size=620,sw=clip.vertical?size*9/16:size,sh=clip.vertical?size:size*9/16
     ctx.drawImage(demoImages.sheet,(id===3?3:630)+(size-sw)/2,(size-sh)/2+3,sw,sh,0,0,c.width,c.height)
    }
-   thumb.width=240;thumb.height=135
+   if(thumb.width!==240)thumb.width=240
+   if(thumb.height!==135)thumb.height=135
    thumb.getContext('2d').drawImage(c,0,(c.height-c.width*9/16)/2,c.width,c.width*9/16,0,0,240,135)
   }
+  still.width=still.height=0
+  projection=key
  }
  function seek(time,refresh=false){
   clip.time=Math.min(duration(),time)
@@ -452,7 +508,8 @@ const Studio=(()=>{
    get('#filmTime').max=duration()
   }
   get('#filmTime').value=clip.time
-  get('.filmControl output').textContent=timecode(clip.time)+' / '+timecode(duration())
+  const counter=get('.filmControl output'),stamp=timecode(clip.time)+' / '+timecode(duration())
+  if(counter.textContent!==stamp)counter.textContent=stamp
   const pct=(clip.time-clipStart(i))/shots[i].seconds
   get('.filmFrames .on').style.setProperty('--push',reduced.matches?1:1+.044*pct)
   get('.filmCuts').style.setProperty('--mark',clip.time/duration()*100+'%')
@@ -469,6 +526,7 @@ const Studio=(()=>{
   button.setAttribute('aria-label',run?'暂停分镜':'播放分镜')
   if(!run)return
   function advance(t){
+   if(lastFrame&&t-lastFrame<30){frame=requestAnimationFrame(advance);return}
    const dt=lastFrame?Math.min(150,t-lastFrame):0
    lastFrame=t
    seek((clip.time+dt/1000)%duration())
@@ -481,6 +539,10 @@ const Studio=(()=>{
  for(const d of $$('dialog'))monitor.observe(d,{attributes:true,attributeFilter:['open']})
  document.addEventListener('visibilitychange',syncFilm)
  function mount(i){
+  filmSize.disconnect()
+  releaseFilm()
+  const photo=get('.copyCurrent canvas')
+  if(photo)photo.width=photo.height=0
   el.replaceChildren()
   el.dataset.station=i
   if(i!==3)[creative,conversation,analysis,null,documentDesk,storyboard][i]()
@@ -492,7 +554,7 @@ const Studio=(()=>{
     const i=(draft.active+n)%4
     if(draft.include[i]){draft.active=i;updateCopy(true);break}
    }
-  }else if(tool===1&&!chat.pending){
+  }else if(tool===1&&!chat.pending&&!chat.review){
    chat.custom='';chat.index=(chat.index+1)%questions.length;renderChat()
   }else if(tool===2){
    reviews.lot=(reviews.lot+1)%3
@@ -506,10 +568,12 @@ const Studio=(()=>{
   if(tool===0&&get('.copyBody'))updateCopy()
   if(tool===1&&get('.chatTurns'))renderChat()
  }
- return {names,titles,icon,paths,topics,mount,preview,renderFilm,refresh,draft,chat,reviews,docs,copyText,safe,download}
+ return {names,titles,icon,paths,topics,mount,preview,renderFilm,releaseFilm,refresh,draft,chat,reviews,docs,copyText,productText,safe,download,saveBlob,encodeTemp,reply,shots,clip}
 })()
 
 function openTool(i){
+ if(i!==3)releaseEditor()
+ if(editorNearby&&(i===3||i===5))ensureMedia()
  tool=i;mark('#apps',i)
  $('#toolName').textContent=Studio.titles[i]
  for(const sel of ['#photoDesk','#inspector','#bench .tools>div'])$(sel).hidden=i!==3
@@ -520,4 +584,4 @@ function openTool(i){
 }
 buttons('#apps',Studio.names.map((v,i)=>Studio.icon(Studio.paths[i])+v),openTool)
 openTool(3)
-loadMedia()
+$('#review').onchange()

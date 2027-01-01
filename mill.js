@@ -7,6 +7,8 @@ const bom=[
   ['云纹刺绣','件',1,18,9,36,1,1019,599,'embroidery'],
   ['裁剪与车缝','件',1,30,15,55,1,901,748,'seam']
 ].map(([name,unit,amount,rate,min,max,step,x,y,detail])=>({name,unit,amount,rate,min,max,step,x,y,detail,base:rate}))
+// Both lots use the same pricing sheet, while their stock movements stay separate.
+Ops.materials=()=>bom.map(({name,unit,amount,rate})=>({name,unit,amount,rate}))
 const money=n=>'¥'+n.toLocaleString('zh-CN',{maximumFractionDigits:2})
 const cost=Ops.mount('cost','物料核价','一件云纹外套，成本多少？',`
   <div class="millBill">
@@ -25,7 +27,7 @@ const cost=Ops.mount('cost','物料核价','一件云纹外套，成本多少？
       <button class="millRestore">还原全部单价 ↺</button>
     </div>
     <div class="millTotal"><span>首单 · 240 件</span><strong></strong></div>
-    <a class="opJump" href="#profit">查看单件利润 ↗</a>
+    <div class="millHops"><button class="opJump" data-supply>采购核料 ↗</button><a class="opJump" href="#profit">单件利润 ↗</a></div>
    </div>
   </div>`)
 const q=sel=>cost.querySelector(sel)
@@ -42,9 +44,11 @@ function quote(){
  selector.value=current.rate
  const fraction=(current.rate-current.min)/(current.max-current.min)
  selector.style.setProperty('--fill',fraction*100+'%')
- q('.millRate button').disabled=!fraction
- q('.millRate button:last-child').disabled=fraction===1
- q('.millRestore').disabled=bom.every(d=>d.rate===d.base)
+ const fixed=!!Ops.run?.locked()
+ selector.disabled=fixed
+ q('.millRate button').disabled=fixed||!fraction
+ q('.millRate button:last-child').disabled=fixed||fraction===1
+ q('.millRestore').disabled=fixed||bom.every(d=>d.rate===d.base)
  const itemTotal=current.amount*current.rate
  q('.millChoice b').textContent=current.name
  q('.millChoice span').textContent='占比 '+(itemTotal*100/total).toFixed(1)+'%'
@@ -63,6 +67,10 @@ function quote(){
  })
  return total
 }
+Ops.loadRates=rates=>{
+ bom.forEach((item,i)=>item.rate=rates[i])
+ Ops.update({cost:quote()})
+}
 function costChange(value){
  bom[material].rate=value
  Ops.update({cost:quote()})
@@ -76,8 +84,10 @@ q('.millRestore').onclick=()=>{
 }
 parts.forEach((b,i)=>b.onclick=()=>{material=i;quote()})
 function trace(){
+ if(!cost.classList.contains('inShot'))return
  const origin=lines.getBoundingClientRect(),picture=q('.millFigure').getBoundingClientRect()
  if(!picture.width)return
+ const ends=[]
  lines.innerHTML=bom.map((d,i)=>{
   const x=picture.left-origin.left+d.x*picture.width/1672
   const y=picture.top-origin.top+d.y*picture.height/941
@@ -85,13 +95,13 @@ function trace(){
   const x1=anchor.left-origin.left+anchor.width/2,y1=anchor.top-origin.top+anchor.height/2
   const reach=Math.min(Math.abs(x-x1)*.55,Math.abs(y-y1)+14)
   const elbow=x-Math.sign(x-x1)*reach
+  ends.push([{x,y},{x:x1,y:y1}])
   return `<g class="${i===material?'lit':''}"><path d="M${x} ${y} L${elbow} ${y1} H${x1}"/>
     <circle cx="${x}" cy="${y}" r="8"/><circle cx="${x}" cy="${y}" r="4"/></g>`
  }).join('')
- if(!reduced.matches)Array.from(lines.children).forEach((g,i)=>addBeam(g.firstElementChild,'millFibre'+i,1.7+i*.09,.41*i))
+ if(!reduced.matches)Array.from(lines.children).forEach((g,i)=>addBeam(g.firstElementChild,'millFibre'+i,1.7+i*.09,.41*i,...ends[i]))
 }
-const sizeWatch=new ResizeObserver(trace)
-for(const el of [q('.millParts'),q('.millBill'),q('.millFigure')])sizeWatch.observe(el)
+watchDiagram(cost,[q('.millParts'),q('.millBill'),q('.millFigure')],trace,()=>lines.replaceChildren())
 animateRoute(lines)
 reduced.addEventListener('change',trace)
 quote()
@@ -103,7 +113,7 @@ const choices=['顺延','分批','外协']
 const schedule=Ops.mount('schedule','生产排程','插一笔急单，哪批货会晚？',`
  <div class="millPlan">
   <div class="millInputs">
-   <div><strong>首单 240 件</strong><span>已备 60 件</span><span>主线日产 60 件</span><span>物料齐套</span></div>
+   <div><strong>首单 240 件</strong><span>已备 60 件</span><span>主线日产 60 件</span><button class="opJump" data-supply>核对齐套 ↗</button></div>
    <div>同款急单 <div class="millRush" role="group" aria-label="插入同款急单">
       ${[0,60,120].map(n=>`<button>${n?n+' 件':'无'}</button>`).join('')}
    </div></div>
@@ -146,8 +156,10 @@ function propose(rush,strategy){
  const day=Math.ceil((baseline+rush-external)/cap)
  return {rush,strategy,day,cap,external,extra:8*external}
 }
+Ops.propose=propose
 function apply(rush,strategy){
  const proposal=propose(rush,strategy)
+ if(Ops.run?.dispatched())return
  if(Ops.s.rush!==rush || model.strategy!==proposal.strategy){
    Ops.update(proposal)
  }

@@ -1,0 +1,7 @@
+{
+ "sample_origin": "MNGATA_TRIAL",
+ "datas":[
+  {"shop_id":"T-商店","so_id":"TEST-001","as_id":"T-AS001","as_date":"2026-10-15","status":"Confirmed","question_type":"尺码偏小","refund":399,"payment":0,"freight":0,
+   "items":[{"oi_id":"001-A","sku_id":"T-YW01-S","qty":1,"amount":399,"r_qty":1,"defective_qty":0}]}
+ ]
+}

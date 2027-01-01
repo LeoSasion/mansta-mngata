@@ -1,0 +1,12 @@
+{
+ "sample_origin": "MNGATA_TRIAL",
+  "datas": [
+    {
+      "i_id": "001",
+      "name": "短袖",
+      "skus": [
+        { "sku_id": "A001", "i_id": "001", "name": "短袖", "sale_price": 100.0, "cost_price": 100.0 }
+      ]
+    }
+  ]
+}

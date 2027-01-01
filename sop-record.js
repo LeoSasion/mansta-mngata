@@ -134,7 +134,7 @@ const SopRecord=(()=>{
    <p>${safe(role)}　·　${safe(desc)}</p>
    <p>交付物　${safe(output)}</p>
    <p>${safe(note)}</p>${current?'<p class="sActiveNote">'+safe(current)+'</p>':''}
-   ${to?'<button class="cta" data-sop-link data-demo="'+to[0]+'">'+to[1]+' ↗</button>':'<button class="cta" id="backToReceipt">返回核对原单 →</button>'}`)
+   ${to?'<button class="cta" data-sop-link data-demo="'+to[0]+'">'+to[1]+' ↗</button>':'<button class="cta" id="backToReceipt">返回核对原单 →</button>'}<button class="wsSopLink" data-ws-from="sop" data-ws-open="">本步实操 ↗</button>`)
   if(!to)$('#backToReceipt').onclick=()=>dialog.close()
  }
  function refresh(){
@@ -148,7 +148,7 @@ const SopRecord=(()=>{
   panel.innerHTML=`<div class="recordHeader"><span>${r.caption}</span><span>${r.id}</span></div>
    <div class="recordValue"><strong>${r.label}</strong>${r.sub?'<span>'+r.sub+'</span>':''}</div>
    ${r.nav}${list(r.rows,step)}
-   <div class="recordEnd">${r.action}<small>模拟</small></div>`
+   <div class="recordEnd">${r.action}${proc===2?'<button data-order-open="ticket">'+(batch.listed?'本轮跟单':'订单履约')+' ↗</button>':'<small>模拟</small>'}</div>`
  }
  function resolve(issue){
   if(issue==='evidence'){
@@ -164,7 +164,7 @@ const SopRecord=(()=>{
   }
   if(issue==='version'||issue==='timeout'){
    if(priceReview().exception&&batch.listed){
-    batch.listed=false;checks[0][3]=false;resetReturn()
+    batch.listed=false;batch.listing='';checks[0][3]=false;resetReturn()
    }
    renderMap()
   }

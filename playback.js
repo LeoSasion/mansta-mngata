@@ -1,5 +1,22 @@
 // Keep playback eligibility separate from explicit pause, seek and editing.
 const panels=$$('#home,#mapBody>*,footer')
+// Each popup rebuilds its own body. Let the desk close handlers save their
+// state first, then release old artwork, forms and bound click callbacks.
+dialog.addEventListener('close',()=>{if(!dialog.open)content.replaceChildren()})
+// Allow the browser to discard decoded images from distant chapters. Do not
+// remove inShot images if two visibility callbacks arrive on different frames.
+const nearbyChapters=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries)target.toggleAttribute('data-near',isIntersecting)
+},{rootMargin:'140px 0px'})
+// At scrollY=0 the second panel is already inside the prefetch margin.
+// Wait for navigation intent so its portrait doesn't compete with the cover.
+for(const el of panels)if(el!==home&&el.id!=='overview')nearbyChapters.observe(el)
+function approachOverview(){nearbyChapters.observe($('#overview'))}
+window.addEventListener('scroll',approachOverview,{once:true,passive:true})
+for(const link of $$('a[href="#overview"]')){
+ link.addEventListener('pointerenter',approachOverview,{once:true})
+ link.addEventListener('focus',approachOverview,{once:true})
+}
 const tours=new Map()
 function tour(selector,delay,advance,initial=delay){
  const el=$(selector)
@@ -9,6 +26,7 @@ function tour(selector,delay,advance,initial=delay){
  el.addEventListener('starttour',()=>{
   el.removeAttribute('data-manual')
   state.due=performance.now()+initial
+  requestPlayback()
  })
 }
 // The viewer may inspect all four SOP steps without confirming any of them.
@@ -30,7 +48,7 @@ for(const args of Ops.tours)tour(...args)
 const bench=$('#bench')
 tour('#bench',4250,()=>{
  if(tool!==3)return Studio.preview()
- if(mediaState!=='ready'||!$('#view').clientWidth)return
+ if(mediaState!=='ready'||!$('#view').clientWidth||!$('#finish').width)return
  previewScene=((previewScene??settings.scene)+1)%places.length
  const canvas=$('#finish')
  const prior=document.createElement('canvas')
@@ -40,19 +58,19 @@ tour('#bench',4250,()=>{
  canvas.after(prior)
  showScene(previewScene)
  const fade=prior.animate([{opacity:1},{opacity:0}],{duration:780,easing:'ease-in-out'})
- fade.onfinish=()=>prior.remove()
+ fade.onfinish=fade.oncancel=()=>{prior.remove();prior.width=prior.height=0}
  return [3350,3500,3200][previewScene]
 },2000)
 function leavePreview(keep=false){
  if(previewScene!=null){
   const scene=previewScene
   previewScene=null
-  $$('.imageSpace .previousShot').forEach(el=>el.remove())
+  $$('.imageSpace .previousShot').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.remove();el.width=el.height=0})
   // Only a deliberate takeover commits a preview to the editor history.
   if(keep&&scene!==settings.scene)change({scene})
   else if(tool===3)updateEditor()
  }
- bench.classList.remove('compareLoop')
+ bench.classList.toggle('compareLoop',false)
  photoSpace.style.setProperty('--cut',$('#wipe').value+'%')
 }
 // Keep the selected node and scroll position while inspecting a related tool.
@@ -90,12 +108,15 @@ returnButton.onclick=()=>{
 let visitOrigin
 document.addEventListener('click',e=>{
  visitOrigin=null
- if(e.target.closest('header a,.opDirectory a,.demoShelf button,.directoryHead [data-demo],footer a'))clearReturn()
- const trigger=e.target.closest('[data-demo],#handoff,#result:not(.priceCase) #reviewRoute,#swim #jobs button,#swim #advance,#mapBody a[href^="#"]')
- if(!trigger||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||trigger.id==='finder')return
+ if(e.target.closest('header a,.opDirectory a,.demoShelf button,.operationsShelf button,.directoryHead [data-demo],footer a'))clearReturn()
+ const trigger=e.target.closest('[data-demo],[data-receipt="day"],#handoff,#result #reviewRoute,#swim #jobs button,#swim #advance,#mapBody a[href^="#"]')
+ if(!trigger||trigger.matches('[data-receipt]:not([data-receipt="day"])')||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||trigger.id==='finder')return
  const catalog=!!trigger.closest('#searchCase')||TaskIndex.nested
  const source=catalog?TaskIndex.origin:trigger.closest('#mapBody>*')||(trigger.hasAttribute('data-sop-link')?$('#sop'):null)
  if(!source)return
+ // A price approval continues the current assignment through the swimlane.
+ // Preserve its caller, so fixing a prerequisite goes back to the same dashboard.
+ if(trigger.matches('#result.priceCase #reviewRoute')&&visits.at(-1)?.dest===source)return
  visitOrigin={source,trigger,catalog,offset:source.getBoundingClientRect().top}
  // Plain links and interactive tools both retain the source selection.
  if(trigger.matches('a:not([data-demo])')&&trigger.hash){
@@ -132,7 +153,7 @@ document.addEventListener('toolvisit',e=>{
 const playButton=$('#pagePlay')
 function updateControl(){
  const panel=Journey.current()
- playButton.hidden=panel===home
+ if(playButton.hidden!==(panel===home))playButton.hidden=panel===home
  if(panel===home)return
  const needsQuote=panel===workflowPanel&&$('#run').disabled
  const held=needsQuote||panel.hasAttribute('data-manual')
@@ -178,6 +199,7 @@ function syncDecoration(panel){
 }
 const controlsChanged=new MutationObserver(entries=>{
  updateControl()
+ if(entries.some(e=>e.attributeName==='data-manual'))requestPlayback()
  for(const panel of new Set(entries.map(e=>e.target))){
   if(panel!==$('#run'))syncDecoration(panel)
  }
@@ -196,61 +218,83 @@ for(const panel of panels){
  }
  for(const type of ['pointerdown','click','input','change'])panel.addEventListener(type,takeControl,true)
 }
+// Schedule only the next cue. No timer should poll the whole document while
+// reading a still frame, working in a dialog or using a different tab.
+let cueTimer=0,pendingPlayback=0
+function requestPlayback(){
+ if(!pendingPlayback&&!document.hidden)pendingPlayback=requestAnimationFrame(syncPlayback)
+}
 function syncPlayback(){
+ clearTimeout(cueTimer)
+ if(pendingPlayback)cancelAnimationFrame(pendingPlayback)
+ pendingPlayback=0
  const now=performance.now()
- const hidden=document.hidden
- const blocked=hidden||!!document.querySelector('dialog[open]')
+ const covered=!!document.querySelector('dialog[open]')
+ Journey.cover(covered)
+ if(document.hidden||covered){
+  if(timer)stop()
+  for(const el of panels)el.classList.toggle('inShot',false)
+  for(const state of tours.values())state.due=0
+  bench.classList.toggle('compareLoop',false)
+  syncWorkflow(false)
+  return
+ }
+ let nextCue=Infinity
  const top=$('header').offsetHeight
  const height=innerHeight-top
- const visible=el=>{
-  if(hidden)return 0
+ const coverage=new Map()
+ for(const el of panels){
   const r=el.getBoundingClientRect()
-  return Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(top,r.top))/Math.max(1,Math.min(height,r.height))
+  coverage.set(el,Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(top,r.top))/Math.max(1,Math.min(height,r.height)))
  }
  const excursion=visits.at(-1)
  if(excursion){
-  returnButton.hidden=visible(excursion.dest)<.35||Journey.current()!==excursion.dest
+  returnButton.hidden=coverage.get(excursion.dest)<.35||Journey.current()!==excursion.dest
   if(location.hash!=='#'+excursion.dest.id)clearReturn()
  }
- for(const el of panels){
-  const fraction=visible(el)
-  el.classList.toggle('inShot',fraction>0&&!blocked)
-  if(!fraction&&!hidden&&!blocked&&!el.hasAttribute('data-entering')&&!el.hasAttribute('data-inspecting')){
+ for(const [el,fraction] of coverage){
+  el.classList.toggle('inShot',fraction>0)
+  if(!fraction&&!el.hasAttribute('data-entering')&&!el.hasAttribute('data-inspecting')){
    if(el===home&&paused)setPaused(false)
    el.removeAttribute('data-manual')
   }
   if(fraction>.25)el.removeAttribute('data-entering')
   const manual=el.hasAttribute('data-manual')
   if(el===home){
-   if(paused||manual||blocked||fraction<.24){if(timer)stop()}
+   if(paused||manual||fraction<.24){if(timer)stop()}
    else if(!timer)schedule()
    else if(now>heroDue+1000)show(current===4?-1:current+1)
   }
   if(el===bench){
-   if(fraction===0&&!hidden&&previewScene!=null)leavePreview()
-   bench.classList.toggle('compareLoop',fraction>0&&!manual&&!blocked&&!reduced.matches&&tool===3)
+   if(fraction===0&&previewScene!=null)leavePreview()
+   bench.classList.toggle('compareLoop',fraction>0&&!manual&&!reduced.matches&&tool===3)
   }
   const state=tours.get(el)
   if(!state)continue
-  if(manual||fraction<.12||blocked){state.due=0;continue}
+  if(manual||fraction<.12){state.due=0;continue}
   if(!state.due)state.due=now+state.initial
   if(now>=state.due){
    const interval=state.advance()
    state.due=now+(typeof interval==='number'?interval:state.delay)
   }
+  nextCue=Math.min(nextCue,state.due)
  }
- syncWorkflow(!blocked && visible(workflowPanel)>.08)
+ syncWorkflow(coverage.get(workflowPanel)>.08)
  updateControl()
+ if(Number.isFinite(nextCue))cueTimer=setTimeout(syncPlayback,Math.max(16,nextCue-performance.now()))
 }
-const watch=new IntersectionObserver(syncPlayback,{threshold:[0,.1,.25,.5,.8]})
+const watch=new IntersectionObserver(requestPlayback,{threshold:[0,.08,.12,.24,.25,.35,.5,.8]})
 for(const el of panels)watch.observe(el)
+// Include short viewports where the sticky header obscures part of a panel.
+window.addEventListener('scrollend',requestPlayback,{passive:true})
+document.addEventListener('screenchange',requestPlayback)
+for(const event of ['batchchange','orderchange','reviewchange','cashchange'])document.addEventListener(event,requestPlayback)
 for(const event of ['pageshow','focus','resize','hashchange'])window.addEventListener(event,syncPlayback)
 for(const event of ['visibilitychange','resume','fullscreenchange'])document.addEventListener(event,syncPlayback)
 const overlays=new MutationObserver(syncPlayback)
 for(const d of $$('dialog'))overlays.observe(d,{attributes:true,attributeFilter:['open']})
 reduced.addEventListener('change',syncPlayback)
-window.addEventListener('pagehide',()=>{stop();stopRun()})
-setInterval(syncPlayback,245)
+window.addEventListener('pagehide',()=>{clearTimeout(cueTimer);stop();stopRun()})
 syncPlayback()
 
 // Visual walkthrough only. A price exception returns to operations and stops
@@ -283,9 +327,7 @@ syncPlayback()
  function leg(from,to,main=true){
   const wire=svg.querySelector('[data-from="'+from+'"][data-to="'+to+'"]')
   wire.classList.add('sending')
-  const path=wire.firstElementChild,length=path.getTotalLength()
-  const steps=Math.max(20,Math.ceil(length/3))
-  const points=Array.from({length:steps+1},(_,n)=>path.getPointAtLength(length*n/steps))
+  const {points,length}=sampleWire(wire.firstElementChild)
   const tone=wire.classList.contains('w2')?'warning':main?'main':'branch'
   return {wire,points,tone,length,from,to}
  }
@@ -325,7 +367,10 @@ syncPlayback()
  }
  function start(){
   stop()
-  if(document.hidden||section.hasAttribute('data-manual')||!section.classList.contains('inShot')||document.querySelector('dialog[open]'))return
+  if(document.hidden||!svg.childElementCount||section.hasAttribute('data-manual')||!section.classList.contains('inShot')||document.querySelector('dialog[open]')){
+   if(canvas.width)canvas.width=canvas.height=0
+   return
+  }
   const scale=Math.min(2,devicePixelRatio)
   canvas.width=canvas.clientWidth*scale;canvas.height=canvas.clientHeight*scale
   ctx.setTransform(scale,0,0,scale,0,0)

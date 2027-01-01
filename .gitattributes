@@ -1,0 +1,16 @@
+# Existing Windows sources are CRLF in Git. Check real trailing spaces
+# without treating each carriage return as a new whitespace error.
+* whitespace=cr-at-eol
+
+# build_site.py writes these bytes explicitly, even on other platforms.
+# Keep the CRLF local entries intact and the versioned Pages bundles LF.
+/index.html text eol=lf
+/prototype.html -text whitespace=cr-at-eol
+/曼斯塔-官网.html -text whitespace=cr-at-eol
+/practice-data.js -text whitespace=cr-at-eol
+/曼加塔-经营版.html -text whitespace=cr-at-eol
+/docs/index.html text eol=lf
+/docs/*.css text eol=lf
+/docs/*.js text eol=lf
+/intranet/*.cmd text eol=crlf
+/tools/guide-images/*.png binary

@@ -65,7 +65,7 @@
 .ovFoot{display:flex;align-items:center;gap:2vw;padding:2vh 0 0;margin-top:1vh;border-top:1px solid var(--edge)}
 .ovFoot strong{font-size:1.2em}
 .ovFoot span{color:#c3d8e7}
-.ovFoot a{margin-left:auto;white-space:nowrap}
+.ovFoot a,#execDecision{margin-left:auto;white-space:nowrap}
 @media(max-width:1120px){
  .ovNode{width:83%}.ovNode b{display:none}.ovNode span{gap:.6em;font-size:1em}
 }
@@ -91,7 +91,8 @@
 .planStrip small{font-size:.87em;letter-spacing:.13em}
 .planSheet{flex:1;display:grid;grid-template-columns:39% minmax(0,1fr);gap:5vw;margin-bottom:2vh}
 .planVisual{position:relative;isolation:isolate;min-height:386px;overflow:hidden;container-type:size}
-.planVisual:before{content:"";position:absolute;left:50%;top:0;translate:-50% 0;width:max(100cqw,100cqh);aspect-ratio:1;z-index:-1;background:url(sheet.png) left bottom/202% auto no-repeat;animation:approach 13s ease-in-out alternate infinite;transform-origin:50% 72%}
+.planVisual:before{content:"";position:absolute;left:50%;top:0;translate:-50% 0;width:max(100cqw,100cqh);aspect-ratio:1;z-index:-1;background:url(sheet.png) left bottom/202% auto no-repeat;transform-origin:50% 72%}
+.inShot .planVisual:before{animation:approach 13s ease-in-out alternate infinite}
 .planVisual>div{position:absolute;display:flex;inset:0;align-items:end;gap:1.7em;padding:6%;background:linear-gradient(transparent 53%,#000e1ae6)}
 .planVisual b{font:300 5vw/.95 'Segoe UI',sans-serif;letter-spacing:-.05em}
 .planVisual span{font-size:.9em;line-height:1.8}
@@ -120,7 +121,7 @@
 /* Operating review */
 #cockpit{background:radial-gradient(ellipse at 23% 48%,#19334bbc,#04101df7 70%),url(factory.png) center/cover}
 .execGrid{display:grid;grid-template-columns:43fr 50fr;gap:6vw;flex:1;align-items:center}
-.execTop,.execTrend label,.execIndicators,#execLinks a,.execClock{display:flex;align-items:center;justify-content:space-between}
+.execTop,.execTrend label,.execIndicators,#execLinks :is(a,button),.execClock{display:flex;align-items:center;justify-content:space-between}
 .execTop{font-size:1.13em;font-weight:600;border-bottom:1px solid var(--edge);padding-bottom:.85em}
 .execTop .opJump,.execTop span{font-size:.78em;padding:0;font-weight:400}
 .execTop span{color:var(--muted)}
@@ -142,13 +143,13 @@
 #execQty{width:100%;margin:1.25em auto}
 .execIndicators span{color:var(--muted);font-size:.95em}
 .execIndicators b{display:block;font-size:1.28em;font-weight:500;margin-top:.4em;color:white}
-#execLinks a{border-bottom:1px solid var(--edge);padding-inline:1em;gap:1.3em;min-height:clamp(55px,8vh,128px);transition:.25s}
+#execLinks :is(a,button){border-bottom:1px solid var(--edge);padding-inline:1em;gap:1.3em;min-height:clamp(55px,8vh,128px);transition:.25s}
 #execLinks small{color:var(--alert);font-size:.94em}
 #execLinks small:before{display:inline-block;content:"";width:6px;aspect-ratio:1;background:currentColor;border-radius:50%;box-shadow:0 0 9px currentColor;margin-right:.6em}
 #execLinks strong{margin-right:auto;font-weight:500}
 #execLinks span{font-size:.88em;color:var(--muted)}
 #execLinks .settled small{color:var(--ice)}
-#execLinks a:hover{background:#cceaff12;color:var(--lime)}
+#execLinks :is(a,button):hover{background:#cceaff12}
 .execClock{margin-top:3vh;border-top:1px solid #aacde055}
 .execClock button{position:relative;text-align:left;flex:1;padding:1.45em 0 .6em;color:var(--muted);transition:.4s;font-size:.92em}
 .execClock b{display:block;margin-top:.55em;font-weight:500;font-size:1.15em}
@@ -186,8 +187,8 @@
 .sysGraph button:nth-of-type(5):before,.sysGraph button:nth-of-type(6):before{left:calc(100% + 1px);translate:0 -50%;rotate:180deg}
 .sysGraph button:nth-of-type(4):before,.sysGraph button:nth-of-type(7):before{left:50%;top:-1px;translate:-50% calc(-50% - 3.5px);rotate:90deg}
 .sysGraph button[aria-pressed=true]:before{background-color:var(--lime)}
-.handoffTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:1.35vw}
-.handoffTabs button{display:flex;gap:1em;align-items:center;border-bottom:1px solid var(--edge);padding:1.15em .48em;transition:border-color .4s,color .4s,background-color .4s}
+.handoffTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1vw}
+.handoffTabs button{display:flex;min-width:0;gap:.68em;align-items:center;border-bottom:1px solid var(--edge);padding:1.15em .48em;transition:border-color .4s,color .4s,background-color .4s}
 .handoffTabs button b{font-size:1.09em}
 .handoffTabs button span{margin-left:auto;color:#c4d6ea;font-size:.93em}
 .handoffTabs button:hover{border-color:#edfaff98}
@@ -214,6 +215,10 @@
 .hopCell:nth-of-type(even) .hopSide{top:calc(100% + 3.5em)}
 #handoffs .hopSide{font-size:.94em;color:#b5d6ec;border-color:#98cfee66;transition:color .4s,border-color .4s}
 #handoffs .hopSide:hover,#handoffs [aria-pressed=true]+.hopSide{color:var(--lime);border-color:currentColor}
+.hopCell .receiptDone:not([aria-pressed=true]){border-color:#8ec6c2}
+.hopCell .receiptDone + [data-receipt]::before{content:'✓';margin-right:.3em;color:#97dbcc}
+.hopCell .receiptNow:not([aria-pressed=true])::after{border-color:#d2eb7ab3}
+.hopCell .receiptNow + [data-receipt]::before{content:'';margin-right:.4em;width:6px;height:6px;background:var(--lime);border-radius:50%}
 .hopIn,.hopOut{position:absolute;top:50%;pointer-events:none}
 .hopIn{left:0}.hopOut{right:0}
 @media(min-width:801px) and (max-width:1050px){
@@ -230,10 +235,10 @@
  .sysPayload:not(.vertical){display:none}
  .sysPayload.vertical{font-size:12px;translate:calc(-50% - .9em)}
  .sysPayload.vertical:nth-of-type(6){translate:calc(50% + .9em)}
- .handoffTabs{gap:2vw}
+ .handoffTabs{gap:clamp(4px,1vw,8px)}
  .handoffTabs button{display:grid;gap:4px;text-align:center;padding:.7em 0}
  .handoffTabs button span{font-size:11px;margin:0}
- .handoffTabs button b{font-size:13px}
+ .handoffTabs button b{font-size:clamp(12px,3vw,14px)}
  .handoffTabs small{display:none}
  .handoffGrid{grid-template-columns:1fr;grid-template-rows:repeat(7,minmax(64px,1fr));padding-top:1vh;--disc:40px}
  .handoffGrid .hopCell{top:0;width:100%;display:flex;align-items:center}
@@ -253,10 +258,11 @@
 }
 @media(max-width:360px){
  .hopEnd strong small{display:none}
+ .handoffTabs button span{font-size:10px;letter-spacing:-.02em}
 }
 @media(max-width:1040px){
  .execGrid{gap:3vw}.execDial{font-size:13px}
- #execLinks a{gap:.65em;padding-inline:0}
+ #execLinks :is(a,button){gap:.65em;padding-inline:0}
 }
 @media(max-width:800px){
  
@@ -264,7 +270,7 @@
  .execClock{display:grid;grid-template-columns:repeat(3,1fr);row-gap:1.3em}
  .execClock button:nth-child(n+4){border-top:1px solid var(--edge)}
  .execDial{max-width:385px}.execDial b{font-size:clamp(27px,9vw,42px)}
- #execLinks a{display:grid;grid-template-columns:auto 1fr auto;font-size:13px;row-gap:0;padding:10px 0}
+ #execLinks :is(a,button){display:grid;grid-template-columns:auto 1fr auto;font-size:13px;row-gap:0;padding:10px 0}
  #execLinks span{grid-area:2/2}.execIndicators b{font-size:1.12em}
 }
 .labLink{font-weight:bold;color:#135076;border-bottom:1px solid currentColor}
@@ -370,12 +376,12 @@
 .execDial #execLight{stroke:#fff;stroke-width:3;stroke-dasharray:5 105;filter:drop-shadow(0 0 5px #fff)}
 .execDial #execPoint{fill:white;stroke:#faff3d;stroke-width:3;filter:drop-shadow(0 0 6px #edf55d);transition:cx .58s ease,cy .58s ease}
 .execDial{background:radial-gradient(ellipse at center bottom,#a1dfff14,transparent 66%)}
-#execLinks a{border-radius:var(--radius-sm);transition:background-color .38s,box-shadow .38s,color .25s}
-#execLinks a.meetingFocus{
+#execLinks :is(a,button){border-radius:var(--radius-sm);transition:background-color .38s,box-shadow .38s,color .25s}
+#execLinks :is(a,button).meetingFocus{
  background-color:#a3d7ff13;box-shadow:inset 2px 0 var(--lime);color:white
 }
-#execLinks a.meetingFocus b,.execEnd strong{color:var(--lime)}
-#execLinks a:hover{background-color:#9cd7ff1a}
+#execLinks :is(a,button).meetingFocus :is(strong,b),.execEnd strong{color:var(--lime)}
+#execLinks :is(a,button):hover{background-color:#9cd7ff1a}
 .handoffTabs button{
  border-color:transparent;background:#142a3b99;padding-inline:1em;
  transition:background-color .28s,color .28s,box-shadow .28s
@@ -384,6 +390,14 @@
  background:#273427;box-shadow:inset 0 0 0 1px #e6fd4488,0 4px 14px #05111733
 }
 .handoffTabs button:hover{box-shadow:inset 0 0 0 1px #bde2ffab}
+@media(min-width:801px) and (max-width:1300px){
+ .handoffTabs small{display:none}
+ .handoffTabs button{gap:.38em;padding-inline:.6em}
+}
+@media(min-width:801px) and (max-width:1030px){
+ .handoffTabs button{display:grid;text-align:center;padding:.65em .15em}
+ .handoffTabs button span{margin:0}
+}
 .sysGraph button:not([aria-pressed=true]),.hopCell button:not([aria-pressed=true]){
  background-image:linear-gradient(145deg,#2a4b60a8,transparent);
  box-shadow:inset 0 1px #c8e9ff1c,0 12px 30px #020e1d47
@@ -411,7 +425,7 @@
  .ovSwitch output{margin-right:0}
  .ovSwitch button{padding:.58em .78em}
  .ovStage .ovNode{border-radius:var(--radius-sm)}
- #execLinks a{padding-inline:9px}
+ #execLinks :is(a,button){padding-inline:9px}
  .planLegend{gap:.53em;flex-wrap:wrap;font-size:13px}
  .planStack{gap:4px}
  .planStack>div,.ppBand>div,.handoffTabs button{border-radius:var(--radius-sm)}
@@ -431,11 +445,32 @@
  .execDial{width:min(100%,46vh);margin:1.3vh auto}
  .execTop{padding-bottom:.62em}
  .execTrend label{margin:9px 0}
- #execLinks a{min-height:clamp(48px,7.7vh,125px)}
+ #execLinks :is(a,button){min-height:clamp(48px,7.7vh,125px)}
 }
 
 @media(min-width:801px) and (max-height:760px){
  #planning{padding-block:2vh}
  .planStrip{margin-bottom:1.6vh}
  .planVisual{min-height:355px}
+}
+
+#execMode{display:inline-flex;align-items:center;gap:.4em;font-size:.83em;color:#d6edff;padding:.47em .7em;border:1px solid #8ccaf058;border-radius:var(--radius-sm);font-weight:500}
+#execMode:hover,#execMode[aria-pressed=true]{color:var(--lime);border-color:#dfff4173}
+#execLinks button{width:100%;text-align:left}
+#execActual:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:.6em;margin:1em 0;min-height:40px;font-size:.95em;border-block:1px solid var(--edge)}
+#execDaily{padding:.65em 0}
+#cockpit.usesOrders .execDial b{font-size:clamp(32px,3.6vw,6.5vh)}
+#cockpit.usesOrders .execIndicators b{font-size:clamp(14px,1.15vw,21px);overflow-wrap:anywhere}
+#cockpit.usesOrders .execTop,#execActual{flex-wrap:wrap}
+#cockpit.usesOrders .execIndicators{gap:.5em}
+#cockpit [hidden]{display:none!important}
+@media(max-width:1030px){
+ .execTop{gap:.45em;flex-wrap:wrap}
+ .execTop #execMode{padding-inline:.48em}
+ #execLinks button small,#execLinks button span{white-space:nowrap}
+}
+@media(max-width:380px){
+ .execTop{font-size:14px}
+ #execActual:not([hidden]){font-size:12px}
+ #execLabel{font-size:13px}
 }

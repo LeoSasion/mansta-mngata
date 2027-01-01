@@ -6,70 +6,76 @@ const values=[499,110,399]
 const currency=x=>'¥'+Number(x.toFixed(2))
 const isPrice=()=>wf===2
 workflows.forEach(a=>$('#workflow').add(new Option(a[0])))
+const flowBoard=$('#board'),flowNodes=$('#nodes'),flowEdges=$('#edges')
+const flowSeek=$('#seek'),flowRun=$('#run'),flowStatus=$('#status'),flowGroup=$('#flowChapters')
+let traces=[],nodePhase=-1
 function redrawLines(){
- const w=$('#board').clientWidth,h=$('#board').clientHeight,mobile=matchMedia('(max-width:800px)').matches
+ const w=flowBoard.clientWidth,h=flowBoard.clientHeight,mobile=matchMedia('(max-width:800px)').matches
+ if(!w||!h)return
  const points=pos.map(([x,y])=>mobile?[(y-10)*w/82,(x-1)*h/100]:[x*w/100,y*h/100])
- $$('#nodes button').forEach((b,i)=>{b.style.left=points[i][0]+'px';b.style.top=points[i][1]+'px'})
- $('#edges').innerHTML=links.map(([a,b])=>{
+ const nodes=Array.from(flowNodes.children)
+ const sizes=nodes.map(el=>(mobile?el.offsetHeight:el.offsetWidth)/2)
+ nodes.forEach((b,i)=>{b.style.left=points[i][0]+'px';b.style.top=points[i][1]+'px'})
+ flowEdges.innerHTML=links.map(([a,b])=>{
  let [x,y]=points[a],[u,v]=points[b]
- const start=$('#nodes').children[a],end=$('#nodes').children[b]
- if(mobile){y+=start.offsetHeight/2;v-=end.offsetHeight/2}
- else{x+=start.offsetWidth/2;u-=end.offsetWidth/2}
+ if(mobile){y+=sizes[a];v-=sizes[b]}
+ else{x+=sizes[a];u-=sizes[b]}
  const m=(x+u)/2,n=(y+v)/2
- return '<g><circle cx="'+x+'" cy="'+y+'" r="4"/><circle cx="'+u+'" cy="'+v+'" r="4"/><path d="M'+x+' '+y+' C'+(mobile?[x,n,u,n]:[m,y,m,v]).join(' ')+' '+u+' '+v+'"/><circle class="pulse" r="2.1"/><use/></g>'
+ const d='M'+x+' '+y+' C'+(mobile?[x,n,u,n]:[m,y,m,v]).join(' ')+' '+u+' '+v
+ return '<g><circle cx="'+x+'" cy="'+y+'" r="4"/><circle cx="'+u+'" cy="'+v+'" r="4"/><path d="'+d+'"/><circle class="pulse" r="2.1"/><path d="'+d+'" pathLength="100" class="activeEdge"/></g>'
  }).join('')
- $$('#edges g').forEach((g,i)=>{
-  const active=g.querySelector('path').cloneNode()
-  active.setAttribute('pathLength','100')
-  active.classList.add('activeEdge')
-  g.lastChild.replaceWith(active)
-  g.beam=addBeam(active,'flow-light-'+i,1.95,i*.42)
-  if(g.beam)g.beam.motion.endElement()
+ traces=Array.from(flowEdges.children,g=>{
+  const path=g.lastElementChild
+  return {g,path,dot:g.querySelector('.pulse'),wire:sampleWire(path)}
+ })
+ traces.forEach((edge,i)=>{
+  const {path,wire:{points}}=edge
+  edge.beam=addBeam(path,'flow-light-'+i,0,0,points[0],points.at(-1))
  })
  drawProgress()
 }
 function drawProgress(){
- $('#board').classList.toggle('held',!playing)
- $('#board').classList.toggle('rejected',wrong)
+ flowBoard.classList.toggle('held',!playing)
+ flowBoard.classList.toggle('rejected',wrong)
  const amount=Math.round(progress*100)
- if(+$('#seek').value!==amount)$('#seek').value=amount
+ if(+flowSeek.value!==amount)flowSeek.value=amount
  const cssProgress=amount+'%'
- if($('#seek').style.getPropertyValue('--progress')!==cssProgress)$('#seek').style.setProperty('--progress',cssProgress)
+ if(flowSeek.style.getPropertyValue('--progress')!==cssProgress)flowSeek.style.setProperty('--progress',cssProgress)
  const phase=Math.min(3,Math.floor(progress*3+.001))
- const group=$('#flowChapters')
- if(+group.dataset.at!==phase){
-  group.dataset.at=phase
-  Array.from(group.children).forEach((child,i)=>child.classList.toggle('at',i===phase))
- }
  const target=wrong?4:5
- $$('#nodes button').forEach((b,i)=>{
-  const stage=i<2?0:i===2?1:i===3?2:i===target?3:4
-  b.classList.toggle('lit',stage<=phase)
-  b.classList.toggle('currentPhase',stage===phase)
- })
- $$('#edges g').forEach((g,i)=>{
+ if(nodePhase!==phase){
+  flowGroup.dataset.at=nodePhase=phase
+  Array.from(flowGroup.children).forEach((child,i)=>child.classList.toggle('at',i===phase))
+  Array.from(flowNodes.children).forEach((b,i)=>{
+   const stage=i<2?0:i===2?1:i===3?2:i===target?3:4
+   b.classList.toggle('lit',stage<=phase)
+   b.classList.toggle('currentPhase',stage===phase)
+  })
+ }
+ traces.forEach((edge,i)=>{
  const enabled=i<3||i===target-1
  const f=enabled?Math.min(1,Math.max(0,progress*3-Math.max(i-1,0))):0
- const path=g.querySelector('.activeEdge')
+ if(f===edge.f)return
+ edge.f=f
+ const {g,path,dot,wire,beam}=edge
  g.classList.toggle('complete',f===1)
  path.style.strokeDasharray=(100*f)+' 100'
  g.classList.toggle('glow',f>0)
- const dot=g.querySelector('.pulse')
  dot.style.opacity=f>0&&f<1?'1':'0'
  if(f>0&&f<1){
- const pt=path.getPointAtLength(path.getTotalLength()*f)
+ const pt=wire.point(f)
  dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y)
- if(g.beam){
-  const {dx,dy,ramp}=g.beam
-  const k=((pt.x-ramp.x1.baseVal.value)*dx+(pt.y-ramp.y1.baseVal.value)*dy)/(dx*dx+dy*dy)-.935
+ if(beam){
+  const {dx,dy,ramp}=beam,start=wire.points[0]
+  const k=((pt.x-start.x)*dx+(pt.y-start.y)*dy)/(dx*dx+dy*dy)-.935
   ramp.setAttribute('gradientTransform','translate('+dx*k+' '+dy*k+')')
  }
  }
  })
- const label=$('#run').disabled?'待重新核对':['读取输入','计算与匹配','判断分支',route[target]][phase]
- if($('#status').textContent!==label)$('#status').textContent=label
+ const label=flowRun.disabled?'待重新核对':['读取输入','计算与匹配','判断分支',route[target]][phase]
+ if(flowStatus.textContent!==label)flowStatus.textContent=label
  const runText=playing?'Ⅱ 暂停':progress>0&&progress<1?'▶ 继续':'▶ 运行演示'
- if($('#run').textContent!==runText)$('#run').textContent=runText
+ if(flowRun.textContent!==runText)flowRun.textContent=runText
  if($('#answer').hidden===resultReady)$('#answer').hidden=!resultReady
  if($('#pending').hidden!==resultReady)$('#pending').hidden=resultReady
 }
@@ -144,7 +150,7 @@ function runChangedCase(){
 function pricePanel(price,discount,floor,net){
  const canAlign=price>=floor
  const answer=wrong?'低于底价 '+currency(floor-net):'达到审批底价'
- $('#result').innerHTML=`<div class="caseTop"><span>云纹外套 · YW-01</span><h3>活动价格复核</h3></div>
+ $('#result').innerHTML=`<div class="caseTop"><button class="wsFlowLink" data-ws-from="workflow" data-ws-open="">岗位实操 ↗</button><span>云纹外套 · YW-01</span><h3>活动价格复核</h3></div>
   <div class="crop tile0"></div>
   <form id="prices">${values.map((n,k)=>`<label>${['商品价格','叠加优惠','审批底价'][k]}<input type="number" inputmode="decimal" min="0" max="999999" step="0.01" required value="${n}"></label>`).join('')}<button>重新试算 ↻</button></form>
   <div id="answer"><strong>到手价 ${currency(net)}　/　${answer}</strong>
@@ -169,15 +175,20 @@ function pricePanel(price,discount,floor,net){
  }
  $('#prices').onsubmit=e=>{
   e.preventDefault()
-  const ns=$$('#prices input').map(x=>+x.value)
-  if(ns[1]>ns[0]){const x=$('#prices input');x.setCustomValidity('商品价格不能低于优惠金额');x.reportValidity();return}
-  if(ns.some((v,k)=>v!==values[k]))priceUpdated()
-  values.splice(0,3,...ns)
-  Ops.update({price:ns[0],discount:ns[1],floor:ns[2]})
-  renderMap();setCase(2);runChangedCase()
+  if(commitQuote(e.currentTarget)){setCase(2);runChangedCase()}
  }
 }
-function setCase(i){
+function commitQuote(form){
+ const [p,d,f]=Array.from(form.querySelectorAll('input'))
+ const ns=[p,d,f].map(x=>+x.value)
+ if(ns[1]>ns[0]){p.setCustomValidity('商品价格不能低于优惠金额');p.reportValidity();return false}
+ if(ns.some((v,k)=>v!==values[k]))priceUpdated()
+ values.splice(0,3,...ns)
+ Ops.update({price:ns[0],discount:ns[1],floor:ns[2]})
+ renderMap()
+ return true
+}
+function setCase(i,resetScroll=true){
  resultReady=true;onePass=false
  wf=i;$('#workflow').selectedIndex=i;stopRun()
  checkedInputs=CaseLab.inputs(i)
@@ -203,23 +214,18 @@ function setCase(i){
   const [name,val]=s.split('|')
   const image=k===0&&isPrice()?'<span class="mini portrait"></span>':Studio.icon(glyphs[k])
   return image+'<span>'+name+(val?'<b>'+val+'</b>':'')+'</span>'+(k>3?'<em>'+((k===4)===isPrice()?'是':'否')+'</em>':'')
- }),k=>popup(`<span class="eyebrow">${workflows[i][0]}　/　0${k+1}</span><h2>${route[k].replace('|','　')}</h2>
-  <p>${model.notes[k]}</p>${k>=4?'<p>'+(k===(wrong?4:5)?'此次选中这条分支。':'此次未走这条分支。')+'</p>':''}`))
+ }),k=>inspectStep(i,k,model))
  $('#nodes').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-label',route[k].replace('|','，')+'，查看依据'))
  if(isPrice())pricePanel(price,discount,floor,net)
  else CaseLab.render(model)
- $('#result').scrollTop=0
+ if(resetScroll)$('#result').scrollTop=0
  $('#run').disabled=$('#restart').disabled=$('#seek').disabled=false
- redrawLines()
+ nodePhase=-1
+ if(workflowPanel.classList.contains('inShot'))redrawLines()
+ else drawProgress()
  if(typeof refreshTicket==='function')refreshTicket()
  startRun()
 }
-$('#nodes').addEventListener('click',e=>{
- if(!e.isTrusted||!e.target.closest('button'))return
- pauseWorkflow()
- const picked=e.target.closest('button')
- $$('#nodes button').forEach(b=>b.classList.toggle('currentPhase',b===picked))
-},true)
 $('#workflow').onchange=e=>{
  workflowPanel.removeAttribute('data-manual')
  setCase(e.target.selectedIndex)
@@ -232,9 +238,8 @@ $('#seek').onkeydown=e=>{
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))pauseWorkflow()
 }
 $('#seek').oninput=e=>{progress=e.target.value/100;pauseWorkflow()}
-animateRoute($("#edges"))
-setCase(2)
-new ResizeObserver(redrawLines).observe($('#board'))
+setCase(2,false)
+watchDiagram(workflowPanel,flowBoard,redrawLines,()=>{traces=[];flowEdges.replaceChildren()})
 function goSop(i){$('#procedure').selectedIndex=i;$('#procedure').onchange({target:$('#procedure')});jump('sop',{task:true})}
 const specificTools={
  qaAddress:[1,4,'改址咨询'],qaCare:[1,0,'洗标问答'],qaFabric:[1,5,'成分问答'],qaSize:[1,1,'尺码问答'],qaOffer:[1,3,'优惠问答'],qaReturn:[1,6,'售后问答'],qaWater:[1,2,'防水问答'],

@@ -8,7 +8,7 @@ const SampleRoom=(()=>{
  ]
  const baseline={color:0,length:78,neck:5,trim:0}
  const design={...baseline}
- const changed=()=>Object.entries(baseline).some(([k,v])=>design[k]!==v)
+ const changed=(entry=design)=>Object.entries(baseline).some(([k,v])=>entry[k]!==v)
  function figure(d,exported=false){
   const [name,hi,main,dim,shade,thread,seam]=fabrics[d.color]
   const extend=(d.length-78)*4,hem=503+extend,top=90-d.neck*6.8
@@ -24,7 +24,7 @@ const SampleRoom=(()=>{
   const wing=`M310 101Q344 99 348 85Q361 94 391 104Q412 112 416 137L447 226Q427 217 412 232Q423 271 469 335Q452 368 416 361Q425 412 491 ${hem-32}Q452 ${hem-13} 384 ${hem+7}Q357 423 329 354Q318 312 325 266Z`
   const cape=`M277 86Q271 97 221 106Q198 111 189 132Q151 212 130 233Q137 228 149 228Q199 218 212 242L220 253Q251 291 199 313Q115 354 147 386Q166 410 209 403Q222 455 187 ${hem-9}Q220 ${hem-32} 274 395Q348 310 380 272L330 258L323 109Z`
   const silk=Array.from({length:8},(_,i)=>`<path transform="translate(${i*4} ${i*3})" d="M356 ${hem+7} Q423 ${hem-61} 389 361 Q374 322 397 305 Q426 283 448 310 C470 354 408 364 410 321 M390 355 Q406 381 449 366 T511 406 M388 ${hem-8} Q466 434 432 399 Q409 378 391 392 M417 ${hem+1} Q475 466 456 435 Q442 409 421 425"/>`).join('')
-  const label=exported&&changed()?'YW-01　/　V4 改款提案 · 仅为示意':'YW-01　 /　'+(changed()?'V4 提案':'V3 封样')
+  const label=exported&&changed(d)?'YW-01　/　V4 改款提案 · 仅为示意':'YW-01　 /　'+(changed()?'V4 提案':'V3 封样')
   const old=changed()&&!exported
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 585" role="img" aria-label="云纹外套款式示意，衣长 ${d.length} 厘米，领高 ${d.neck} 厘米">
   <defs>
@@ -96,15 +96,16 @@ const SampleRoom=(()=>{
      <label><span>领高<output></output></span><input type="range" min="4" max="7" step=".5" aria-label="领高" data-field="neck"></label>
      <div role="group" class="stChoices" aria-label="下摆工艺"><button>同色云纹</button><button>素面</button></div>
      <div class="specDelta"></div>
-     <button class="cta" id="exportStyle">下载款式图 SVG ↓</button>
+     <button class="cta" id="styleImpact"></button>
     </div></div>
-   <div class="pilotFoot"><button id="styleReset">恢复 V3 参数 ↻</button><span>仅供评审，提案不会改写封样或生产数据。</span></div>
+   <div class="pilotFoot"><button id="styleReset">恢复 V3 参数 ↻</button><span>提案不会改写封样或生产数据。</span><button id="exportStyle">下载款式图 SVG ↓</button></div>
   </div>`)
   dialog.scrollTop=0
   $$('.sampleColor button').forEach((b,i)=>b.onclick=()=>{design.color=i;draw()})
   $$('.sampleRoom .stChoices button').forEach((b,i)=>b.onclick=()=>{design.trim=i;draw()})
   $$('.sampleRoom input').forEach(f=>f.oninput=()=>{design[f.dataset.field]=+f.value;draw()})
   $('#styleReset').onclick=()=>{Object.assign(design,baseline);draw()}
+  $('#styleImpact').onclick=review
   $('#exportStyle').onclick=()=>Studio.download('YW-01-'+(changed()?'V4-提案':'V3-示意')+'.svg',figure(design,true),'image/svg+xml')
   draw()
  }
@@ -125,7 +126,84 @@ const SampleRoom=(()=>{
   if(design.color)detail.push('改用'+fabrics[design.color][0])
   if(design.trim)detail.push('去除刺绣')
   $('.specDelta').textContent=detail.length?detail.join('　·　'):'V3　/　与封样一致'
-  $('#styleReset').disabled=!changed()
+  $('#styleReset').disabled=$('#styleImpact').disabled=!changed()
+  const key=JSON.stringify(design)
+  if(sign.key!==key)sign={key,checks:new Set(),ready:false}
+  $('#styleImpact').textContent=sign.ready?'查看复版单 →':changed()?'评审 '+detail.length+' 项改动 →':'调整参数后可评审'
  }
- return {open,design,changed}
+ // A review belongs to one exact proposal, never the approved tech pack.
+ let sign={}
+ const fields=[
+  ['color','配色',d=>fabrics[d.color][0],'采购','打色样，核对面辅料色差和交期'],
+  ['length','衣长',d=>d.length+' cm','版房','修订纸样、排料单耗和尺码表'],
+  ['neck','领高',d=>d.neck+' cm','版房','复量领口，检查扣位与穿脱余量'],
+  ['trim','下摆',d=>d.trim?'素面':'同色云纹','工艺','移除绣花工序，重核工价与样图']
+ ]
+ function review(){
+  if(!changed())return open()
+  const diff=fields.filter(([key])=>design[key]!==baseline[key])
+  const changes=diff.map(([key,label,fmt,owner,task])=>{
+   const labelText=label+'　'+fmt(baseline)+' → '+fmt(design)
+   return {key,labelText,owner,task}
+  })
+  const {checks,ready}=sign
+  popup(`<div class="exerciseDesk revisionDesk">
+   <div class="labHeading"><div><span>YW-01　/　V3 封样 → V4 提案</span><h2>${ready?'复版单已生成，待试样':'改动要交给谁复核？'}</h2></div></div>
+   <div class="revisionLayout">
+    <div class="sampleView">${figure(design)}</div>
+    <div class="reviewPanel">
+     <div><b>${ready?'试样前核对清单':'确认复版范围'}</b><output aria-live="polite" id="styleCount"></output></div>
+     ${changes.map(({key,labelText,owner,task})=>`<label class="specCheck">
+       <input type="checkbox" data-impact="${key}" ${checks.has(key)?'checked':''} ${ready?'disabled':''}>
+       <span><b>${labelText}</b><small>${owner} · ${task}</small></span></label>`).join('')}
+     <p>商品与设计 → 计划采购 → 品质管理<br>本次只试样，批量生产仍按 V3 封样。</p>
+     ${ready?`<button class="cta" id="styleSheet">下载复版单 ↓</button>${practiceLink('sample/'+[design.color,design.length,design.neck,design.trim].join('/'),'在本机拟三步协作单 ↗','仅传递 4 个款式参数')}`:'<button class="cta" id="styleSubmit" disabled>生成复版单 →</button>'}
+    </div>
+   </div>
+   <div class="pilotFoot"><button id="styleBack">← 返回改款台</button><span>修改任一参数后需重新核对。</span>
+    ${ready&&Ops.run?.forSample()?'<button class="cta" data-run-open="handoff">带入版房交接 →</button>':''}</div>
+  </div>`)
+  dialog.scrollTop=0
+  $('#styleBack').onclick=open
+  function count(){
+   $('#styleCount').textContent=checks.size+' / '+diff.length
+   if(!ready)$('#styleSubmit').disabled=checks.size!==diff.length
+  }
+  count()
+  if(ready){
+   $('#styleSheet').onclick=()=>Studio.download('YW-01-V4-复版单.txt',[
+    '云纹外套 YW-01　/　V4 改款提案 · 仅供试样，未替换 V3 封样',
+    ...fields.map(([,label,fmt])=>label+'　'+fmt(design)),'',
+    ...changes.map(c=>c.labelText+'　'+c.owner+' · '+c.task),
+    '试样记录与物料成本复核后，由品质组对照封样验收。'
+   ].join('\r\n'),'text/plain')
+  }else{
+   $$('.specCheck input').forEach(f=>f.onchange=()=>{
+    if(f.checked)checks.add(f.dataset.impact)
+    else checks.delete(f.dataset.impact)
+    count()
+   })
+   $('#styleSubmit').onclick=()=>{if(checks.size===diff.length){sign.ready=true;review()}}
+  }
+ }
+ function snapshot(){
+  if(!changed())return null
+  const current=sign.key===JSON.stringify(design)
+  return {design:{...design},checks:current?[...sign.checks]:[],ready:current&&sign.ready}
+ }
+ function valid(record){
+  const d=record?.design,c=record?.checks
+  if(!d||Object.keys(d).length!==4||![0,1,2].includes(d.color)||![0,1].includes(d.trim)||
+   !(Number.isInteger(d.length)&&d.length>=68&&d.length<=88&&Number.isInteger(d.neck*2)&&d.neck>=4&&d.neck<=7))return false
+  const impact=Object.keys(baseline).filter(k=>d[k]!==baseline[k])
+  return !!impact.length&&Array.isArray(c)&&c.every(k=>impact.includes(k))&&new Set(c).size===c.length&&
+   typeof record.ready==='boolean'&&(!record.ready||c.length===impact.length)
+ }
+ function restore(record){
+  if(!valid(record))throw Error('改款提案缺失或版本不一致。')
+  for(const k in baseline)design[k]=record.design[k]
+  sign={key:JSON.stringify(design),checks:new Set(record.checks),ready:record.ready}
+ }
+ const details=d=>fields.map(([key,label,fmt])=>[label,(d[key]!==baseline[key]?fmt(baseline)+' → ':'')+fmt(d)])
+ return {open,design,changed,snapshot,valid,restore,details,figure}
 })()

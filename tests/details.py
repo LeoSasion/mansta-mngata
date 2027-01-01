@@ -15,6 +15,9 @@ def visit(browser, entry, width=1440, height=900, tasks=False):
     p.on("pageerror", lambda e: errors.append(e.stack))
     p.on("requestfailed", lambda r: errors.append((r.url[:120], r.failure)))
     p.set_default_timeout(9000)
+    # Loading the self-contained version decodes all photos again on a reload.
+    # Don't inherit the much shorter timeouts for individual UI controls.
+    p.set_default_navigation_timeout(45000)
     p.goto(entry + ('#tasks' if tasks else ''), timeout=60000)
     assert not errors, errors
     p.wait_for_function("window.opsReady && typeof TaskIndex !== 'undefined'")
@@ -237,10 +240,10 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='chrome')
         offline = (ROOT / '曼加塔-经营版.html').as_uri()
-        for entry,w,h in [(offline,1440,900),((ROOT/'docs/index.html').as_uri(),360,740)]:
+        for entry,w,h in [(offline,1440,900),((ROOT/'local-runtime/prototype/index.html').as_uri(),360,740)]:
             catalog(browser,entry,w,h)
             allocations(browser,entry,w,h)
-        allocations(browser,(ROOT/'docs/index.html').as_uri(),1920,900)
+        allocations(browser,(ROOT/'local-runtime/prototype/index.html').as_uri(),1920,900)
         records(browser,offline)
         prices(browser,offline)
         browser.close()

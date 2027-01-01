@@ -7,29 +7,33 @@ const flow=[
  ['售后','同一个问题，<br>为什么反复出现？','从顾客反馈追溯批次，把结果带回商品企划。','追溯生产批次',()=>jump('trace')]
 ]
 const home=$('#home'),rail=$('#rail'),dialog=$('dialog:not(#searchCase)'),content=$('#content')
-const imgs=['factory.png',1,2,'studio.png',3]
-const frames=imgs.map((src,i)=>{
- const el=document.createElement('div')
- el.className='frame'
- paint(el,src)
- home.prepend(el)
+// The browser can paint the cover before the other chapters are ready.
+const heroFrames=[0,1,2,0,3].map((row,i)=>{
+ const el=i?document.createElement('div'):home.querySelector('.factoryView')
+ if(i){
+  el.className=row?'frame':'frame studioView'
+  el.setAttribute('aria-hidden','true')
+  if(row)paint(el,row)
+  home.prepend(el)
+ }
  const btn=document.createElement('button')
  btn.innerHTML='<small>0'+(i+1)+'</small>'+flow[i][0]
  btn.onclick=()=>{setPaused(true);show(i===current?-1:i)}
  rail.append(btn)
  return el
 })
-$('footer').style.backgroundImage='linear-gradient(#07101b77,#07101bf7),url('+imgs[0]+')'
 let current=-1,timer,heroDue=0
 function stop(){
  clearTimeout(timer);timer=null;heroDue=0
- rail.classList.remove('rolling')
+ rail.classList.toggle('rolling',false)
 }
 function show(i){
  stop()
  current=i
+ if(i>=0)home.toggleAttribute('data-scene',true)
+ if(i>=2)home.toggleAttribute('data-studio',true)
  const idx=Math.max(i,0)
- frames.forEach((f,n)=>{
+ heroFrames.forEach((f,n)=>{
   f.classList.toggle('visible',n===idx)
   rail.children[n].classList.toggle('on',n===i)
   rail.children[n].setAttribute('aria-pressed',String(n===i))
@@ -87,22 +91,38 @@ function setPaused(value){
 pause.onclick=()=>setPaused(!paused)
 function schedule(){
  stop()
- if(paused||home.hasAttribute('data-manual')||document.hidden||document.querySelector('dialog[open]')||home.getBoundingClientRect().bottom<innerHeight*.24)return
+ if(paused||home.hasAttribute('data-manual')||document.hidden||document.querySelector('dialog[open]')||!home.classList.contains('inShot'))return
  const ms=reduced.matches?5100:current<0?4400:4650
  heroDue=performance.now()+ms
  rail.parentElement.style.setProperty('--delay',ms+'ms')
- void rail.offsetWidth
+ // Alternate equivalent keyframes to restart the meter without forcing layout.
+ rail.toggleAttribute('data-beat')
  rail.classList.add('rolling')
  timer=setTimeout(()=>show(current===4?-1:current+1),ms)
 }
 
 reduced.addEventListener('change',schedule)
-setPaused(paused)
-dialog.addEventListener('close',schedule)
+pause.title=pause.getAttribute('aria-label')
 show(-1)
+// Only explicit clicks on a local demo may carry a preset into the practice profile.
+function practiceLink(path,label,hint){
+ const local=location.protocol==='file:'||['127.0.0.1','localhost','[::1]'].includes(location.hostname)
+ if(!local&&path.startsWith('exercise/'))return ''
+ const code=Studio.safe(path)
+ const title=Studio.safe('先在当前页核对。'+hint)
+ const attrs=`data-intake="${code}" aria-haspopup="dialog" title="${title}"`
+ const names={sample:'交给版房核对',firstpiece:'拟纠正单',batch:'交接复检结果',sewing:'拟复检单',material:'拟验收单',receipt:'交接本批到仓',count:'拟盘点核对单',cashcheck:'拟流水核对单',order:'拟订单核算单',review:'交给岗位复核',dropplan:'拟复盘分工',accepted:'复核交付物'}
+ const name=names[path.split('/')[0]],caption=name?name+' ↗':label
+ if(!local)return `<button type="button" class="odLink" ${attrs}>${caption}</button>`
+ return `<a ${attrs} href="http://127.0.0.1:8820/#${code}" target="_blank" rel="noopener noreferrer">${caption}</a>`
+}
 function popup(html){
  stop()
  content.innerHTML=html
+ if(window.opsReady&&Ops.run?.started()&&!content.querySelector('.pilotDesk')){
+  const foot=content.querySelector('.odFooter,.pilotFoot')
+  if(foot)foot.insertAdjacentHTML('beforeend','<button type="button" class="odLink rnBack" data-run-open="hub">整款进度 ↗</button>')
+ }
  if(!dialog.open)dialog.showModal()
 }
 $('#more').onclick=()=>flow[current]?.[4]()
@@ -175,148 +195,10 @@ document.addEventListener('keydown',e=>{
 })
 
 function paint(el,src){
- if(typeof src==='string'){el.style.backgroundImage='url('+src+')';return}
  el.classList.add('panel')
  const shot=document.createElement('div')
  shot.style.backgroundPosition='center '+(src-1)*50+'%'
  el.append(shot)
 }
 
-// Two interlaced ribbons. Each strand is sampled at its own depth, so the
-// weave opens, twists, and closes as the highlights travel along the fabric.
-;(()=>{
- const TAU=2*Math.PI
- const {sin,cos}=Math
- function weave(panel){
-  const cover=panel===home
-  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
-  canvas.setAttribute('aria-hidden','true')
-  canvas.className='threadLight'
-  panel.append(canvas)
-  let w,h,span,base,raf=0,last=0,elapsed=0
-  function draw(now){
-   raf=requestAnimationFrame(draw)
-   if(now-last<22)return
-   elapsed+=last?Math.min(86,now-last):0
-   last=now
-   const t=elapsed*.001
-   const narrow=w<740
-   ctx.clearRect(0,0,w,h)
-   const weight=cover ? .62 : 1
-   const samples=narrow?96:160
-   const scale=Math.max(.72,Math.min(w/1300,1.45))
-   function flare(x,y,r,color,glint){
-    const g=ctx.createRadialGradient(x,y,0,x,y,r)
-    g.addColorStop(0,'#fff')
-    g.addColorStop(.095,'rgba('+color+',1)')
-    g.addColorStop(.28,'rgba('+color+',.52)')
-    g.addColorStop(1,'rgba('+color+',0)')
-    ctx.fillStyle=g
-    ctx.fillRect(x-r,y-r,r*2,r*2)
-    if(glint){
-     ctx.fillStyle='#fff'
-     ctx.beginPath()
-     const len=r*1.5
-     ctx.moveTo(x-len,y);ctx.lineTo(x-2,y-1);ctx.lineTo(x,y-r*.42)
-     ctx.lineTo(x+1,y-1);ctx.lineTo(x+len,y);ctx.lineTo(x+2,y+1)
-     ctx.lineTo(x,y+r*.42);ctx.lineTo(x-1,y+1);ctx.closePath();ctx.fill()
-    }
-   }
-   for(let band=0;band<2;band++){
-    const rgb=band?'243,255,48':'147,232,255'
-    const phase=t*(band?1.63:-1.34)+band*3.2
-    const centers=[],radii=[],twists=[]
-    for(let i=0;i<=samples;i++){
-     const u=i/samples
-     const edge=Math.abs(2*u-1)
-     const y=.104*sin(6.15*u+phase)+.047*cos(11.8*u-1.21*t+2*band)
-     const env=.26+.89*edge
-     const wave=env*y+.038*cos(4.3*u+phase*.8)+.028*(1-edge)
-     // Ease the crests near the controls without flattening the twist.
-     centers.push(base+span*(cover ? .108*Math.tanh(wave/.17) : wave))
-     radii.push(span*env*(band?.067:.092)*(cover ? .42 : 1))
-     twists.push(10*u+phase*1.16+band*2)
-    }
-    function pos(i,k){
-     return centers[i]+radii[i]*(k*sin(twists[i])+.27*k*k*cos(twists[i]))
-    }
-    // A broad translucent vellum between the fibres keeps their motion visible
-    // on both the pale outfits and the dark factory floor.
-    const strip=ctx.createLinearGradient(0,0,w,0)
-    for(let i=0;i<=16;i++){
-     const a=.035+.13*Math.pow(.5+.5*sin(16*i/16-t*3+band),2)
-     strip.addColorStop(i/16,'rgba('+rgb+','+a+')')
-    }
-    ctx.fillStyle=strip
-    ctx.beginPath()
-    for(let i=0;i<=samples;i++)ctx.lineTo(i*w/samples,pos(i,-1))
-    for(let i=samples;i>=0;i--)ctx.lineTo(i*w/samples,pos(i,1))
-    ctx.fill()
-    const n=cover?(band?10:12):(band?18:21)
-    for(let j=0;j<=n;j++){
-     const k=j*2/n-1
-     const trim=!j||j===n
-     ctx.strokeStyle='rgba('+rgb+','+(trim?.92:j%3?.24:.46)+')'
-     ctx.lineWidth=scale*weight*(trim?1.75:.78)
-     ctx.beginPath()
-     for(let i=0;i<=samples;i++)ctx.lineTo(i*w/samples,pos(i,k))
-     ctx.stroke()
-    }
-    ctx.save()
-    ctx.globalCompositeOperation='lighter'
-    for(let j=0;j<3;j++){
-     const k=j-1,dir=band?1:-1
-     const p=((t/(band?2.75:3.8)+j/3+band*.09)%1)
-     const head=dir>0?p:1-p
-     const x=head*w
-     const index=Math.min(samples-1,Math.floor(head*samples))
-     const v=pos(index,k),y=v+(pos(index+1,k)-v)*(head*samples-index)
-     const trail=ctx.createLinearGradient(x-w*.165*dir,0,x,0)
-     trail.addColorStop(0,'rgba('+rgb+',0)')
-     trail.addColorStop(.86,'rgba('+rgb+',.85)')
-     trail.addColorStop(1,'white')
-     ctx.beginPath();ctx.moveTo(x,y)
-     for(let i=0;i<samples*.17;i++){
-      const at=(dir===1?index:index+1)-i*dir
-      if(at>=0&&at<=samples)ctx.lineTo(at*w/samples,pos(at,k))
-     }
-     ctx.strokeStyle=trail;ctx.lineWidth=scale*weight*2.35;ctx.stroke()
-     flare(x,y,scale*weight*(j===1?27:16),rgb,j===1)
-    }
-    for(let j=0;j<(narrow?36:72);j++){
-     const u=(.61803*j+t*(.11+(j%9)*.009))%1
-     const at=Math.floor(u*samples),k=sin(j*537.12)
-     const y=pos(at,k)+radii[at]*sin(j*3.74+t*.7)*1.6
-     const radius=scale*weight*(.85+.68*cos(t*3.4+j))
-     ctx.fillStyle='rgba('+rgb+','+(.54+.42*sin(j+t*3))+')'
-     ctx.beginPath();ctx.arc(u*w,y,radius,0,TAU);ctx.fill()
-    }
-    ctx.restore()
-   }
-  }
-  function sync(){
-   const active=panel.classList.contains('inShot')&&!panel.hasAttribute('data-manual')&&
-    !document.hidden&&!reduced.matches
-   if(!active){cancelAnimationFrame(raf);raf=last=0;return}
-   const scale=Math.min(devicePixelRatio,1.4)
-   if(w!==panel.clientWidth||h!==panel.clientHeight){
-    w=panel.clientWidth;h=panel.clientHeight
-    span=Math.min(h,w*1.04)
-    base=cover?rail.parentElement.offsetTop-.14*span-8:h*.465
-    canvas.width=w*scale;canvas.height=h*scale
-    ctx.setTransform(scale,0,0,scale,0,0)
-   }
-   if(!raf)raf=requestAnimationFrame(draw)
-  }
-  new ResizeObserver(sync).observe(panel)
-  new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['class','data-manual']})
-  document.addEventListener('visibilitychange',sync)
-  reduced.addEventListener('change',sync)
- }
- weave(home)
- const twin=$('#cord').cloneNode(true)
- twin.removeAttribute('id')
- twin.setAttribute('transform','translate(240 60) rotate(180)')
- $('.frogKnot').append(twin)
- weave($('#contact'))
-})()
+lightWeave(home,rail,reduced,$)

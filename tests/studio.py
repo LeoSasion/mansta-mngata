@@ -303,8 +303,8 @@ def check_slow_assets(browser):
     errors, pending = [], []
     p.on("pageerror", lambda error: errors.append(error.message))
     p.set_default_timeout(8000)
-    assets = {f.name: f for f in (ROOT / 'docs').glob('*.webp')}
-    assets[''] = ROOT / 'docs/index.html'
+    assets = {f.name: f for f in (ROOT / 'local-runtime/prototype').iterdir() if f.suffix in {'.webp','.js','.css'}}
+    assets[''] = ROOT / 'local-runtime/prototype/index.html'
 
     def respond(route):
         name = route.request.url.split('/')[-1].split('?')[0]
@@ -338,6 +338,6 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='chrome')
         run(browser, (ROOT / '曼加塔-经营版.html').as_uri())
-        run(browser, (ROOT / 'docs/index.html').as_uri(), 390, 844)
+        run(browser, (ROOT / 'local-runtime/prototype/index.html').as_uri(), 390, 844)
         check_slow_assets(browser)
         browser.close()

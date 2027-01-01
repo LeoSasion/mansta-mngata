@@ -121,7 +121,9 @@ const groups=caseLibrary.map((group,i)=>group.map((data,n)=>{
  return {id,title,source,ok,hold,check,yes,no,owner,index:i,target:tools[title],
    search:[title,owner,source,ok,hold,check,yes,no,tools[title]?.[1]||''].map(normalize).join('|')}
 }))
+const headings=groups.map(([first],i)=>[first.owner,examples[i][0],examples[i][2],examples[i][5]].map(normalize).join('|'))
 const catalog=groups.flat()
+const byCode=new Map(catalog.map(entry=>[entry.id,entry]))
 departmentsByName.forEach(name=>dept.add(new Option(name,name)))
 const glyph=key=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${signs[key]}"/></svg>`
 const icon=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11l4 4L21 5M20 12v7H4V4h10"/></svg>`
@@ -147,8 +149,15 @@ view.innerHTML=`<div class="caseCover">
   </div>
   <div class="caseOutcome" role="status"><div><strong></strong><small></small></div><p></p></div>
  </div>
- <div class="caseActions"><button class="caseFile">下载演练单 ↓</button><button class="caseOpen"></button></div>`
+ <div class="caseActions"><button class="caseFile">下载演练单 ↓</button><button class="caseOpen"></button><button class="caseStart"></button><button class="wsLaunch" data-ws-open="" aria-haspopup="dialog">进入实操 ↗</button></div>
+ <section class="caseDesk" hidden></section>`
 const inside=q=>view.querySelector(q)
+const desk=createCaseDesk(view,byCode,(entry,b)=>{
+ input.value=''
+ dept.value=entry.owner
+ if(b!=null)memory.set(entry.id,b)
+ filter(entry)
+},motion)
 const options=$$('.samplePaths button')
 const lines=$$('.caseWiring g')
 let stations
@@ -163,14 +172,23 @@ function prepareWires(){
 }
 function motion(){
  const svg=inside('.caseWiring')
- if(sheet.open&&item&&!reduced.matches&&!document.hidden&&(!mobile.matches||detailMode))svg.unpauseAnimations()
+ if(sheet.open&&item&&!desk.active()&&!reduced.matches&&!document.hidden&&(!mobile.matches||detailMode))svg.unpauseAnimations()
  else svg.pauseAnimations()
 }
 for(const m of [mobile,reduced])m.addEventListener('change',motion)
 document.addEventListener('visibilitychange',motion)
-sheet.addEventListener('close',motion)
+sheet.addEventListener('close',()=>{
+ motion()
+ if(sheet.open)return
+ // Keep only the search, selection and active exercise when visiting a
+ // linked tool. Rebuild the 155-row list on return, without resetting a form.
+ previousButton=null
+ list.replaceChildren()
+})
 function signal(b,animate=true){
  memory.set(item.id,b)
+ desk.bind(item,b)
+ Object.assign(inside('.wsLaunch').dataset,{wsOpen:item.id,variant:String(b)})
  view.classList.toggle('needsReview',!!b)
  options.forEach((el,i)=>el.setAttribute('aria-pressed',i===b))
  lines.forEach((el,i)=>el.classList.toggle('sending',i===b))
@@ -216,36 +234,41 @@ inside('.caseFile').onclick=()=>{
  Studio.download('岗位演练-'+item.id+'.txt',[
   '曼斯塔 x MNGATA　/　岗位演练（模拟数据）',item.owner+'　/　'+item.title,'',item.source,
   '选定样本　'+(b?item.hold:item.ok),'判断依据　'+item.check,'处理结果　'+(b?item.no:item.yes),'',
-  '仅供本次练习，未写入任何外部系统。'
+  ...desk.lines(item,b),'仅供本次练习，未写入任何外部系统。'
  ].join('\n'))
 }
 
-function filter(preselect){
+function renderList(){
+ previousButton=null
  const terms=input.value.trim().split(/\s+/).filter(Boolean).map(normalize)
  const matching=[]
  const sections=groups.map((group,i)=>{
   const {owner}=group[0]
   if(dept.value&&owner!==dept.value)return ''
-  const heading=[owner,examples[i][0],examples[i][2],examples[i][5]].map(normalize).join('|')
+  const heading=headings[i]
   const matches=group.filter(row=>terms.every(term=>row.search.includes(term)||heading.includes(term)))
   if(!matches.length)return ''
   matching.push(...matches)
   return `<div class="auResult"><h4>${glyph(examples[i][1])}${owner}<small>${pad(matches.length)}</small></h4>
     <ul>${matches.map(r=>`<li><button data-record="${r.id}" aria-pressed="false">${r.title}</button>
-     ${r.target?`<button class="launchTool" data-demo="${r.target[0]}" title="打开${r.target[1]}" aria-label="${r.title}，打开${r.target[1]}">↗</button>`:''}</li>`).join('')}</ul></div>`
+     ${r.target?`<button class="launchTool" data-demo="${r.target[0]}" title="打开${r.target[1]}" aria-label="${r.title}，打开${r.target[1]}">↗</button>`:'<button class="launchPractice" data-practice="'+r.id+'" aria-label="'+r.title+'，开始练习" title="开始练习">'+icon+'</button>'}</li>`).join('')}</ul></div>`
  }).filter(Boolean)
  const total=matching.length
  counter.textContent=sections.length+' 个部门　/　'+total+' 项任务'
  list.innerHTML=sections.join('')||'<div class="caseEmpty"><b>没有匹配的任务</b><p>试试“库存”“退货”或“盘扣”</p><button id="caseClear">清除筛选</button></div>'
  sheet.classList.toggle('noCases',!total)
+ if(!total)$('#caseClear').onclick=()=>{input.value=dept.value='';filter();input.focus()}
+ return matching
+}
+function filter(preselect){
+ desk.hide()
+ const matching=renderList()
  sheet.classList.remove('showRecord')
  detailMode=false
- const exact=input.value&&matching.find(r=>normalize(r.title)===normalize(input.value))
- if(total)select(preselect||exact||matching[0],!!preselect)
- else{
-  item=null;motion()
-  $('#caseClear').onclick=()=>{input.value=dept.value='';filter();input.focus()}
- }
+ const query=normalize(input.value)
+ const exact=query&&matching.find(r=>normalize(r.title)===query)
+ if(matching.length)select(preselect||exact||matching[0],!!preselect)
+ else{item=null;motion()}
  list.scrollTop=0
  if(exact||preselect&&!mobile.matches)previousButton?.scrollIntoView({block:'center',behavior:'instant'})
 }
@@ -284,24 +307,41 @@ sheet.addEventListener('keydown',e=>{
  const entries=Array.from(list.querySelectorAll('[data-record]'))
  const at=entries.indexOf(inList||previousButton)
  const next=entries[Math.max(0,Math.min(entries.length-1,at+(e.key==='ArrowDown'?1:-1)))]
- select(catalog.find(r=>r.id===next.dataset.record))
+ select(byCode.get(next.dataset.record))
  next.scrollIntoView({block:'nearest',behavior:'instant'})
  if(inList)next.focus({preventScroll:true})
 })
 sheet.addEventListener('cancel',e=>{
- if(mobile.matches&&detailMode){e.preventDefault();backToList()}
+ if(desk.active()){e.preventDefault();desk.close()}
+ else if(mobile.matches&&detailMode){e.preventDefault();backToList()}
 })
 sheet.addEventListener('click',e=>{
+ const link=e.target.closest('[data-case-desk]')
+ if(link){
+  const openDesk={stocktake:()=>OrderDesk.takeStock(),orders:()=>OrderDesk.show(),ledger:()=>OrderDesk.show('ledger'),
+   supply:()=>SupplyDesk.show(),reviews:()=>ReviewDesk.queue()}[link.dataset.caseDesk]
+  if(!openDesk)return
+  sheet.close()
+  openDesk()
+  nested=dialog.open
+  return
+ }
+ const exercise=e.target.closest('[data-practice]')
+ if(exercise){
+  select(byCode.get(exercise.dataset.practice),true)
+  desk.open()
+  return
+ }
  const button=e.target.closest('[data-record]')
  if(button){
-  select(catalog.find(r=>r.id===button.dataset.record),true)
+  select(byCode.get(button.dataset.record),true)
   if(e.detail===0&&e.isTrusted&&!mobile.matches)options[memory.get(item.id)||0].focus()
   return
  }
  const tool=e.target.closest('[data-demo]')
  if(tool){
   const record=tool.parentElement.querySelector('[data-record]')
-  if(record)select(catalog.find(r=>r.id===record.dataset.record),true)
+  if(record)select(byCode.get(record.dataset.record),true)
   sheet.close()
   return
  }
@@ -327,9 +367,17 @@ dialog.addEventListener('close',()=>{
  if(!sheet.open)reopen()
 })
 function reopen(){
+ if(!list.childElementCount){
+  renderList()
+  if(item){
+   previousButton=list.querySelector('[data-record="'+item.id+'"]')
+   previousButton?.setAttribute('aria-pressed','true')
+  }
+ }
  sheet.showModal()
  previousButton?.scrollIntoView({block:'nearest',behavior:'instant'})
- if(mobile.matches&&detailMode)inside('h2').focus({preventScroll:true})
+ if(desk.active())desk.focus()
+ else if(mobile.matches&&detailMode)inside('h2').focus({preventScroll:true})
  else previousButton?.focus({preventScroll:true})
  motion()
 }

@@ -78,7 +78,9 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
  const graph=make('div','tree'),receipt=make('div','receipt')
  const svg=document.createElementNS(ns,'svg')
  svg.setAttribute('aria-hidden',true)
- const canvas=make('canvas','energy'),ctx=canvas.getContext('2d')
+ const canvas=make('canvas','energy')
+ canvas.width=canvas.height=0
+ let ctx,width=0,height=0
  graph.append(svg,canvas)
  const titles=names.split('|'),glyphs=icons.split(' ')
  const nodes=titles.map((label,i)=>{
@@ -175,25 +177,23 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
  function resize(){
   const w=graph.clientWidth,h=graph.clientHeight,root=graph.getBoundingClientRect()
   if(!w||!h)return
-  const dpr=Math.min(1.6,devicePixelRatio)
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)
-  svg.replaceChildren()
+  width=w;height=h
+  // Collect every anchor before touching the live SVG. Appending one path
+  // and measuring it before creating the next forced layout for every leaf.
+  const fragment=document.createDocumentFragment(),edges=[]
   function rect(el){
    const r=el.getBoundingClientRect()
    return {x:r.left-root.left+r.width/2,y:r.top-root.top+r.height/2,l:r.left-root.left,t:r.top-root.top,r:r.right-root.left,b:r.bottom-root.top}
   }
-  function link(d,cls){
+  function link(d,cls,ports){
    const p=document.createElementNS(ns,'path')
-   p.setAttribute('d',d);p.setAttribute('class',cls);svg.append(p)
-   const len=p.getTotalLength(),n=Math.min(200,Math.max(20,Math.round(len/4)))
-   return {p,coords:Array.from({length:n+1},(_,j)=>p.getPointAtLength(len*j/n))}
+   p.setAttribute('d',d);p.setAttribute('class',cls);fragment.append(p)
+   const edge={p}
+   edges.push([edge,ports])
+   return edge
   }
   const spots=nodes.map(n=>rect(n.b))
-  branchTags.forEach((tag,n)=>{
-   const a=spots[1],b=spots[n?4:2]
-   tag.style.left=(a.x+b.x)/2+'px'
-   tag.style.top=(a.y+b.y)/2+'px'
-  })
+  const boxes=nodes.map(n=>rect(n.box))
   const lines=new Map()
   wires=steps.map(([a,b])=>{
    if(lines.has(a+'-'+b))return lines.get(a+'-'+b)
@@ -204,23 +204,19 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
     const side=a<b?1:-1,x=side>0?w-2:2
     d=elbows([s.x,s.y],[x,s.y],[x,e.y],[e.x,e.y])
    }else if(id===12&&a>0&&a<5){
-    const x=rect(nodes[a].box).r+Math.min(8,w*.006)
+    const x=boxes[a].r+Math.min(8,w*.006)
     d=elbows([s.x,s.y],[x,s.y],[x,e.t-14],[e.x,e.t-14],[e.x,e.y])
    }else if(id===20&&a===3&&b===1){
     d=elbows([s.x,s.y],[1,s.y],[1,e.y],[e.x,e.y])
    }else if(id===39&&a>0){
-    const y=rect(nodes[a].box).b-1
+    const y=boxes[a].b-1
     d=elbows([s.x,s.y],[s.x,y],[e.x,y],[e.x,e.y])
    }else if(id===26&&b===6){
-    const x=rect(nodes[a].box).l+1
+    const x=boxes[a].l+1
     d=elbows([s.x,s.y],[x,s.y],[x,e.y],[e.x,e.y])
    }else if(Math.abs(dx)<3||Math.abs(dy)<3)d+=' L'+e.x+' '+e.y
    else d+=' C'+s.x+' '+(s.y+dy*.54)+' '+e.x+' '+(s.y+dy*.46)+' '+e.x+' '+e.y
-   const edge=link(d,'trunk')
-   // The buried part of a link must not delay the handoff.
-   const inside=(p,r)=>p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b
-   const visible=edge.coords.filter(p=>!inside(p,s)&&!inside(p,e))
-   if(visible.length>1)edge.coords=visible
+   const edge=link(d,'trunk',[s,e])
    lines.set(a+'-'+b,edge);return edge
   })
   arms=nodes.map(({list,b,box},i)=>{
@@ -229,22 +225,39 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
     const e=rect(leaf)
     let d
     if(row){
-     const y=rect(box).b-1
+     const y=boxes[i].b-1
      d=elbows([s.x,s.y],[s.x,y],[e.x,y],[e.x,e.b])
     }else{
      const x=e.l-10,y=e.y
      d=elbows([s.x,s.y],[x,s.y],[x,y],[e.l,y])
      if(Math.abs(x-s.x)<8)d='M'+s.x+' '+s.y+' V'+y+' H'+e.l
     }
-    const twig=link(d,'twig');twig.up=twig.coords.slice().reverse();return twig
+    return link(d,'twig')
    })
   })
+  branchTags.forEach((tag,n)=>{
+   const a=spots[1],b=spots[n?4:2]
+   tag.style.left=(a.x+b.x)/2+'px'
+   tag.style.top=(a.y+b.y)/2+'px'
+  })
+  svg.replaceChildren(fragment)
+  const inside=(p,r)=>p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b
+  for(const [edge,ports] of edges){
+   const {points:coords}=sampleWire(edge.p)
+   edge.coords=coords
+   if(ports){
+    // The buried part of a link must not delay the handoff.
+    const visible=coords.filter(pt=>!inside(pt,ports[0])&&!inside(pt,ports[1]))
+    if(visible.length>1)edge.coords=visible
+   }
+  }
   restart()
  }
  function beam(edge,t,main,reverse=false){
   if(t<0||t>=1.5)return
+  painted=true
   const tone=!main?'branch':id===20&&at===3?'warning':'main'
-  const points=reverse?edge.up:edge.coords,trunk=edge.p.classList.contains('trunk')
+  const points=reverse?(edge.up??=edge.coords.slice().reverse()):edge.coords,trunk=edge.p.classList.contains('trunk')
   const width=trunk?3.8:main?2.9:2.1
   drawSignal(ctx,points,t,width,tone)
   // Paint the glow on the measured route instead of crossing the curved corners.
@@ -383,14 +396,13 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
   const end=arrival+rest
   return {events:events.sort((x,y)=>x.when-y.when),signals,end,arrival}
  }
- let track,unshipped=false,liveEffects=[]
+ let track,unshipped=false,liveEffects=[],painted=false
  function draw(now){
   frame=0
   if(!scene.classList.contains('inShot')||scene.hasAttribute('data-manual')||document.hidden||!wires.length)return
-  if(document.querySelector('dialog[open]'))return
   if(!start)start=now
   const t=now-start
-  ctx.clearRect(0,0,graph.clientWidth,graph.clientHeight)
+  if(painted){ctx.clearRect(0,0,width,height);painted=false}
   if(opening&&t<2850){
    sequence.forEach((i,j)=>arms[i].forEach((edge,n)=>beam(edge,(t-j*157-n*88)/510,false)))
   }
@@ -404,13 +416,15 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
   cancelAnimationFrame(frame);clearTimeout(stepTimer);start=0
   for(const anim of liveEffects)anim.cancel()
   liveEffects=[]
+  track=null
+  if(!wires.length||!scene.classList.contains('inShot')||document.hidden)return
   wires.forEach(edge=>edge.p.classList.toggle('carrying',edge===wires[at]))
   arms.forEach((edges,n)=>edges.forEach((edge,j)=>{
    edge.p.classList.toggle('feed',nodes[n].list.children[j].classList.contains('relatedTask'))
   }))
-  ctx.clearRect(0,0,graph.clientWidth,graph.clientHeight)
+  if(painted){ctx?.clearRect(0,0,width,height);painted=false}
   if(scene.hasAttribute('data-manual'))return
-  if(!scene.classList.contains('inShot')||document.hidden||document.querySelector('dialog[open]'))return
+  if(document.querySelector('dialog[open]'))return
   selectNode(steps[at][0])
   nodes[steps[at][1]].box.classList.remove('arrived')
   opening=!shown&&arms.length>0
@@ -425,12 +439,16 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
     })
    })
   }
-  if(!wires.length)return
   if(reduced.matches){
    // Show each step without moving the camera or the beam.
    stepTimer=setTimeout(advance,3800)
    return
   }
+  const dpr=Math.min(1.6,devicePixelRatio)
+  const w=Math.round(width*dpr),h=Math.round(height*dpr)
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  ctx=canvas.getContext('2d')
+  ctx.setTransform(dpr,0,0,dpr,0,0)
   track=score()
   const name=receipt.querySelector('.routeName')
   liveEffects.push(name.animate([{opacity:.35,translate:'-7px 0'},{}],{duration:390,easing:'ease-out'}))
@@ -438,11 +456,13 @@ for(const [key,[layout,names,icons,steps]] of Object.entries(stories)){
   liveEffects.push(receipt.animate([{'--run':'0deg','--travel':'0%'},{'--run':'360deg','--travel':'100%'}],{duration:track.end,easing:'linear',fill:'forwards'}))
   frame=requestAnimationFrame(draw)
  }
- new ResizeObserver(resize).observe(graph)
- new MutationObserver(restart).observe(scene,{attributes:true,attributeFilter:['class','data-manual']})
- document.addEventListener('visibilitychange',restart)
+ watchDiagram(scene,graph,resize,()=>{
+  wires=[];arms=[]
+  if(canvas.width)canvas.width=canvas.height=0
+  restart()
+ })
+ new MutationObserver(restart).observe(scene,{attributes:true,attributeFilter:['data-manual']})
  reduced.addEventListener('change',restart)
- for(const dialog of $$('dialog'))new MutationObserver(restart).observe(dialog,{attributes:true,attributeFilter:['open']})
  function advance(){
   let next=(at+1)%steps.length
   if(id===26){
